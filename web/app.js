@@ -10,6 +10,7 @@ import {
   showCorrectedPath,
   showFindingPath,
 } from './graph.js';
+import { animateRipple } from './ripple.js';
 
 const $ = id => document.getElementById(id);
 const picker = $('shipment-select');
@@ -119,6 +120,7 @@ function selectFinding(finding) {
 }
 
 function inspectGraphElement(target) {
+  if (busy) return;
   clearPath(cy);
   for (const button of $('findings').querySelectorAll('button')) button.setAttribute('aria-pressed', 'false');
   if (!target) {
@@ -143,6 +145,7 @@ function renderFindings() {
     const item = element('li', '');
     const button = element('button', '', 'finding ' + finding.severity);
     button.type = 'button';
+    button.disabled = busy;
     button.dataset.key = finding.key;
     button.setAttribute('aria-pressed', 'false');
     button.append(
@@ -194,6 +197,7 @@ function updateControls() {
   $('fit-graph').disabled = !graph.nodes.length;
   $('submit-change').disabled = busy;
   $('cancel-change').disabled = busy;
+  for (const button of $('findings').querySelectorAll('button')) button.disabled = busy;
 }
 
 async function refresh(ref, reloadShipments = false) {
@@ -261,8 +265,16 @@ function submitChange(event) {
     dialog.close();
     showStatus(result.message);
     await refresh(selectedRef, true);
-    const firstNew = findings.find(finding => result.new_findings.some(item => item.key === finding.key));
-    if (firstNew) selectFinding(firstNew);
+    const newKeys = new Set(result.new_findings.map(finding => finding.key));
+    const newFindings = findings.filter(finding => newKeys.has(finding.key));
+    const stalePaths = newFindings.filter(finding => finding.check === 'C1');
+    if (stalePaths.length) {
+      graphNote.textContent = 'Tracing changed source values to stale copies…';
+      await animateRipple(cy, stalePaths);
+      graphNote.textContent = 'Highlighted paths link changed source values to stale copies.';
+    } else if (newFindings.length) {
+      selectFinding(newFindings[0]);
+    }
   }, error => showStatus(error.message, true, dialog.open ? 'change-error' : 'action-status'));
 }
 
