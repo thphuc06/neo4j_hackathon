@@ -297,13 +297,32 @@ review is complete, with that submission condition still pending.
 
 **Gate 5 (release candidate):** every item of SPEC §11 ticked; `git status` clean after a full run of the fresh-clone script; store rebuilt to the pristine demo state and committed.
 
+Gate 5 reviewed on Windows against `95fce53`; the subsequent Gate 5 commit records this evidence
+and changes documentation only. SPEC §11 evidence:
+
+1. A clean local clone with runtime-only dependencies served the page with six shipments.
+2. The Relate 1.5.0 CLI counted six shipments in that clone before a build.
+3. Evaluation found 4 of 4 planted errors, zero false positives and all three exact stale sets.
+4. The SHP-001 mouse-only change and correction took 2.51 seconds and left zero findings.
+5. The CLI diff on that same changed clone showed the old and new seal values.
+6. Independent verification passed 765 tests and Ruff; one Starlette TestClient deprecation warning remains.
+7. The README documents the required template topics, setup, store, key requirements and disclosures.
+8. Shipped documents and fixture data are synthetic; research retains attributed public citations.
+   A scan of 254 unique non-environment historical blobs found no matches for the reviewed secret patterns.
+
+The public Gate 4 clone passed a full fresh-clone run; the local 5A candidate passed on Windows
+Python 3.9–3.13 and Git Bash. Linux and macOS were not physically verified. The standard build
+took 0.28 and 0.29 seconds in two runs; all eight store files matched the committed pristine store.
+The optional 4E scale package was cut; the separate 200-shipment probe recorded checks under five
+seconds. Final verification of the pushed public clone remains pending.
+
 ---
 
 ## Phase 6: video and submission
 
 Owner: you. Script and checklist are in `research/recommendation.md`.
 
-- [ ] Push; add topics `relate`, `relate-neo4j-hackathon`, `relatedb`
+- [ ] Owner: add topics `relate`, `relate-neo4j-hackathon`, `relatedb`
 - [ ] Record at 1280×720 following the script; under 2:00; upload unlisted but viewable without login
 - [ ] Devpost form: mode Directory; Relate capabilities used; third-party and AI tools
 - [ ] Submit by the evening of Dec 11; reopen the repo link and video in a private window to confirm

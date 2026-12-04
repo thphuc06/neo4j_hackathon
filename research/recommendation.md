@@ -154,7 +154,8 @@ Use only owned or permitted visuals and audio; follow the [official rules](https
 
 - [x] Repository public at https://github.com/thphuc06/neo4j_hackathon; first commit `c875074` dated December 4, 2026.
 - [ ] Owner: add required GitHub topic `relate` (currently absent); add recommended `relate-neo4j-hackathon` and `relatedb`.
-- [ ] Complete Gate 5 review, commit and push the final reviewed candidate; verify the public clone, committed store and README.
+- [x] Complete the Gate 5 review and Windows release checks; evidence is recorded in `docs/PLAN.md`.
+- [ ] Verify the final pushed public clone, committed store and README.
 - [ ] Owner: record the full working flow including optional keyed `ask`, upload a video no longer than two minutes, and verify it is viewable without login.
 - [ ] Owner: complete Devpost form, select Directory mode, disclose AI assistance and third-party tools, and submit by the evening of December 11 Vietnam time (deadline 09:00 December 12).
 - [ ] Reopen repository and video in a private window; keep the repository public and tagged through December 17.
