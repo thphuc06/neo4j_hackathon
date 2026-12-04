@@ -207,10 +207,10 @@ Gate 2 passed on Dec 4: recall 4 of 4, 0 false positives, 3 of 3 scenarios exact
 - Errors are JSON `{error, detail}` with a sensible status code.
 
 Acceptance:
-- [ ] Contract tests for every endpoint with FastAPI's test client on a temp store
-- [ ] Full flow test: reset → change → findings → corrections → zero findings
-- [ ] `GET /api/shipments/{ref}/graph` under 200 ms
-- [ ] While the server runs, `relate -d data/store --read-only=live` sees a change after it is applied
+- [x] Contract tests for every endpoint with FastAPI's test client on a temp store
+- [x] Full flow test: reset → change → findings → corrections → zero findings
+- [x] `GET /api/shipments/{ref}/graph` under 200 ms
+- [x] While the server runs, `relate -d data/store --read-only=live` sees a change after it is applied
 
 ### WP 3B: web page
 
@@ -221,12 +221,19 @@ Acceptance:
 - State after each action is re-fetched from the API, never assumed.
 
 Acceptance:
-- [ ] Loads with no console errors and no external requests
-- [ ] SHP-003 shows its planted findings; clicking each highlights a connected path
-- [ ] SHP-001 change flow works end to end by mouse only
-- [ ] Readable at 1280×720; graph of one shipment fits without scrolling
+- [x] Loads with no console errors and no external requests
+- [x] SHP-003 shows its planted findings; clicking each highlights a connected path
+- [x] SHP-001 change flow works end to end by mouse only
+- [x] Readable at 1280×720; graph of one shipment fits without scrolling
 
 **Gate 3:** SPEC §11 criteria 1, 3 and 4 pass by hand in a browser.
+
+Gate 3 passed on Dec 4. Playwright Edge opened six shipments in a clean Windows clone after a
+runtime-only install and completed the SHP-001 flow by mouse in 0.48 s with no open findings.
+The independent review also confirmed that a line-only SHP-004 change can be corrected in the
+page. The live CLI read saw the new seal while the server was running. Six graph requests with
+five open C1 findings took at most 45.2 ms. All 745 tests passed, Ruff was clean, evaluation met
+every SPEC §10.1 target, and two builds matched the committed store byte for byte.
 
 ---
 

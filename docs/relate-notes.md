@@ -102,3 +102,12 @@ Details worth keeping:
   `7`. Unquoted `JADE HERON` means `JADE OR HERON`; `AND`/`OR` in capitals, `JAD*` and
   `INDIGO~` work; a quoted multi-term phrase fails ("a literal term the analyzer reads as
   several is a phrase, which is not supported").
+
+## 2026-12-04 Phase 3 (API and graph projection)
+
+- `cursor.graph()` retains graph entities from both `UNION ALL` branches. The API uses this to
+  return both exact finding relationships and the `STATES|HAS_LINE` memberships of evidence
+  nodes, including C3 line items.
+- A parameterized `WHERE` on `OPTIONAL MATCH`, such as `WHERE $history OR v.current = $current`,
+  restricts the optional matches while keeping their parent rows. The graph query uses this for
+  the history toggle.
