@@ -1,7 +1,9 @@
+import asyncio
 import hashlib
 import json
 import logging
 import sys
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from dataclasses import fields
@@ -481,12 +483,14 @@ class FakeEngine:
         self.store = store
         self.store_path = store_path
         self.asked = []
+        self.modes = []
         self.restarts = 0
         self.closed = 0
         self.fail_restart = False
 
-    def ask(self, question, ref=None):
+    def ask(self, question, ref=None, *, mode=None, on_event=None):
         self.asked.append((question, ref))
+        self.modes.append(mode)
         return ask_json(question, ref)
 
     def restart_reader(self):
@@ -498,12 +502,90 @@ class FakeEngine:
         self.closed += 1
 
 
+TRACE_COPY = "SHP-001/draft_bl/seal_no@1"
+TRACE_SOURCE = "SHP-001/container_seal_notice/seal_no@2"
+TRACE_PATH = "SHP-001/shipping_instruction/seal_no@1"
+TRACE_ERROR = "Unknown property 'seal_number'."
+TRACE_SEGMENTS = [
+    {"text": "**SHP-001**\n\n- The draft B/L still lists ", "cites": []},
+    {"text": "the **old seal**.", "cites": [TRACE_COPY]},
+    {"text": "\n- The notice has the updated seal.", "cites": [TRACE_SOURCE]},
+    {"text": "\n\nConfirm <draft> separately.", "cites": []},
+]
+
+
+def trace_plan(n, turn, text):
+    return {
+        "n": n, "turn": turn, "kind": "plan", "text": text, "status": "ok", "rows": [],
+        "row_count": 0, "node_keys": [], "path_keys": [], "ms": 0,
+    }
+
+
+def trace_step(n, turn, tool, arguments, *, status="ok", keys=(), paths=(), **fields):
+    rows = [{"key": key} for key in keys]
+    return {
+        "n": n, "turn": turn, "kind": "tool", "tool": tool, "arguments": arguments,
+        "status": status, "rows": rows, "row_count": len(rows), "node_keys": list(keys),
+        "path_keys": list(paths), "ms": 8, **fields,
+    }
+
+
+def trace_fixture(question, ref, mode=None):
+    """A two-turn answer with parallel tools, a failed query and cited Markdown spans."""
+    mode = mode or "agent"
+    cypher = "MATCH (v:Value) RETURN v.key AS value_key LIMIT 5"
+    bad_cypher = "MATCH (v:Value) RETURN v.seal_number AS seal_number"
+    steps = [
+        trace_plan(1, 1, "I’ll check readiness and look up the seal."),
+        trace_step(2, 1, "readiness", {"ref": "SHP-001"}, keys=(TRACE_COPY,), paths=(TRACE_PATH,)),
+        trace_step(3, 1, "run_cypher", {"cypher": bad_cypher, "purpose": "Look up the seal"},
+                   status="error", purpose="Look up the seal", cypher=bad_cypher,
+                   error=TRACE_ERROR),
+        trace_plan(4, 2, "I’ll fix the query and check any re-issues."),
+        trace_step(5, 2, "run_cypher", {"cypher": cypher, "purpose": "Check the corrected query"},
+                   keys=(TRACE_SOURCE,), purpose="Check the corrected query", cypher=cypher),
+        trace_step(6, 2, "reissue_list", {"ref": "SHP-002"}, status="empty"),
+    ]
+    result = ask_json(
+        question, ref, route="agent", mode=mode, model="claude-sonnet-5-5", steps=steps,
+        answer={"text": "".join(s["text"] for s in TRACE_SEGMENTS), "segments": TRACE_SEGMENTS},
+        cypher=cypher, rows=[row for step in steps for row in step["rows"]],
+        node_keys=[TRACE_COPY, TRACE_SOURCE], path_keys=[TRACE_PATH],
+        attempts=[{"cypher": bad_cypher, "outcome": "error", "feedback": TRACE_ERROR},
+                  {"cypher": cypher, "outcome": "ok", "feedback": ""}],
+    )
+    events = [{"type": "start", "question": question, "ref": ref, "mode": mode,
+               "model": result["model"]}]
+    for step in steps:
+        if step["kind"] == "plan":
+            events.append({"type": "plan", "turn": step["turn"], "text": step["text"]})
+        else:
+            start = {k: step[k] for k in ("n", "turn", "tool", "arguments", "purpose") if k in step}
+            events.extend(({"type": "step_start", **start}, {"type": "step_end", **step}))
+    events.append({"type": "answer", **result})
+    return result, events
+
+
+class StreamingEngine(FakeEngine):
+    """Emit the trace fixture through the same callback interface as the Ask engine."""
+
+    def ask(self, question, ref=None, *, mode=None, on_event=None):
+        self.asked.append((question, ref))
+        self.modes.append(mode)
+        result, events = trace_fixture(question, ref, mode)
+        if on_event is not None:
+            for event in events:
+                on_event(event)
+        return result
+
+
 class EngineFactory:
-    def __init__(self):
+    def __init__(self, engine=FakeEngine):
+        self.engine = engine
         self.engines = []
 
     def __call__(self, store, store_path):
-        engine = FakeEngine(store, store_path)
+        engine = self.engine(store, store_path)
         self.engines.append(engine)
         return engine
 
@@ -816,6 +898,7 @@ def test_ask_returns_the_engine_ask_json_and_builds_one_engine(asking, factory, 
     assert len(factory.engines) == 1
     engine = factory.engines[0]
     assert engine.asked == [("Why is the seal wrong?", "SHP-001"), ("And now?", None)]
+    assert engine.modes == [None, None]
     assert Path(engine.store_path) == Path(demo_path)
     assert engine.store.read("MATCH (s:Shipment) RETURN count(s) AS n") == [{"n": 6}]
 
@@ -851,8 +934,11 @@ def test_ask_builds_one_engine_under_concurrent_first_requests(demo_path, factor
         {"question": "ok", "ref": 5},
     ],
 )
-def test_ask_rejects_a_bad_question_with_400(asking, factory, body):
-    assert_error(asking.post("/api/ask", json=body), 400)
+@pytest.mark.parametrize("path", ["/api/ask", "/api/ask/stream"])
+def test_ask_rejects_a_bad_question_with_400(asking, factory, body, path):
+    response = asking.post(path, json=body)
+    assert_error(response, 400)
+    assert response.headers["content-type"] == "application/json"
     assert factory.engines == []
 
 
@@ -861,14 +947,134 @@ def test_ask_accepts_questions_from_one_to_five_hundred_characters(asking):
     assert asking.post("/api/ask", json={"question": "x" * 500}).status_code == 200
 
 
-def test_ask_with_an_unknown_shipment_is_404(asking, factory):
-    assert_error(asking.post("/api/ask", json={"question": "hi", "ref": "NOPE"}), 404)
+@pytest.mark.parametrize("path", ["/api/ask", "/api/ask/stream"])
+@pytest.mark.parametrize("mode", ["auto", "", "AGENT", 1, False, None, ["agent"]])
+def test_ask_rejects_invalid_modes_before_opening_an_engine(asking, factory, path, mode):
+    response = asking.post(path, json={"question": "Is it ready?", "mode": mode})
+    assert_error(response, 400)
+    assert response.headers["content-type"] == "application/json"
+    assert factory.engines == []
+
+
+def test_ask_accepts_router_mode_and_forwards_it(asking, factory):
+    response = asking.post("/api/ask", json={"question": "Is it ready?", "mode": "router"})
+    assert response.status_code == 200
+    assert factory.engines[0].modes == ["router"]
+
+
+def test_ask_returns_agent_steps_as_plain_json(demo_path):
+    factory = EngineFactory(StreamingEngine)
+    with phase7_client(demo_path, ask_factory=factory) as c:
+        response = c.post("/api/ask", json={"question": " Why? ", "mode": "agent"})
+    expected, _ = trace_fixture("Why?", None)
+    assert response.status_code == 200 and response.headers["content-type"] == "application/json"
+    assert response.json() == expected
+    assert factory.engines[0].modes == ["agent"]
+
+
+def decode_sse(body):
+    assert body.endswith("\n\n")
+    events = []
+    for frame in body[:-2].split("\n\n"):
+        header, data = frame.splitlines()
+        event = json.loads(data.removeprefix("data: "))
+        assert header == f"event: {event['type']}"
+        events.append(event)
+    return events
+
+
+def test_ask_stream_returns_two_turns_and_one_terminal_answer(demo_path):
+    factory = EngineFactory(StreamingEngine)
+    with phase7_client(demo_path, ask_factory=factory) as c:
+        with c.stream("POST", "/api/ask/stream", json={
+            "question": " Why? ", "ref": "SHP-001", "mode": "agent",
+        }) as response:
+            body = response.read().decode("utf-8")
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "text/event-stream; charset=utf-8"
+    assert response.headers["cache-control"] == "no-cache"
+    assert response.headers["x-accel-buffering"] == "no"
+    assert "I’ll check readiness" in body
+    expected_answer, expected_events = trace_fixture("Why?", "SHP-001")
+    events = decode_sse(body)
+    assert events == expected_events
+    assert events[-1] == {"type": "answer", **expected_answer}
+    assert [e["type"] for e in events] == [
+        "start", "plan", "step_start", "step_end", "step_start", "step_end",
+        "plan", "step_start", "step_end", "step_start", "step_end", "answer",
+    ]
+    assert factory.engines[0].asked == [("Why?", "SHP-001")]
+    assert factory.engines[0].modes == ["agent"]
+
+
+def test_ask_stream_sanitizes_a_midstream_exception(demo_path, monkeypatch, caplog):
+    class Broken(StreamingEngine):
+        def ask(self, question, ref=None, *, mode=None, on_event=None):
+            _, events = trace_fixture(question, ref, mode)
+            events[1]["text"] += f" {SECRET}"
+            for event in events[:3]:
+                on_event(event)
+            on_event({"type": "error", "error": "bad", "detail": SECRET})
+            raise RuntimeError(f"Private model exception: {SECRET}")
+
+    monkeypatch.setenv("ANTHROPIC_API_KEY", SECRET)
+    caplog.set_level(logging.DEBUG)
+    with phase7_client(demo_path, ask_factory=Broken) as c:
+        response = c.post("/api/ask/stream", json={"question": "Why?"})
+    assert response.status_code == 200
+    events = decode_sse(response.text)
+    assert [event["type"] for event in events] == ["start", "plan", "step_start", "error"]
+    assert events[1]["text"].endswith("[redacted]")
+    assert events[-1] == {
+        "type": "error", "error": "ask_failed", "detail": "Ask could not complete the request "
+        "(RuntimeError).",
+    }
+    assert SECRET not in response.text and SECRET not in caplog.text
+    assert "Private model exception" not in response.text and "Traceback" not in response.text
+
+
+def test_stream_stops_on_disconnect_without_waiting_for_worker():
+    release = threading.Event()
+    finished = threading.Event()
+
+    def work(question, ref, *, mode, on_event):
+        _, events = trace_fixture(question, ref, mode)
+        on_event(events[0])
+        release.wait(5)
+        on_event(events[-1])
+        finished.set()
+
+    async def disconnected():
+        return True
+
+    async def check():
+        request = SimpleNamespace(is_disconnected=disconnected)
+        engine = SimpleNamespace(ask=work)
+        stream = api._ask_events(request, (engine, "Why?", None, None))
+        first = await asyncio.wait_for(stream.__anext__(), 2)
+        assert decode_sse(first)[0]["type"] == "start" and not finished.is_set()
+        with pytest.raises(StopAsyncIteration):
+            await asyncio.wait_for(stream.__anext__(), 2)
+        assert not finished.is_set()
+
+    try:
+        asyncio.run(check())
+    finally:
+        release.set()
+    assert finished.wait(2)
+
+
+@pytest.mark.parametrize("path", ["/api/ask", "/api/ask/stream"])
+def test_ask_with_an_unknown_shipment_is_404(asking, factory, path):
+    response = asking.post(path, json={"question": "hi", "ref": "NOPE"})
+    assert_error(response, 404)
+    assert response.headers["content-type"] == "application/json"
     assert factory.engines == []
 
 
 def test_ask_engine_value_error_is_400(demo_path):
     class Picky(FakeEngine):
-        def ask(self, question, ref=None):
+        def ask(self, question, ref=None, *, mode=None, on_event=None):
             raise ValueError("Not a question we can answer.")
 
     with phase7_client(
@@ -880,12 +1086,14 @@ def test_ask_engine_value_error_is_400(demo_path):
 
 
 @pytest.mark.parametrize("reason", ["no_extra", "no_key", "no_relate_binary"])
-def test_ask_is_503_with_the_reason_when_status_says_unavailable(demo_path, factory, reason):
+@pytest.mark.parametrize("path", ["/api/ask", "/api/ask/stream"])
+def test_ask_is_503_with_the_reason_when_status_says_unavailable(demo_path, factory, reason, path):
     state = {"available": False, "reason": reason, "model": None, "provider": "anthropic"}
     with phase7_client(demo_path, ask_factory=factory, ask_status=lambda: state) as c:
-        response = c.post("/api/ask", json={"question": "hi"})
+        response = c.post(path, json={"question": "hi"})
     assert response.status_code == 503
     assert response.json() == {"error": "ask_unavailable", "detail": reason}
+    assert response.headers["content-type"] == "application/json"
     assert factory.engines == []
 
 
@@ -1228,6 +1436,7 @@ def test_the_key_appears_in_no_response_and_no_log_line(demo_path, factory, monk
             ("GET", "/api/ask/status", None, 200),
             ("GET", "/api/ask/suggestions?ref=SHP-001", None, 200),
             ("POST", "/api/ask", {"question": "hello", "ref": "SHP-001"}, 200),
+            ("POST", "/api/ask/stream", {"question": "hello", "ref": "SHP-001"}, 200),
             ("POST", "/api/ask", {"question": ""}, 400),
             ("POST", "/api/tools/readiness", {"ref": "all"}, 200),
             ("POST", "/api/tools/nope", {}, 404),

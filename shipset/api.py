@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
+import os
 import threading
 from collections.abc import AsyncIterator, Callable
 from contextlib import ExitStack, asynccontextmanager
@@ -15,8 +17,9 @@ from typing import Annotated, Any, Optional
 
 from fastapi import Body, Depends, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from shipset import ask_tools, insights
@@ -54,7 +57,76 @@ REASON_NO_EXTRA = "no_extra"
 STATUS_KEYS = ("available", "reason", "model", "provider")
 ASK_UNAVAILABLE = "ask_unavailable"
 BAD_QUESTION = "The question must be between 1 and {limit} characters."
+BAD_ASK_MODE = "Ask mode must be agent or router."
+ASK_STREAM_FAILED = "Ask could not complete the request ({kind})."
 UNKNOWN_TOOL = "Unknown tool {name}."
+
+
+class _AskRequest(BaseModel):
+    question: str = Field(strict=True)
+    ref: Optional[str] = Field(default=None, strict=True)
+    mode: Optional[str] = Field(default=None, strict=True)
+
+
+_AskCall = tuple[Any, str, Optional[str], Optional[str]]
+
+
+async def _ask_events(request: Request, call: _AskCall) -> AsyncIterator[str]:
+    engine, text, ref, mode = call
+    loop = asyncio.get_running_loop()
+    events: asyncio.Queue[dict] = asyncio.Queue()
+    stopped = threading.Event()
+    key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
+    encoded_key = json.dumps(key, ensure_ascii=False)[1:-1]
+
+    def enqueue(event: dict) -> None:
+        if not stopped.is_set():
+            try:
+                loop.call_soon_threadsafe(events.put_nowait, event)
+            except RuntimeError:  # the server loop closed while the worker was finishing
+                pass
+
+    def work() -> None:
+        terminal = None
+
+        def on_event(event: dict) -> None:
+            nonlocal terminal
+            if terminal is not None:
+                return
+            if event["type"] in ("answer", "error"):
+                terminal = event
+            else:
+                enqueue(event)
+
+        try:
+            result = engine.ask(text, ref, mode=mode, on_event=on_event)
+        except Exception as exc:
+            # The engine may already have emitted an error. Only this safe terminal frame goes out.
+            enqueue({
+                "type": "error", "error": "ask_failed",
+                "detail": ASK_STREAM_FAILED.format(kind=type(exc).__name__),
+            })
+        else:
+            enqueue(terminal if terminal is not None else {"type": "answer", **result})
+
+    threading.Thread(target=work, name="shipset-ask-stream", daemon=True).start()
+    try:
+        while True:
+            try:
+                event = await asyncio.wait_for(events.get(), timeout=0.25)
+            except asyncio.TimeoutError:
+                if await request.is_disconnected():
+                    return
+                continue
+            kind = event["type"]
+            data = json.dumps(event, ensure_ascii=False, default=str)
+            if key:
+                data = data.replace(encoded_key, "[redacted]")
+            yield f"event: {kind}\ndata: {data}\n\n"
+            if kind in ("answer", "error"):
+                return
+    finally:
+        stopped.set()
 
 
 class AskUnavailable(Exception):
@@ -470,26 +542,38 @@ def create_app(
             _require_shipment(store, ref)
         return ask_tools.suggestions(store, ref or None)
 
-    @app.post("/api/ask")
-    def ask_endpoint(
-        request: Request,
-        question: Annotated[str, Body(strict=True)],
-        ref: Annotated[Optional[str], Body(strict=True)] = None,
-    ) -> dict:
-        text = question.strip()
-        if not text or len(question) > MAX_QUESTION_CHARS:
+    def prepare_ask(request: Request, body: _AskRequest) -> _AskCall:
+        text = body.question.strip()
+        if not text or len(body.question) > MAX_QUESTION_CHARS:
             raise HTTPException(
                 status_code=400, detail=BAD_QUESTION.format(limit=MAX_QUESTION_CHARS)
             )
+        if "mode" in body.model_fields_set and body.mode not in ("agent", "router"):
+            raise HTTPException(status_code=400, detail=BAD_ASK_MODE)
         require_available(ask_status_fn)
-        store = store_of(request)
-        if ref:
-            _require_shipment(store, ref)
-        engine = engine_of(request)
+        if body.ref:
+            _require_shipment(store_of(request), body.ref)
+        return engine_of(request), text, body.ref or None, body.mode
+
+    ask_call = Depends(prepare_ask)
+
+    @app.post("/api/ask")
+    def ask_endpoint(call: _AskCall = ask_call) -> dict:
+        """Return the complete Ask JSON."""
+        engine, text, ref, mode = call
         try:
-            return engine.ask(text, ref or None)
+            return engine.ask(text, ref, mode=mode)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @app.post("/api/ask/stream")
+    def ask_stream(request: Request, call: _AskCall = ask_call) -> StreamingResponse:
+        """Stream Ask events and the terminal result as server-sent events."""
+        return StreamingResponse(
+            _ask_events(request, call),
+            media_type="text/event-stream",
+            headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+        )
 
     @app.post("/api/tools/{name}")
     def run_template_tool(name: str, request: Request, arguments: Annotated[dict, Body()]) -> dict:

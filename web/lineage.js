@@ -35,6 +35,9 @@ const PRIORITY = ['seal_no', 'container_no', 'net_weight_kg', 'gross_weight_kg',
 const COLOR = { source: '#0f8a85', issued: '#2268b0', bad: '#d3423a', ok: '#2b9a52', warn: '#c9861a' };
 const HEAD = 36, FOOT = 26, SECT = 20, PADB = 5, MINGAP = 22, PADY = 14, PADX = 10;
 const COLLAPSE_AT = 5, SHOW = 4;
+// Blast radius: each copy hop draws this much later than the one before.
+const HOP_MS = 260;
+const CHIP_MAX = 10;
 const RH_STEPS = [26, 25, 24, 23, 22, 21, 20, 19, 18];
 
 export const fieldName = field => field.replace(/_kg$/, '').replace(/_no$/, ' number').replaceAll('_', ' ');
@@ -84,7 +87,7 @@ function buildModel(graph, findings) {
       const row = {
         key: node.key, doc: doc.type, kind: node.props.current === false ? 'prev' : 'value',
         field: node.props.field, label: fieldName(node.props.field), raw: String(node.props.raw),
-        rev: node.props.rev ?? 1, line: 0,
+        norm: String(node.props.norm ?? node.props.raw), rev: node.props.rev ?? 1, line: 0,
       };
       rows.set(row.key, row);
       const group = values.get(doc.type + '/' + row.field) ?? [];
@@ -171,19 +174,46 @@ function buildModel(graph, findings) {
 }
 
 // ------------------------------------------------------------------ controller
+// The effect styles (chips, blast radius, comets, callouts) live in their own sheet next to this module.
+function loadEffectStyles() {
+  if (document.querySelector('link[data-lineage-fx]')) return;
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = 'graph-fx.css';
+  link.dataset.lineageFx = '';
+  document.head.append(link);
+}
+
 export function createLineage({ stage, cards, headsEl, onRow, onHover, onClear }) {
+  loadEffectStyles();
   const svg = id => document.getElementById(id);
   const gDefs = svg('defs'), gAgg = svg('agg'), gFoc = svg('foc'), gPorts = svg('ports'), gPills = svg('pills');
-  const L = { model: null, view: emptyView(), vs: new Map(), info: null, expanded: new Set(), order: null };
+  // Chips on traced links, comets and callouts: above the cards, and never hidden by .focusing.
+  const gChips = document.createElementNS(SVGNS, 'g');
+  gChips.id = 'chips';
+  svg('over').append(gChips);
+  const L = { model: null, view: emptyView(), vs: new Map(), info: null, expanded: new Set(), order: null, blast: null };
   const registry = new Map();
   let seen = new Set();
 
   function emptyView() {
     // warn = amber (what-if preview), docs = whole cards to highlight, lift = one row raised above the rest.
-    return { rows: new Set(), bad: new Set(), ok: new Set(), warn: new Set(), docs: new Set(), edges: [], reveal: new Set(), sel: null, lift: null };
+    // hops = copy hop of each downstream row of a pinned value (blast radius), blast = that value's key,
+    // swap = stale rows with what they say and what the source says now, chips = label traced links.
+    return {
+      rows: new Set(), bad: new Set(), ok: new Set(), warn: new Set(), docs: new Set(), edges: [], reveal: new Set(), sel: null, lift: null,
+      hops: new Map(), blast: null, swap: new Map(), chips: false,
+    };
   }
 
   // -------------------------------------------------------------- queries
+  // A stale copy (C1) still says one thing while its source now says another.
+  function swapOf(finding) {
+    if (finding.check !== 'C1' || !finding.about_key) return null;
+    if (finding.expected === null || finding.expected === undefined) return null;
+    return { says: String(finding.says), expected: String(finding.expected) };
+  }
+
   function chainOf(key) {
     const m = L.model, rows = new Set([key]), edges = [], up = [], down = [];
     const row = m.rows.get(key);
@@ -234,7 +264,13 @@ export function createLineage({ stage, cards, headsEl, onRow, onHover, onClear }
     view.rows = chain.rows;
     view.edges = chain.edges.map(edge => edgeView(edge, 'trace'));
     view.sel = key;
-    if (pin) chain.rows.forEach(k => view.reveal.add(k));
+    view.chips = true;
+    if (pin) {
+      chain.rows.forEach(k => view.reveal.add(k));
+      // Blast radius: number every row this value feeds by its copy hop, and draw hop by hop.
+      for (const { key: copy, hop } of chain.down) view.hops.set(copy, hop);
+      if (view.hops.size) view.blast = key;
+    }
     return view;
   }
 
@@ -245,6 +281,9 @@ export function createLineage({ stage, cards, headsEl, onRow, onHover, onClear }
     const stale = finding.check === 'C1' ? keys.slice(2) : keys;
     keys.forEach(k => { view.rows.add(k); view.reveal.add(k); });
     stale.forEach(k => view.bad.add(k));
+    view.chips = true;
+    const swap = swapOf(finding);
+    if (swap && m.rows.has(finding.about_key)) view.swap.set(finding.about_key, swap);
     const known = finding.path_edge_ids.filter(id => m.edgeById.has(id));
     if (known.length) view.edges = known.map(id => edgeView(m.edgeById.get(id), 'bad'));
     else {
@@ -332,6 +371,7 @@ export function createLineage({ stage, cards, headsEl, onRow, onHover, onClear }
         el.tabIndex = 0;
         el.setAttribute('role', 'button');
         el.title = row.title ?? (row.kind === 'prev' ? `Previous value of ${row.label}: ${row.raw}` : `${capitalise(row.label)}: ${row.raw}`);
+        row.baseTitle = el.title;
         el.setAttribute('aria-label', `${doc.name}, ${row.label}: ${row.raw}`);
         el.innerHTML = `<span class="lab">${esc(row.kind === 'prev' ? 'previous' : row.label)}</span><span class="val">${esc(row.raw)}</span>`;
         el.addEventListener('pointerenter', () => onHover(row.key));
@@ -537,6 +577,13 @@ export function createLineage({ stage, cards, headsEl, onRow, onHover, onClear }
     view.bad.forEach(key => badDocs.add(m.rows.get(key).doc));
     view.ok.forEach(key => okDocs.add(m.rows.get(key).doc));
     view.warn.forEach(key => warnDocs.add(m.rows.get(key).doc));
+    // A newly pinned value replays its blast-radius flash, even on rows the last one also reached.
+    const replay = view.blast !== L.blast;
+    L.blast = view.blast;
+    if (replay) {
+      for (const row of m.rows.values()) row.el.classList.remove('blast');
+      void cards.offsetWidth;
+    }
     for (const doc of m.list) {
       doc.el.classList.toggle('dim', focusing && !inDocs.has(doc.type));
       doc.el.classList.toggle('in', focusing && inDocs.has(doc.type));
@@ -554,6 +601,19 @@ export function createLineage({ stage, cards, headsEl, onRow, onHover, onClear }
         row.el.classList.toggle('lift', view.lift === row.key);
         row.el.classList.toggle('sel', view.sel === row.key);
         row.el.classList.toggle('flag', m.flagged.has(row.key) && !bad);
+        const hop = view.hops.get(row.key);
+        row.el.classList.toggle('blast', hop !== undefined);
+        if (hop !== undefined) {
+          row.el.dataset.hop = hop;
+          row.el.style.setProperty('--hop', hop);
+        } else if (row.el.dataset.hop) {
+          delete row.el.dataset.hop;
+          row.el.style.removeProperty('--hop');
+        }
+        row.el.classList.toggle('blast-src', view.blast === row.key);
+        const swap = view.swap.get(row.key);
+        row.el.classList.toggle('struck', Boolean(swap));
+        row.el.title = swap ? `Still says ${swap.says}. The source now says ${swap.expected}.` : row.baseTitle;
         if (inView && row.el.classList.contains('hid')) hot = true;
       }
       doc.footEl.classList.toggle('hot', hot);
@@ -726,18 +786,26 @@ export function createLineage({ stage, cards, headsEl, onRow, onHover, onClear }
     const dot = (id, a, color) => up(gPorts, 'p:' + id, 'circle', {
       class: 'port fade' + (a.hidden ? ' hollow' : ''), cx: a.x, cy: a.y, r: 3.8, fill: a.hidden ? '#fff' : color, stroke: a.hidden ? color : '#fff', 'stroke-width': a.hidden ? 2 : 1.6,
     });
+    // A pinned blast radius gets fresh elements (so the lines redraw hop by hop) and staggered delays.
+    const prefix = view.blast ? 'b:' : '';
+    const delayOf = (e, extra = 0) => {
+      const hop = view.hops.get(e.b);
+      return hop ? `animation-delay:${(hop - 1) * HOP_MS + extra}ms` : '';
+    };
+    const chips = [];
     for (const e of view.edges) {
       const ra = m.rows.get(e.a), rb = m.rows.get(e.b);
       if (!ra || !rb) continue;
+      const id = prefix + e.id;
       const tone = e.tone, colour = tone === 'bad' ? COLOR.bad : tone === 'ok' ? COLOR.ok : tone === 'preview' ? COLOR.warn : null;
       const dashed = tone === 'preview';
       const originColour = m.docs.get(ra.doc).role === 'source' ? COLOR.source : COLOR.issued;
       if (ra.doc === rb.doc) {
         const A = anchor(e.a, 'R'), B = anchor(e.b, 'R'), bulge = e.sup ? 16 : 24;
-        up(gFoc, 'f:' + e.id, 'path', {
+        up(gFoc, 'f:' + id, 'path', {
           class: 'flow ' + tone + (e.sup ? ' sup' : ' draw'), d: `M${A.x},${A.y} C${A.x + bulge},${A.y} ${B.x + bulge},${B.y} ${B.x},${B.y}`, pathLength: 1,
         });
-        dot(e.id + 'a', A, colour ?? originColour); dot(e.id + 'b', B, colour ?? originColour);
+        dot(id + 'a', A, colour ?? originColour); dot(id + 'b', B, colour ?? originColour);
         continue;
       }
       const A = anchor(e.a, 'R'), B = anchor(e.b, 'L');
@@ -745,15 +813,129 @@ export function createLineage({ stage, cards, headsEl, onRow, onHover, onClear }
       const x2 = e.arrow ? B.x - s * 1.25 + 1 : B.x;
       const rt = route(A.x, A.y, x2, B.y, ra.doc, rb.doc, geo, focLanes, 7);
       // A preview link is dashed and static: pathLength would turn its dashes into fractions.
-      const attrs = { class: 'flow ' + (dashed ? '' : 'draw ') + tone + (e.cmp ? ' cmp' : ''), d: rt.d };
+      const attrs = { class: 'flow ' + (dashed ? '' : 'draw ') + tone + (e.cmp ? ' cmp' : ''), d: rt.d, style: delayOf(e) };
       if (!dashed) attrs.pathLength = 1;
       if (!colour) attrs.stroke = gradient('f' + e.id, A.x, x2, originColour, COLOR.issued);
-      up(gFoc, 'f:' + e.id, 'path', attrs);
-      if (e.arrow) up(gFoc, 'fa:' + e.id, 'polygon', { class: 'flow-arrow fade ' + tone, points: arrowPoints(B.x, B.y, s), ...(colour ? {} : { fill: COLOR.issued }) });
-      dot(e.id + 'a', A, colour ?? originColour);
-      if (!e.arrow) dot(e.id + 'b', B, colour ?? COLOR.issued);
+      const path = up(gFoc, 'f:' + id, 'path', attrs);
+      if (e.arrow) up(gFoc, 'fa:' + id, 'polygon', { class: 'flow-arrow fade ' + tone, points: arrowPoints(B.x, B.y, s), style: delayOf(e, 220), ...(colour ? {} : { fill: COLOR.issued }) });
+      dot(id + 'a', A, colour ?? originColour).setAttribute('style', delayOf(e));
+      if (!e.arrow) dot(id + 'b', B, colour ?? COLOR.issued);
+      if (view.chips && e.arrow) {
+        const chip = chipOf(ra, rb);
+        if (chip) chips.push({ id, path, chip, style: delayOf(e, 300) });
+      }
     }
+    drawChips(chips, geo);
     sweep();
+  }
+
+  // What a traced link means: copied exactly (=), the same value written another way (≡ norm),
+  // or a copy that disagrees with its origin (≠). Lines and values without a norm get no chip.
+  function chipOf(origin, copy) {
+    if (copy.kind !== 'value' || origin.kind === 'line' || origin.norm === undefined || copy.norm === undefined) return null;
+    const from = m => documentName(m.doc);
+    if (origin.norm !== copy.norm) {
+      return { kind: 'diff', text: '≠', title: `${from(origin)} says ${origin.raw}; ${from(copy)} says ${copy.raw}. They do not match.` };
+    }
+    if (origin.raw === copy.raw) return { kind: 'same', text: '=', title: `Copied exactly: ${copy.raw}` };
+    // Short values (weights, counts, codes) show their normalised form; long text keeps the chip small.
+    return {
+      kind: 'fmt', text: copy.norm.length > CHIP_MAX ? '≡' : '≡ ' + copy.norm,
+      title: `${from(origin)} writes ${origin.raw} and ${from(copy)} writes ${copy.raw}: the same value, ${copy.norm}.`,
+    };
+  }
+
+  // Each chip sits on its link in the open space between cards, clear of the other chips. A chip
+  // whose text does not fit anywhere shrinks to its symbol (the tooltip keeps the whole story).
+  const CHIP_TS = [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74, 0.18, 0.82];
+  function drawChips(chips, geo) {
+    const placed = [];
+    const clear = (x, y, w) => {
+      const l = x - w / 2 - 3, r = x + w / 2 + 3, t = y - 11, b = y + 11;
+      for (const g of geo.values()) if (l < g.r && r > g.l && t < g.b && b > g.t) return false;
+      return !placed.some(q => l < q.r && r > q.l && t < q.b && b > q.t);
+    };
+    for (const { id, path, chip, style } of chips) {
+      let len = 0;
+      try { len = path.getTotalLength(); } catch { continue; }
+      if (!len) continue;
+      const g = up(gChips, 'c:' + id, 'g', { class: 'echip ' + chip.kind, style });
+      if (g._fresh) {
+        g.append(document.createElementNS(SVGNS, 'rect'), document.createElementNS(SVGNS, 'text'), document.createElementNS(SVGNS, 'title'));
+      }
+      const text = g.querySelector('text');
+      const fit = label => {
+        if (g._text !== label) {
+          g._text = label;
+          text.textContent = label;
+          g._w = Math.max(17, Math.ceil(text.getComputedTextLength()) + 11);
+          const rect = g.querySelector('rect');
+          for (const [k, v] of Object.entries({ x: -g._w / 2, y: -8.5, width: g._w, height: 17, rx: 8.5 })) rect.setAttribute(k, v);
+        }
+        for (const t of CHIP_TS) {
+          const p = path.getPointAtLength(len * t);
+          if (clear(p.x, p.y, g._w)) return p;
+        }
+        return null;
+      };
+      let spot = fit(chip.text);
+      if (!spot && chip.text.length > 1) spot = fit(chip.text.charAt(0));
+      spot = spot ?? path.getPointAtLength(len / 2);
+      placed.push({ l: spot.x - g._w / 2, r: spot.x + g._w / 2, t: spot.y - 9, b: spot.y + 9 });
+      g.setAttribute('transform', `translate(${spot.x.toFixed(1)},${spot.y.toFixed(1)})`);
+      g.querySelector('title').textContent = chip.title;
+    }
+  }
+
+  const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // A bright dot that runs along a link as it is drawn (the ripple of a change).
+  function comet(edgeId, tone, ms) {
+    const path = registry.get('f:' + edgeId);
+    if (!path || reducedMotion()) return;
+    let len = 0;
+    try { len = path.getTotalLength(); } catch { return; }
+    const head = document.createElementNS(SVGNS, 'circle');
+    head.setAttribute('r', '4.6');
+    head.setAttribute('class', 'comet ' + tone);
+    gChips.append(head);
+    const start = performance.now();
+    const step = now => {
+      let t = Math.min(1, (now - start) / ms);
+      const eased = 1 - (1 - t) * (1 - t);
+      try {
+        const p = path.getPointAtLength(len * eased);
+        head.setAttribute('cx', p.x.toFixed(1));
+        head.setAttribute('cy', p.y.toFixed(1));
+      } catch { t = 1; }
+      if (t < 1) requestAnimationFrame(step);
+      else {
+        head.classList.add('gone');
+        setTimeout(() => head.remove(), 320);
+      }
+    };
+    requestAnimationFrame(step);
+  }
+
+  // A short-lived bubble over a row ("should be RS47882505") when the ripple reaches it.
+  function callout(key, text, tone = 'bad') {
+    const row = L.model?.rows.get(key);
+    if (!row || row.el.classList.contains('hid')) return;
+    const sr = stage.getBoundingClientRect(), r = row.el.getBoundingClientRect();
+    const g = document.createElementNS(SVGNS, 'g');
+    g.setAttribute('class', 'callout ' + tone);
+    const rect = document.createElementNS(SVGNS, 'rect');
+    const label = document.createElementNS(SVGNS, 'text');
+    label.textContent = text;
+    g.append(rect, label);
+    gChips.append(g);
+    const w = Math.ceil(label.getComputedTextLength()) + 16;
+    for (const [k, v] of Object.entries({ x: -w / 2, y: -10, width: w, height: 20, rx: 6 })) rect.setAttribute(k, v);
+    let y = r.top - sr.top - 12;
+    if (y < 12) y = r.bottom - sr.top + 12;
+    const x = Math.min(Math.max(r.left + r.width / 2 - sr.left, w / 2 + 4), sr.width - w / 2 - 4);
+    g.setAttribute('transform', `translate(${x.toFixed(1)},${y.toFixed(1)})`);
+    setTimeout(() => g.remove(), reducedMotion() ? 1800 : 2600);
   }
 
   let raf = 0, until = 0;
@@ -813,6 +995,7 @@ export function createLineage({ stage, cards, headsEl, onRow, onHover, onClear }
 
   return {
     load, show, pulse, emptyView, valueView, findingView, correctedView, keysView, edgeView, chainOf, linkBetween,
+    swapOf, comet, callout,
     get model() { return L.model; },
     has: key => Boolean(L.model?.rows.has(key)),
     edge: id => L.model?.edgeById.get(id),

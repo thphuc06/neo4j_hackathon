@@ -1,0 +1,56 @@
+/* Lineage effects (SPEC 7.9): link chips, blast radius, ripple comets and callouts.
+   Loaded by lineage.js; colours and fonts come from the variables in style.css. */
+
+#chips { pointer-events: none; }
+
+/* ---------- chips on traced links ---------- */
+.echip { pointer-events: auto; cursor: help; animation: fadein .25s .3s both; }
+.echip rect { fill: #fff; stroke: var(--blue-bd); stroke-width: 1; filter: drop-shadow(0 1px 1.5px rgba(15,31,46,.14)); }
+.echip text { font: 700 10.5px var(--mono); fill: var(--blue-ink); text-anchor: middle; dominant-baseline: central; }
+.echip.fmt rect { fill: var(--teal-bg); stroke: var(--teal-bd); }
+.echip.fmt text { fill: var(--teal-ink); }
+.echip.diff rect { fill: var(--red-bg); stroke: var(--red-bd); }
+.echip.diff text { fill: var(--red-ink); font-size: 12px; }
+
+/* ---------- blast radius of a pinned value ---------- */
+.row.blast::before {
+  content: attr(data-hop); flex: none; width: 15px; height: 15px; margin-left: -3px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--c); color: #fff;
+  font: 700 9.5px/1 "Segoe UI", system-ui, sans-serif;
+  animation: hopin .3s calc((var(--hop) - 1) * 260ms + 300ms) both;
+}
+.row.blast::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  animation: hopflash .9s calc((var(--hop) - 1) * 260ms + 300ms) ease-out;
+}
+.row.blast-src, .row.blast-src:hover { box-shadow: inset 4px 0 0 var(--c), inset 0 0 0 1.5px var(--c); }
+@keyframes hopin { from { transform: scale(.2); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes hopflash {
+  0% { background: color-mix(in srgb, var(--c) 28%, transparent); box-shadow: inset 0 0 0 1.5px var(--c); }
+  100% { background: transparent; box-shadow: inset 0 0 0 0 transparent; }
+}
+
+/* ---------- a stale copy still says the old value ---------- */
+.row.struck .val { text-decoration: line-through; text-decoration-color: var(--red); text-decoration-thickness: 1.5px; }
+
+/* ---------- ripple: a comet along each link, a callout on each stale row ---------- */
+.comet { fill: #fff; stroke-width: 2.6; transition: opacity .3s; }
+.comet.bad { stroke: var(--red); filter: drop-shadow(0 0 5px rgba(211,66,58,.85)); }
+.comet.preview { stroke: var(--amber); filter: drop-shadow(0 0 5px rgba(201,134,26,.85)); }
+.comet.gone { opacity: 0; }
+
+.callout { animation: callout 2.6s ease-out both; }
+.callout rect { fill: var(--red); filter: drop-shadow(0 2px 4px rgba(15,31,46,.22)); }
+.callout text { font: 700 11px var(--mono); fill: #fff; text-anchor: middle; dominant-baseline: central; }
+.callout.preview rect { fill: var(--amber); }
+.callout.preview text { fill: #2b1d04; }
+@keyframes callout {
+  0% { opacity: 0; translate: 0 5px; }
+  10% { opacity: 1; translate: 0 0; }
+  78% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .echip, .row.blast::before, .row.blast::after, .callout { animation: none; }
+}

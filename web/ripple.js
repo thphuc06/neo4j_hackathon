@@ -23,8 +23,10 @@ function stepsOf(lin, path, byKey) {
 
 // C1 paths already run from the current source value through its previous revision to a stale
 // copy, whatever the arrow directions on the graph. Path node n and edge n-1 form hop n.
+// A comet runs along each link as it is drawn; a stale copy is struck through when reached, with a
+// short "should be …" callout, and onReach gets the number of stale copies reached so far.
 // Resolves to the final view (all reached rows and links), or null when cancelled.
-export async function animateRipple(lin, paths, cancelled, { tone = 'bad' } = {}) {
+export async function animateRipple(lin, paths, cancelled, { tone = 'bad', onReach = null } = {}) {
   const preview = tone === 'preview';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wait = ms => (reduced ? Promise.resolve() : sleep(ms));
@@ -32,6 +34,11 @@ export async function animateRipple(lin, paths, cancelled, { tone = 'bad' } = {}
   const hops = Math.max(1, ...walks.map(steps => steps.length - 1));
   const delay = Math.min(HOP_DELAY_MS, RIPPLE_DURATION_MS / hops);
 
+  const swaps = new Map();
+  for (const path of paths) {
+    const swap = lin.swapOf(path);
+    if (swap && lin.has(path.about_key)) swaps.set(path.about_key, swap);
+  }
   const reveal = new Set();
   walks.forEach(steps => steps.forEach(step => reveal.add(step.key)));
   const reached = new Set();
@@ -42,6 +49,7 @@ export async function animateRipple(lin, paths, cancelled, { tone = 'bad' } = {}
     view[preview ? 'warn' : 'bad'] = new Set(reached);
     view.edges = [...edges.values()];
     view.reveal = reveal;
+    for (const key of reached) if (swaps.has(key)) view.swap.set(key, swaps.get(key));
     return view;
   };
 
@@ -64,12 +72,18 @@ export async function animateRipple(lin, paths, cancelled, { tone = 'bad' } = {}
     }
     if (hop > 0 && fresh.length) {
       lin.show(frame(), { layout: false });
+      fresh.forEach(view => lin.comet(view.id, tone, DRAW_MS));
       await wait(DRAW_MS);
       if (cancelled()) return null;
     }
+    const arriving = [...keys].filter(key => !reached.has(key));
     keys.forEach(key => reached.add(key));
     lin.show(frame(), { layout: false });
     lin.pulse(keys, tone);
+    if (!reduced) {
+      arriving.filter(key => swaps.has(key)).forEach(key => lin.callout(key, 'should be ' + swaps.get(key).expected, tone));
+    }
+    onReach?.([...reached].filter(key => swaps.has(key)).length);
     if (hop < hops) await wait(Math.max(0, delay - (fresh.length ? DRAW_MS : 0)));
   }
   return frame();

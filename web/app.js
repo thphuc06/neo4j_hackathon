@@ -18,8 +18,9 @@ const S = {
   busy: false, tracing: false, error: '', note: '',
   sel: null, hover: null, hold: null, corrected: null, lastChange: null, searchEl: null,
   readiness: new Map(), reissue: null, tab: 'findings', askStatus: null,
-  askView: null, askHover: null, preview: null,
+  askView: null, askHover: null, preview: null, traceCount: 0,
 };
+const onReach = n => { S.traceCount = n; renderGuide(); };
 let token = 0;
 let previewCount = 0;
 let hoverTimer = 0;
@@ -63,7 +64,28 @@ function staleSummary() {
 function tracingGuide() {
   const result = S.preview ? S.preview.result : S.lastChange;
   const names = listText([...new Set(result.fields.map(field => fieldName(field.field)))]);
-  return { tone: S.preview ? 'warn' : 'bad', text: `Tracing the old ${names} through the documents…` };
+  const n = S.traceCount;
+  const count = n ? ` ${plural(n, 'copy', 'copies')} still show${n === 1 ? 's' : ''} the old value.` : '';
+  return { tone: S.preview ? 'warn' : 'bad', text: `Tracing the old ${names} through the documents…${count}` };
+}
+
+// Blast radius of a pinned value: how far a change to it would reach, or where it came from.
+function pinnedGuide(key) {
+  const pinned = row(key);
+  const chain = lin.chainOf(key);
+  const name = capitalise(pinned.label) + ' in the ' + documentName(pinned.doc);
+  if (chain.down.length) {
+    const docs = new Set(chain.down.map(step => row(step.key).doc));
+    const depth = Math.max(...chain.down.map(step => step.hop));
+    return `${name} feeds ${plural(chain.down.length, 'value')} in ${plural(docs.size, 'document')}, ${plural(depth, 'copy step')} deep. `
+      + 'Change it and every numbered row goes stale. Press Esc to clear.';
+  }
+  const origins = chain.up.map(row).filter(item => item && item.kind === 'value' && item.doc !== pinned.doc);
+  if (origins.length) {
+    return `${name} was copied from the ${documentName(origins.at(-1).doc)}`
+      + `${origins.length > 1 ? `, through ${plural(origins.length - 1, 'other document')}` : ''}. Nothing copies it further. Press Esc to clear.`;
+  }
+  return 'Pinned. No other document copies this value. Press Esc to clear.';
 }
 
 // The readiness sentence of the open shipment (SPEC 7.11): the guidance bar starts with it.
@@ -98,7 +120,7 @@ function guideState() {
         : { tone: 'bad', text: staleSummary() };
     }
   }
-  if (S.sel && S.sel.type === 'value') return { tone: 'info', text: 'Pinned. The lines show where this value came from and where it was copied. Press Esc to clear.' };
+  if (S.sel && S.sel.type === 'value' && lin.has(S.sel.key)) return { tone: 'info', text: pinnedGuide(S.sel.key) };
   if (open) {
     return { tone: tone ?? 'bad', lead, text: lead ? 'Select a finding on the right to see where the documents disagree.' : `${S.ref} has ${plural(open, 'open finding')}. Select one on the right to see where the documents disagree.` };
   }
@@ -171,6 +193,7 @@ function setHover(key) {
 
 function pinRow(key) {
   if (S.busy) return;
+  askCtl.clearTraceHighlight();
   const same = S.sel?.type === 'value' && S.sel.key === key;
   S.hold = null; S.corrected = null; S.note = ''; S.askView = null; S.askHover = null;
   S.sel = same ? null : { type: 'value', key };
@@ -180,6 +203,7 @@ function pinRow(key) {
 
 function selectFinding(key) {
   if (S.busy) return;
+  askCtl.clearTraceHighlight();
   const same = S.sel?.type === 'finding' && S.sel.key === key;
   S.hold = null; S.corrected = null; S.hover = null; S.note = ''; S.askView = null; S.askHover = null;
   S.sel = same ? null : { type: 'finding', key };
@@ -188,6 +212,7 @@ function selectFinding(key) {
 
 function clearView() {
   if (S.busy) return;
+  askCtl.clearTraceHighlight();
   S.sel = null; S.hover = null; S.hold = null; S.corrected = null; S.note = ''; S.askView = null; S.askHover = null;
   render();
 }
@@ -592,9 +617,10 @@ async function previewChange(type, text) {
   const paths = ripplePaths(result, result.findings);
   if (paths.length) {
     S.tracing = true;
+    S.traceCount = 0;
     render({ layout: false });
     const preview = S.preview;
-    const view = await animateRipple(lin, paths, () => mine !== token || S.preview !== preview, { tone: 'preview' });
+    const view = await animateRipple(lin, paths, () => mine !== token || S.preview !== preview, { tone: 'preview', onReach });
     if (S.preview === preview) preview.view = view;
     S.tracing = false;
   } else {
@@ -623,8 +649,9 @@ async function applyChange(type, text) {
   const mine = token;
   if (stalePaths.length) {
     S.tracing = true;
+    S.traceCount = 0;
     render({ layout: false });
-    S.hold = await animateRipple(lin, stalePaths, () => mine !== token);
+    S.hold = await animateRipple(lin, stalePaths, () => mine !== token, { onReach });
     S.tracing = false;
   } else if (newFindings.length) {
     S.sel = { type: 'finding', key: newFindings[0].key };

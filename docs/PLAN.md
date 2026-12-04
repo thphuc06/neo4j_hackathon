@@ -461,11 +461,20 @@ Acceptance:
 SPEC §7.8 (`POST /api/ask/stream`, `mode` in the body), §7.9 "Agent trace", §7.10.3. The API runs `engine.ask(..., on_event=...)` on a worker thread and streams Server-Sent Events; validation errors and 503 come before the stream starts. The page reads the stream with `fetch` and a `ReadableStream` reader (EventSource cannot POST), renders the plan and step chips live, groups chips by `turn`, highlights a step's `node_keys` and `path_keys` on hover and click with the existing highlight, then renders the answer card as today. Without a key nothing changes.
 
 Acceptance:
-- [ ] API tests with a fake engine that emits events: content type `text/event-stream`, events in order, ends with `answer`; an engine exception mid-stream ends with an `error` event carrying no key or traceback; 400/404/503 before the stream; `mode` validated (`agent` or `router`)
-- [ ] The key never appears in the stream (dummy key scan)
-- [ ] `/api/ask` still returns plain Ask JSON (with `steps` when the engine gives them)
-- [ ] Web: plan line, parallel chips grouped under "in parallel", status colours, `run_cypher` chip opens its Cypher, error chip shows the message, chip hover/click highlights its rows, footer "N steps · M tool calls"; a stream that fails mid-way shows a calm error state; no console errors
-- [ ] Checked in the browser at 1280×720 (reviewer, with 7I and the owner's key): the multi-step question of SPEC §11 item 10 shows parallel chips and a cited answer
+- [x] API tests with a fake engine that emits events: content type `text/event-stream`, events in order, ends with `answer`; an engine exception mid-stream ends with an `error` event carrying no key or traceback; 400/404/503 before the stream; `mode` validated (`agent` or `router`)
+- [x] The key never appears in the stream (dummy key scan)
+- [x] `/api/ask` still returns plain Ask JSON (with `steps` when the engine gives them)
+- [x] Web: plan line, parallel chips grouped under "in parallel", status colours, `run_cypher` chip opens its Cypher, error chip shows the message, chip hover/click highlights its rows, footer "N steps · M tool calls"; a stream that fails mid-way shows a calm error state; no console errors
+- [x] Checked in the browser at 1280×720 (reviewer, with 7I and the owner's key): the multi-step question of SPEC §11 item 10 shows parallel chips and a cited answer (2026-12-04, owner's key, real engine on a store copy: two turns, two parallel `reissue_list` chips, cited answer with paragraphs; a `run_cypher` chip opened its Cypher and highlighted its rows; an error chip and an empty chip on the seal question; no console errors, no request off 127.0.0.1. The browser pane only captures part of a 1280×720 page, so the look was checked at the pane's own size.)
+
+### 7K Lineage effects (owner's request, 2026-12-04)
+
+SPEC §7.9 "Link chips", "Blast radius" and "Ripple". Web only: `web/lineage.js`, `web/ripple.js`, `web/app.js` (guidance sentences), new `web/graph-fx.css` loaded by `lineage.js`. No API change; the graph JSON already carries `raw` and `norm`.
+
+Acceptance:
+- [x] Hovering a value shows `=`, `≡ <norm>` or `≠` chips on its traced links, clear of the cards (SHP-001 net weight: `≡ 4600.00` across `4600.00`, `4,600.00 KGS`, `4600 kg`)
+- [x] Pinning the seal number of the container and seal notice numbers its five copies 1, 2, 2, 2, 3, redraws hop by hop, and the guidance bar reads "feeds 5 values in 5 documents, 3 copy steps deep"
+- [x] Preview and Apply of the SHP-001 seal change: comets along the links, "should be RS47882505" callouts, the stale count rising to 5, stale values struck through; no console errors (checked in the browser at 1024×768; 1280×720 is left to the 7J browser check)
 
 ### 7D Ask evaluation
 

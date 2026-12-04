@@ -1,5 +1,4 @@
-// Ask tab (SPEC 7.9, 7.10): a question box, suggestion chips and a cited answer whose citations
-// light up their rows on the cards. Chips run the template tools directly, so they work without a key.
+// Ask tab (SPEC 7.9, 7.10): live tool steps, cited answers and suggestion chips for keyless checks.
 
 import { documentName, fieldName } from './lineage.js';
 import {
@@ -13,6 +12,9 @@ const COLUMN_ORDER = ['document', 'field', 'check', 'raw', 'says', 'should_say',
   'up_to_date', 'status', 'severity', 'message', 'at', 'actor', 'summary', 'step'];
 const WRAP_COLUMNS = new Set(['message', 'summary']);
 const CONSTANT_COLUMNS = new Set(['field', 'ref', 'check', 'severity', 'status']);
+const STREAM_FAILED = 'The connection to Ask was interrupted. Try again.';
+const ASK_UNAVAILABLE = 'Free-text questions are not available. Use one of the suggested questions instead.';
+const STEP_ARGUMENTS = ['ref', 'ref_a', 'ref_b', 'document_type', 'field', 'term', 'finding_key'];
 
 const SETUP = {
   no_extra: {
@@ -105,8 +107,136 @@ function cellText(name, value, raw) {
 
 const rowKey = row => [row.key, row.about, row.finding_key].find(looksLikeKey) ?? null;
 
+async function streamAsk(question, ref, signal, onEvent) {
+  const response = await fetch('/api/ask/stream', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
+    body: JSON.stringify({ question, ref }),
+    signal,
+  });
+  if (response.status !== 200) {
+    const error = new Error(STREAM_FAILED);
+    error.status = response.status;
+    if (error.status === 503) error.body = await response.json().catch(() => null);
+    throw error;
+  }
+  if (!response.body) throw new Error(STREAM_FAILED);
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      buffer += decoder.decode(value, { stream: !done });
+      let boundary;
+      while ((boundary = /\r?\n\r?\n/.exec(buffer))) {
+        const frame = buffer.slice(0, boundary.index);
+        buffer = buffer.slice(boundary.index + boundary[0].length);
+        const data = [];
+        let type = 'message';
+        for (const line of frame.split(/\r?\n/)) {
+          if (line.startsWith('event:')) type = line.slice(6).trim();
+          if (line.startsWith('data:')) data.push(line.slice(5).replace(/^ /, ''));
+        }
+        if (!data.length) continue;
+        const payload = JSON.parse(data.join('\n'));
+        if (type === 'answer') return payload;
+        if (type === 'error') throw new Error(STREAM_FAILED);
+        onEvent(type, payload);
+      }
+      if (done) throw new Error(STREAM_FAILED);
+    }
+  } finally {
+    await reader.cancel().catch(() => {});
+    reader.releaseLock();
+  }
+}
+
+// Inserting only text nodes and the indicated DOM elements keeps model text out of HTML parsing.
+function appendInline(parent, text, from, to, bold) {
+  let at = from;
+  for (const { start, end } of bold) {
+    if (end <= at || start >= to) continue;
+    if (at < start) parent.append(text.slice(at, start));
+    const content = text.slice(Math.max(at, start + 2), Math.min(to, end - 2));
+    if (content) parent.append(element('strong', content));
+    at = Math.min(end, to);
+  }
+  if (at < to) parent.append(text.slice(at, to));
+}
+
+function renderAnswerText(segments, keyed, citation) {
+  let source = '';
+  const positions = [];
+  for (const segment of segments) {
+    const text = String(segment.text ?? '');
+    const keys = [...new Set(segment.cites ?? [])];
+    if (keys.length) positions.push({ at: source.length + text.trimEnd().length, keys });
+    source += text;
+  }
+  const root = element('div', '', 'ans-text');
+
+  function renderBlock(node, from, to) {
+    const text = source.slice(from, to);
+    const bold = [...text.matchAll(/(?<!\*)\*\*[^*\r\n]+\*\*(?!\*)/g)]
+      .map(match => ({ start: match.index, end: match.index + match[0].length }));
+    const ends = [...text.matchAll(/[.!?](?:\*\*)?(?=\s|$)/g)]
+      .map(match => match.index + match[0].length);
+    if (ends.at(-1) !== text.length) ends.push(text.length);
+    let start = 0;
+    for (const end of ends) {
+      const anchors = positions.filter(({ at }) => at <= from + end
+        && (at > from + start || (start === 0 && at === from)));
+      const sentence = text.slice(start, end).trim();
+      const label = /^\*\*[^*]+\*\*$/.test(sentence) && !/[.!?]\*\*$/.test(sentence);
+      const uncited = keyed && sentence && !label && !anchors.length;
+      const span = element('span', '', uncited ? 'seg uncited' : 'seg');
+      let cursor = start;
+      for (const anchor of anchors) {
+        appendInline(span, text, cursor, anchor.at - from, bold);
+        span.append(...anchor.keys.map(citation));
+        cursor = anchor.at - from;
+      }
+      appendInline(span, text, cursor, end, bold);
+      node.append(span);
+      if (uncited) node.append(element('em', 'not cited', 'nocite'));
+      start = end;
+    }
+  }
+
+  let paragraph = null;
+  let list = null;
+  let offset = 0;
+  for (const line of source.split('\n')) {
+    const end = offset + line.length;
+    if (!line.trim()) {
+      if (paragraph) renderBlock(elementIn(root, 'p'), ...paragraph);
+      paragraph = list = null;
+    } else if (line.startsWith('- ')) {
+      if (paragraph) renderBlock(elementIn(root, 'p'), ...paragraph);
+      paragraph = null;
+      list ??= elementIn(root, 'ul');
+      renderBlock(elementIn(list, 'li'), offset + 2, end);
+    } else {
+      list = null;
+      paragraph = [paragraph?.[0] ?? offset, end];
+    }
+    offset = end + 1;
+  }
+  if (paragraph) renderBlock(elementIn(root, 'p'), ...paragraph);
+  return root;
+}
+
+function elementIn(parent, tag) {
+  const child = element(tag);
+  parent.append(child);
+  return child;
+}
+
 export function createAsk({ form, input, submitButton, chipsEl, noteEl, outEl, scroller, host }) {
-  const A = { status: null, suggestions: [], result: null, question: '', loading: false, seq: 0, ref: null, allColumns: false, allRows: false };
+  const A = { status: null, suggestions: [], result: null, question: '', loading: false, seq: 0,
+    ref: null, allColumns: false, allRows: false, trace: null, pending: null };
 
   const available = () => Boolean(A.status?.available);
 
@@ -166,44 +296,18 @@ export function createAsk({ form, input, submitButton, chipsEl, noteEl, outEl, s
   // -------------------------------------------------------------- answer
   function answerCard(result) {
     const segments = result.answer?.segments?.length ? result.answer.segments : [{ text: result.answer?.text ?? '', cites: [] }];
-    const keyed = Boolean(result.model);
     const numbers = new Map();
     const card = element('div', '', 'ans-card');
-    const text = element('p', '', 'ans-text');
-    // The API splits an answer into cited spans and the plain text between them, so judge
-    // citation per sentence: a sentence is "not cited" only when none of its spans cites a row.
-    const pieces = [];
-    let sentence = 0;
-    segments.forEach((segment, index) => {
-      const parts = String(segment.text ?? '').split(/(?<=[.!?])(\s+)/).filter(Boolean);
-      const cites = [...new Set(segment.cites ?? [])];
-      let lastText = parts.length - 1;
-      while (lastText > 0 && parts[lastText].trim() === '') lastText -= 1;
-      parts.forEach((part, i) => {
-        pieces.push({ part, sentence, cites: i === lastText ? cites : [], segment: index });
-        if (/[.!?]$/.test(part.trimEnd()) && !/^\s+$/.test(part)) sentence += 1;
-      });
-      if (!parts.length && cites.length) pieces.push({ part: '', sentence, cites, segment: index });
-    });
-    const cited = new Set(pieces.filter(p => p.cites.length).map(p => p.sentence));
-    pieces.forEach((piece, i) => {
-      const uncited = keyed && !cited.has(piece.sentence) && piece.part.trim() !== '';
-      text.append(element('span', piece.part, 'seg' + (uncited ? ' uncited' : '')));
-      piece.cites.forEach(key => {
-        if (!numbers.has(key)) numbers.set(key, numbers.size + 1);
-        const chip = element('button', String(numbers.get(key)), 'cite');
-        chip.type = 'button';
-        chip.dataset.key = key;
-        chip.title = humanKey(key);
-        chip.setAttribute('aria-label', `Source ${numbers.get(key)}: ${humanKey(key)}`);
-        wireLift(chip, key);
-        text.append(chip);
-      });
-      const next = pieces[i + 1];
-      const endOfSentence = !next || next.sentence !== piece.sentence;
-      if (uncited && endOfSentence) text.append(element('em', 'not cited', 'nocite'));
-    });
-    card.append(text);
+    card.append(renderAnswerText(segments, Boolean(result.model), key => {
+      if (!numbers.has(key)) numbers.set(key, numbers.size + 1);
+      const chip = element('button', String(numbers.get(key)), 'cite');
+      chip.type = 'button';
+      chip.dataset.key = key;
+      chip.title = humanKey(key);
+      chip.setAttribute('aria-label', `Source ${numbers.get(key)}: ${humanKey(key)}`);
+      wireLift(chip, key);
+      return chip;
+    }));
     if (numbers.size) {
       const list = element('ol', '', 'ans-sources');
       list.setAttribute('aria-label', 'Sources');
@@ -229,6 +333,132 @@ export function createAsk({ form, input, submitButton, chipsEl, noteEl, outEl, s
     node.addEventListener('pointerleave', off);
     node.addEventListener('focus', on);
     node.addEventListener('blur', off);
+  }
+
+  // -------------------------------------------------------------- agent trace
+  function createTrace() {
+    const root = element('section', '', 'ask-trace');
+    root.setAttribute('aria-label', 'Agent trace');
+    const planning = element('p', 'Planning…', 'trace-planning');
+    root.append(planning);
+    return { root, planning, turns: new Map(), steps: new Map(), output: element('div'),
+      hovered: null, pinned: null, answer: null, highlighted: null };
+  }
+
+  function traceTurn(trace, n) {
+    trace.planning.hidden = true;
+    if (!trace.turns.has(n)) {
+      const row = element('div', '', 'trace-turn');
+      const plan = element('p', '', 'trace-plan');
+      const parallel = element('p', 'in parallel', 'trace-parallel');
+      const chips = element('div', '', 'trace-chips');
+      const detail = element('div', '', 'trace-detail');
+      plan.hidden = parallel.hidden = detail.hidden = true;
+      row.append(plan, parallel, chips, detail);
+      trace.root.append(row);
+      trace.turns.set(n, { plan, parallel, chips, detail });
+    }
+    return trace.turns.get(n);
+  }
+
+  function stepArguments(step) {
+    const args = step.arguments ?? {};
+    if (step.tool === 'run_cypher') return step.purpose || args.purpose || '';
+    return STEP_ARGUMENTS.map(key => args[key]).filter(Boolean).join(' · ');
+  }
+
+  function highlightTrace(trace) {
+    const step = trace.hovered ?? trace.pinned;
+    const result = step?.result ?? trace.answer;
+    if (result === trace.highlighted) return;
+    trace.highlighted = result;
+    host.onResult(result);
+  }
+
+  function stepDetail(item) {
+    const step = item.result ?? item.start;
+    const cypher = step.tool === 'run_cypher' ? step.cypher || step.arguments?.cypher : '';
+    const error = step.error;
+    const detail = item.turn.detail;
+    detail.replaceChildren();
+    if (error) detail.append(element('p', error, 'trace-error'));
+    if (cypher) {
+      const pre = element('pre');
+      pre.append(element('code', cypher));
+      detail.append(pre);
+    }
+    detail.hidden = !error && !cypher;
+  }
+
+  function pinTraceStep(trace, item) {
+    if (trace.pinned) {
+      trace.pinned.button.setAttribute('aria-pressed', 'false');
+      trace.pinned.turn.detail.hidden = true;
+    }
+    trace.pinned = item;
+    if (item) {
+      item.button.setAttribute('aria-pressed', 'true');
+      stepDetail(item);
+    }
+  }
+
+  function clearTraceHighlight() {
+    const trace = A.trace;
+    if (!trace) return;
+    pinTraceStep(trace, null);
+    trace.hovered = trace.answer = trace.highlighted = null;
+  }
+
+  function traceStep(trace, step) {
+    const turn = traceTurn(trace, step.turn);
+    const button = element('button', '', 'trace-chip');
+    const argumentsText = stepArguments(step);
+    const state = element('span', 'Running…', 'trace-state');
+    const icon = element('span', '', 'trace-dot');
+    icon.setAttribute('aria-hidden', 'true');
+    button.type = 'button';
+    button.dataset.status = 'running';
+    button.setAttribute('aria-pressed', 'false');
+    button.title = [step.tool, argumentsText].filter(Boolean).join(' · ');
+    const name = element('b', step.tool, 'trace-tool');
+    if (argumentsText) name.append(element('span', ' · ' + argumentsText, 'trace-args'));
+    button.append(icon, name, state);
+    const item = { button, state, turn, start: step, result: null };
+    const enter = () => { trace.hovered = item; highlightTrace(trace); };
+    const leave = () => {
+      if (trace.hovered === item) { trace.hovered = null; highlightTrace(trace); }
+    };
+    button.addEventListener('pointerenter', enter);
+    button.addEventListener('focus', enter);
+    button.addEventListener('pointerleave', leave);
+    button.addEventListener('blur', leave);
+    button.addEventListener('click', () => {
+      pinTraceStep(trace, trace.pinned === item ? null : item);
+      highlightTrace(trace);
+    });
+    turn.chips.append(button);
+    turn.parallel.hidden = turn.chips.children.length < 2;
+    trace.steps.set(step.n, item);
+    return item;
+  }
+
+  function renderTraceEvent(trace, type, event) {
+    if (type === 'plan') {
+      const turn = traceTurn(trace, event.turn);
+      turn.plan.textContent = event.text;
+      turn.plan.hidden = false;
+    } else if (type === 'step_start') {
+      traceStep(trace, event);
+    } else if (type === 'step_end') {
+      const item = trace.steps.get(event.n) ?? traceStep(trace, event);
+      item.result = event;
+      item.button.dataset.status = event.status;
+      if (event.error) item.button.title = event.error;
+      const prefix = event.status === 'error' ? 'Error · ' : '';
+      item.state.textContent = `${prefix}${plural(event.row_count, 'row')} · ${formatMs(event.ms)}`;
+      if (trace.pinned === item) stepDetail(item);
+      if (trace.pinned === item || trace.hovered === item) highlightTrace(trace);
+    }
   }
 
   function resultCard(result) {
@@ -324,6 +554,7 @@ export function createAsk({ form, input, submitButton, chipsEl, noteEl, outEl, s
   // -------------------------------------------------------------- how it was found
   function routeLabel(result) {
     const attempts = result.attempts ?? [];
+    if (result.route === 'agent') return result.tool ? `Agent · ${result.tool}` : 'Agent';
     if (result.route === 'template') return 'Template · ' + result.tool;
     if (result.route === 'text2cypher') {
       if (result.status === 'error') return `Generated Cypher · ${plural(attempts.length, 'attempt')} failed`;
@@ -392,6 +623,10 @@ export function createAsk({ form, input, submitButton, chipsEl, noteEl, outEl, s
       parts.push('Template', 'no model');
       if (result.elapsed_ms != null) parts.push(formatMs(result.elapsed_ms));
     }
+    if (Array.isArray(result.steps)) {
+      parts.push(plural(result.steps.length, 'step'),
+        plural(result.steps.filter(step => step.kind === 'tool').length, 'tool call'));
+    }
     const badge = element('p', parts.join(' · '), 'ask-foot');
     if (result.model) {
       badge.title = `Input ${formatCount(usage.input_tokens ?? 0)}, output ${formatCount(usage.output_tokens ?? 0)}`
@@ -420,6 +655,19 @@ export function createAsk({ form, input, submitButton, chipsEl, noteEl, outEl, s
 
   function renderOut() {
     renderChips();
+    if (A.trace) {
+      const { root, planning, output, turns } = A.trace;
+      if (root.parentNode !== outEl) {
+        outEl.replaceChildren(questionEcho(), root, output);
+        scrollToQuestion();
+      }
+      if (A.loading) return;
+      planning.hidden = true;
+      root.hidden = !turns.size;
+      output.replaceChildren();
+      appendResult(output, A.result);
+      return;
+    }
     outEl.replaceChildren();
     if (A.loading) {
       outEl.append(questionEcho(), skeleton(), element('p', 'Asking the graph…', 'ask-wait'));
@@ -434,21 +682,33 @@ export function createAsk({ form, input, submitButton, chipsEl, noteEl, outEl, s
       }
       return;
     }
-    outEl.append(questionEcho(), resultCard(result));
+    outEl.append(questionEcho());
+    appendResult(outEl, result);
+    scrollToQuestion();
+  }
+
+  function appendResult(output, result) {
+    output.append(resultCard(result));
     if (result.clientError === undefined) {
       const evidence = evidenceBlock(result);
-      if (evidence) outEl.append(evidence);
-      if (result.route && result.route !== 'refused') outEl.append(cypherBlock(result));
+      if (evidence) output.append(evidence);
+      if (result.route && result.route !== 'refused') output.append(cypherBlock(result));
       const attempts = attemptsBlock(result);
-      if (attempts) outEl.append(attempts);
-      outEl.append(footer(result));
+      if (attempts) output.append(attempts);
+      output.append(footer(result));
     }
+  }
+
+  function scrollToQuestion() {
     scroller.scrollTop += outEl.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 4;
   }
 
   // -------------------------------------------------------------- running
   async function run(question, tool = null) {
     const mine = ++A.seq;
+    A.pending?.abort();
+    const trace = A.trace = tool ? null : createTrace();
+    const controller = A.pending = trace ? new AbortController() : null;
     A.loading = true;
     A.question = question;
     A.allColumns = false;
@@ -460,20 +720,28 @@ export function createAsk({ form, input, submitButton, chipsEl, noteEl, outEl, s
     try {
       result = tool
         ? await postJson('/api/tools/' + encodeURIComponent(tool.tool), tool.arguments)
-        : await postJson('/api/ask', { question, ref: A.ref });
+        : await streamAsk(question, A.ref, controller.signal, (type, event) => {
+          if (mine === A.seq) renderTraceEvent(trace, type, event);
+        });
       if (!result.question) result.question = question;
     } catch (error) {
-      if (error.status === 503 && error.body?.error === 'ask_unavailable') {
-        A.status = { available: false, reason: error.body.detail, model: null, provider: A.status?.provider ?? null };
-        result = { status: 'error', clientError: 'Free-text questions are not available. Use one of the suggested questions instead.' };
-      } else result = { status: 'error', clientError: error.message };
+      if (mine !== A.seq) return;
+      if (error.status === 503 && (trace || error.body?.error === 'ask_unavailable')) {
+        A.status = { available: false, reason: error.body?.detail, model: null, provider: A.status?.provider ?? null };
+        result = { status: 'error', clientError: ASK_UNAVAILABLE };
+      } else result = { status: 'error', clientError: trace ? STREAM_FAILED : error.message };
     }
     if (mine !== A.seq) return;
+    A.pending = null;
     A.loading = false;
     A.result = result;
     renderNote();
     renderOut();
-    host.onResult(result.clientError === undefined ? result : null);
+    const answer = result.clientError === undefined ? result : null;
+    if (trace) {
+      trace.answer = answer;
+      highlightTrace(trace);
+    } else host.onResult(answer);
   }
 
   function runSuggestion(suggestion) {
@@ -501,6 +769,8 @@ export function createAsk({ form, input, submitButton, chipsEl, noteEl, outEl, s
   // The shipment, its state or the whole store changed: an old answer would describe a past state.
   function refresh(ref) {
     A.seq++;
+    A.pending?.abort();
+    A.pending = A.trace = null;
     A.ref = ref;
     A.loading = false;
     A.result = null;
@@ -527,7 +797,7 @@ export function createAsk({ form, input, submitButton, chipsEl, noteEl, outEl, s
   renderNote();
   renderOut();
   return {
-    refresh, setStatus, explain, run,
+    refresh, setStatus, explain, run, clearTraceHighlight,
     get result() { return A.result; },
   };
 }
