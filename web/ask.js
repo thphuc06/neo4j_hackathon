@@ -8,10 +8,12 @@ import {
 const MAX_ROWS = 8;
 const MAX_COLUMNS = 4;
 // Evidence columns read left to right in this order; unknown columns follow in the order received.
-const COLUMN_ORDER = ['document', 'field', 'check', 'raw', 'says', 'should_say', 'expected', 'latest_raw',
+const COLUMN_ORDER = ['shipment', 'document', 'field', 'check', 'raw', 'says', 'should_say', 'expected', 'latest_raw',
   'up_to_date', 'status', 'severity', 'message', 'at', 'actor', 'summary', 'step'];
 const WRAP_COLUMNS = new Set(['message', 'summary']);
-const CONSTANT_COLUMNS = new Set(['field', 'ref', 'check', 'severity', 'status']);
+const CONSTANT_COLUMNS = new Set(['field', 'check', 'severity', 'status']);
+const SHIPMENT_COLUMNS = new Set(['shipment', 'ref', 'refs', 'ref_a', 'ref_b', 'shipment_ref', 'shipment_refs', 'key', 'about']);
+const SHIPMENT_REF = /^(SHP-\d+)(?:\/|$)/;
 const STREAM_FAILED = 'The connection to Ask was interrupted. Try again.';
 const ASK_UNAVAILABLE = 'Free-text questions are not available. Use one of the suggested questions instead.';
 const STEP_ARGUMENTS = ['ref', 'ref_a', 'ref_b', 'document_type', 'field', 'term', 'finding_key'];
@@ -63,8 +65,8 @@ export function setupCard(status, { footnote = '', title = '', lead = '' } = {})
 
 // Every graph key an answer points at: the rows, the lineage to show and every cited key.
 export function answerKeys(result) {
-  const keys = [...(result.node_keys ?? []), ...(result.path_keys ?? [])];
-  for (const segment of result.answer?.segments ?? []) keys.push(...(segment.cites ?? []));
+  const cites = (result.answer?.segments ?? []).flatMap(segment => segment.cites ?? []);
+  const keys = cites.length ? cites : [...(result.node_keys ?? []), ...(result.path_keys ?? [])];
   return [...new Set(keys.filter(key => typeof key === 'string'))];
 }
 
@@ -72,12 +74,27 @@ const isEmpty = value => value === null || value === undefined || value === ''
   || (Array.isArray(value) && !value.length);
 const isKeyValue = value => (Array.isArray(value) ? value.every(isKeyValue) : looksLikeKey(value));
 
+function evidenceRow(row) {
+  const refs = new Set();
+  for (const [name, value] of Object.entries(row)) {
+    if (!SHIPMENT_COLUMNS.has(name) && !name.endsWith('_key') && !name.endsWith('_keys')) continue;
+    for (const item of Array.isArray(value) ? value : [value]) {
+      const ref = typeof item === 'string' && SHIPMENT_REF.exec(item)?.[1];
+      if (ref) refs.add(ref);
+    }
+  }
+  return refs.size ? { ...row, shipment: [...refs].join(' / ') } : row;
+}
+
 function columnsOf(rows) {
   const names = [];
   for (const row of rows) for (const name of Object.keys(row)) if (!names.includes(name)) names.push(name);
   return names
     .filter(name => rows.some(row => !isEmpty(row[name])))
-    .map((name, order) => ({ name, order, keyLike: rows.every(row => isEmpty(row[name]) || isKeyValue(row[name])) }));
+    .map((name, order) => ({
+      name, order,
+      keyLike: name !== 'shipment' && rows.every(row => isEmpty(row[name]) || isKeyValue(row[name])),
+    }));
 }
 
 function rank(name) {
@@ -98,20 +115,23 @@ function cellText(name, value, raw) {
   if (typeof value === 'boolean') return value ? 'yes' : 'no';
   if (Array.isArray(value)) return value.map(item => (item && typeof item === 'object' ? summarise(item) : cellText(name, item, raw))).join('; ') || '—';
   if (typeof value === 'object') return summarise(value) || '—';
-  if (raw) return String(value);
+  if (raw || name === 'shipment') return String(value);
   if (name === 'document' || name === 'source_document') return documentName(String(value));
   if (name === 'field') return fieldName(String(value));
   if (looksLikeKey(value)) return humanKey(value);
   return String(value);
 }
 
-const rowKey = row => [row.key, row.about, row.finding_key].find(looksLikeKey) ?? null;
+const rowKey = row => [row.key, row.about, row.finding_key,
+  ...Object.entries(row).filter(([name]) => name.endsWith('_key')).map(([, value]) => value),
+].find(value => typeof value === 'string' && value) ?? null;
+const sourceName = key => /^SHP-\d+\//.test(key) ? `${key.split('/')[0]} · ${humanKey(key)}` : humanKey(key);
 
-async function streamAsk(question, ref, signal, onEvent) {
+async function streamAsk(question, signal, onEvent) {
   const response = await fetch('/api/ask/stream', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
-    body: JSON.stringify({ question, ref }),
+    body: JSON.stringify({ question }),
     signal,
   });
   if (response.status !== 200) {
@@ -234,9 +254,9 @@ function elementIn(parent, tag) {
   return child;
 }
 
-export function createAsk({ form, input, submitButton, chipsEl, noteEl, outEl, scroller, host }) {
+export function createAsk({ form, input, submitButton, chipsEl, noteEl, outEl, historyEl, scroller, host }) {
   const A = { status: null, suggestions: [], result: null, question: '', loading: false, seq: 0,
-    ref: null, allColumns: false, allRows: false, trace: null, pending: null };
+    allColumns: false, allRows: false, trace: null, pending: null };
 
   const available = () => Boolean(A.status?.available);
 
@@ -281,7 +301,7 @@ export function createAsk({ form, input, submitButton, chipsEl, noteEl, outEl, s
     noteEl.hidden = !status || status.available;
     input.disabled = !available() || A.loading;
     submitButton.disabled = input.disabled;
-    input.placeholder = !status ? 'Loading…' : available() ? 'Ask about this shipment…' : 'Needs ANTHROPIC_API_KEY';
+    input.placeholder = !status ? 'Loading…' : available() ? 'Ask across all shipments…' : 'Needs ANTHROPIC_API_KEY';
     if (!noteEl.hidden) noteEl.append(setupCard(status, { footnote: 'The suggested questions below still work: they run the same checks directly, with no key.' }));
   }
 
@@ -303,9 +323,9 @@ export function createAsk({ form, input, submitButton, chipsEl, noteEl, outEl, s
       const chip = element('button', String(numbers.get(key)), 'cite');
       chip.type = 'button';
       chip.dataset.key = key;
-      chip.title = humanKey(key);
-      chip.setAttribute('aria-label', `Source ${numbers.get(key)}: ${humanKey(key)}`);
-      wireLift(chip, key);
+      chip.title = sourceName(key);
+      chip.setAttribute('aria-label', `Go to source ${numbers.get(key)}: ${sourceName(key)}`);
+      wireLift(chip, key, result);
       return chip;
     }));
     if (numbers.size) {
@@ -315,9 +335,9 @@ export function createAsk({ form, input, submitButton, chipsEl, noteEl, outEl, s
         const item = element('li');
         const button = element('button', '', 'cite-src');
         button.type = 'button';
-        button.append(element('span', String(n), 'n'), element('span', humanKey(key)));
+        button.append(element('span', String(n), 'n'), element('span', sourceName(key)));
         button.title = key;
-        wireLift(button, key);
+        wireLift(button, key, result);
         item.append(button);
         list.append(item);
       }
@@ -326,13 +346,20 @@ export function createAsk({ form, input, submitButton, chipsEl, noteEl, outEl, s
     return card;
   }
 
-  function wireLift(node, key) {
+  function wireLift(node, key, result) {
     const on = () => host.onLift(key);
     const off = () => host.onLift(null);
     node.addEventListener('pointerenter', on);
     node.addEventListener('pointerleave', off);
     node.addEventListener('focus', on);
     node.addEventListener('blur', off);
+    const visit = () => host.onNavigate(key, result);
+    node.addEventListener('click', visit);
+    if (node.tagName !== 'BUTTON') {
+      node.addEventListener('keydown', event => {
+        if (event.key === 'Enter') visit();
+      });
+    }
   }
 
   // -------------------------------------------------------------- agent trace
@@ -490,13 +517,12 @@ export function createAsk({ form, input, submitButton, chipsEl, noteEl, outEl, s
   }
 
   function evidenceBlock(result) {
-    const rows = result.rows ?? [];
+    const rows = (result.rows ?? []).map(evidenceRow);
     if (!rows.length) return null;
-    const all = columnsOf(rows);
+    const all = columnsOf(rows).sort((a, b) => rank(a.name) - rank(b.name) || a.order - b.order);
     // A column that says the same thing on every row (the field of a trace) adds nothing to a table.
     const constant = column => rows.length > 1 && CONSTANT_COLUMNS.has(column.name) && rows.every(row => JSON.stringify(row[column.name]) === JSON.stringify(rows[0][column.name]));
-    const primary = all.filter(column => !column.keyLike && !constant(column))
-      .sort((a, b) => rank(a.name) - rank(b.name) || a.order - b.order).slice(0, MAX_COLUMNS);
+    const primary = all.filter(column => !column.keyLike && !constant(column)).slice(0, MAX_COLUMNS);
     const extra = all.length - primary.length;
     const columns = A.allColumns ? all : primary;
     const wrap = element('section', '', 'ev');
@@ -528,7 +554,7 @@ export function createAsk({ form, input, submitButton, chipsEl, noteEl, outEl, s
         if (key) {
           tr.dataset.key = key;
           tr.tabIndex = 0;
-          wireLift(tr, key);
+          wireLift(tr, key, result);
         }
         for (const column of columns) tr.append(formatCell(column, row));
       }
@@ -707,6 +733,11 @@ export function createAsk({ form, input, submitButton, chipsEl, noteEl, outEl, s
   async function run(question, tool = null) {
     const mine = ++A.seq;
     A.pending?.abort();
+    if (A.result && !A.loading) {
+      const entry = element('article', '', 'ask-history-entry');
+      entry.append(questionEcho(), resultCard(A.result));
+      historyEl.append(entry);
+    }
     const trace = A.trace = tool ? null : createTrace();
     const controller = A.pending = trace ? new AbortController() : null;
     A.loading = true;
@@ -720,7 +751,7 @@ export function createAsk({ form, input, submitButton, chipsEl, noteEl, outEl, s
     try {
       result = tool
         ? await postJson('/api/tools/' + encodeURIComponent(tool.tool), tool.arguments)
-        : await streamAsk(question, A.ref, controller.signal, (type, event) => {
+        : await streamAsk(question, controller.signal, (type, event) => {
           if (mine === A.seq) renderTraceEvent(trace, type, event);
         });
       if (!result.question) result.question = question;
@@ -750,34 +781,20 @@ export function createAsk({ form, input, submitButton, chipsEl, noteEl, outEl, s
   }
 
   function explain(finding) {
-    const question = `Why is the ${documentName(finding.document_type).toLowerCase()} ${fieldName(finding.field)} wrong?`;
+    const question = `Why is the ${documentName(finding.document_type).toLowerCase()} ${fieldName(finding.field)} wrong in ${finding.shipment_ref}?`;
     return available()
       ? run(question)
       : run(question, { tool: 'explain_finding', arguments: { finding_key: finding.key } });
   }
 
-  async function loadSuggestions(ref) {
+  async function loadSuggestions() {
     try {
-      A.suggestions = await request('/api/ask/suggestions' + (ref ? '?ref=' + encodeURIComponent(ref) : ''));
+      A.suggestions = await request('/api/ask/suggestions');
     } catch {
       A.suggestions = [];
     }
     renderChips();
     if (!A.result && !A.loading) renderOut();
-  }
-
-  // The shipment, its state or the whole store changed: an old answer would describe a past state.
-  function refresh(ref) {
-    A.seq++;
-    A.pending?.abort();
-    A.pending = A.trace = null;
-    A.ref = ref;
-    A.loading = false;
-    A.result = null;
-    A.question = '';
-    renderNote();
-    renderOut();
-    return loadSuggestions(ref);
   }
 
   function setStatus(status) {
@@ -797,7 +814,7 @@ export function createAsk({ form, input, submitButton, chipsEl, noteEl, outEl, s
   renderNote();
   renderOut();
   return {
-    refresh, setStatus, explain, run, clearTraceHighlight,
+    loadSuggestions, setStatus, explain, run, clearTraceHighlight,
     get result() { return A.result; },
   };
 }

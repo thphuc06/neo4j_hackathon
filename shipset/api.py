@@ -49,6 +49,7 @@ ORDER BY ref
 """
 
 SHIPMENT_EXISTS = "MATCH (s:Shipment {key: $ref}) RETURN s.key AS key"
+WORKSPACE_GRAPH = "MATCH (n) OPTIONAL MATCH (n)-[r]->(target) RETURN n, r, target"
 
 #: Phase 7 (SPEC 7.8, 7.10): the question length limit and the provider named in status JSON.
 MAX_QUESTION_CHARS = 500
@@ -404,6 +405,11 @@ def create_app(
         store = store_of(request)
         _require_shipment(store, ref)
         return shipment_view(store, ref, history=history, lines=lines)
+
+    @app.get("/api/graph")
+    def workspace_graph(request: Request) -> dict:
+        """Return the complete workspace graph, including historical and shared nodes."""
+        return store_of(request).graph(WORKSPACE_GRAPH)
 
     @app.get("/api/shipments/{ref}/findings")
     def findings(ref: str, request: Request) -> list[dict]:

@@ -489,6 +489,8 @@ Acceptance:
 
 README: Phase 7 features, the ask evaluation table, "LLM and API keys" updated (both keyed features, model, where to set the key, what is sent to Anthropic), screenshots of readiness, Ask with highlight, preview and Re-issue. `docs/mcp.md`: the template questions an agent can ask over MCP. Video script in `research/recommendation.md` updated (draft already there). A keyed feature not in the video is removed from the README.
 
+The [current demo walkthrough](../README.md#try-the-demo-without-an-api-key) starts on one graph with all six shipments. The SHP-001 shortcut opens the seal preview immediately. The 1280×720 screenshots cover the overview, shipment-first Ask evidence, preview, re-issue, and the corrected graph. The [recording script](../research/recommendation.md#demo-video-script-155-target) includes separate takes for keyed Ask and Email.
+
 **Gate 7**
 
 - [ ] All Phase 7 acceptance boxes ticked, or the item is behind its unavailable state and listed as remaining work (no silent cuts)
@@ -504,7 +506,7 @@ README: Phase 7 features, the ask evaluation table, "LLM and API keys" updated (
 
 Owner: you. Script and checklist are in `research/recommendation.md`.
 
-- [ ] Owner: add topics `relate`, `relate-neo4j-hackathon`, `relatedb`
+- [x] The public GitHub repo has topics `relate`, `relate-neo4j-hackathon`, and `relatedb`
 - [ ] Record at 1280×720 following the script (updated for Phase 7 in 7H); under 2:00; upload unlisted but viewable without login; every keyed feature claimed in the README appears in it
 - [ ] Devpost form: mode Directory; Relate capabilities used; third-party and AI tools
 - [ ] Submit by the evening of Dec 11; reopen the repo link and video in a private window to confirm

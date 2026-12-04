@@ -2,38 +2,40 @@
 
 import { answerKeys, createAsk } from './ask.js';
 import { createChangeDialog } from './dialog.js';
-import { createLineage, documentName, fieldName, LINE_FIELDS } from './lineage.js';
+import { documentName, fieldName, LINE_FIELDS } from './lineage.js';
 import { previewDetail, PREVIEW_LEAD, previewSentence, ripplePaths, staticPreviewView } from './preview.js';
 import { createReissue } from './reissue.js';
 import { animateRipple } from './ripple.js';
 import { buildSearchComparison } from './search.js';
-import { capitalise, element, ICON, listText, plural, postJson, request, shipmentUrl } from './util.js';
+import { capitalise, element, humanKey, ICON, listText, plural, postJson, request, shipmentUrl } from './util.js';
+import { createWorkspace } from './workspace.js';
 
 const $ = id => document.getElementById(id);
 const dialog = $('change-dialog');
 const detail = $('detail');
+const DEMO_SEAL_REF = 'SHP-001';
 
 const S = {
   shipments: [], ref: null, graph: { nodes: [], edges: [] }, findings: [],
   busy: false, tracing: false, error: '', note: '',
   sel: null, hover: null, hold: null, corrected: null, lastChange: null, searchEl: null,
-  readiness: new Map(), reissue: null, tab: 'findings', askStatus: null,
-  askView: null, askHover: null, preview: null, traceCount: 0,
+  readiness: new Map(), reissue: null, tab: 'ask', askStatus: null,
+  filter: '', askKeys: [], askHover: null, preview: null, traceCount: 0,
+  partialGraph: false, missingSource: false,
 };
 const onReach = n => { S.traceCount = n; renderGuide(); };
 let token = 0;
 let previewCount = 0;
-let hoverTimer = 0;
+let lin = null;
 
-const lin = createLineage({
-  stage: $('stage'), cards: $('cards'), headsEl: $('colheads'),
-  onRow: key => pinRow(key),
-  onHover: key => setHover(key),
-  onClear: () => clearView(),
+const workspace = createWorkspace({
+  root: $('graph-canvas'), info: $('graph-node-info'), zoomIn: $('graph-zoom-in'),
+  zoomOut: $('graph-zoom-out'), fitButton: $('graph-fit'),
+  relationSelect: $('relation-filter'), onNavigate: navigateNode,
 });
 
 // ------------------------------------------------------------------ helpers
-const row = key => lin.model?.rows.get(key);
+const row = key => workspace.boardOf(key)?.lineage.model?.rows.get(key);
 const findingByKey = key => S.findings.find(finding => finding.key === key);
 
 function definitionList(rows) {
@@ -78,7 +80,7 @@ function pinnedGuide(key) {
     const docs = new Set(chain.down.map(step => row(step.key).doc));
     const depth = Math.max(...chain.down.map(step => step.hop));
     return `${name} feeds ${plural(chain.down.length, 'value')} in ${plural(docs.size, 'document')}, ${plural(depth, 'copy step')} deep. `
-      + 'Change it and every numbered row goes stale. Press Esc to clear.';
+      + 'Change it and every numbered value goes stale. Press Esc to clear.';
   }
   const origins = chain.up.map(row).filter(item => item && item.kind === 'value' && item.doc !== pinned.doc);
   if (origins.length) {
@@ -102,10 +104,13 @@ function guideState() {
   if (S.note) return { tone: 'ok', text: S.note };
   if (S.busy) return { tone: 'info', text: 'Working…' };
   if (!S.ref) return { tone: 'info', text: 'No shipments are loaded yet.' };
+  if (S.missingSource) {
+    return { tone: 'info', text: 'Restart Shipset to load this source in the full graph.' };
+  }
   const ready = readinessOf(S.ref);
   const lead = ready?.sentence ?? '';
   const tone = ready ? READY_TONE[ready.status] ?? 'info' : null;
-  if (S.askView) return { tone: 'info', text: 'Showing what the answer points at. Hover a numbered source to lift its row. Press Esc to clear.' };
+  if (S.askKeys.length) return { tone: 'info', text: 'Showing the nodes the answer points to. Select a source to jump to it. Press Esc to clear.' };
   if (S.corrected) {
     const { result } = S.corrected;
     return result.noop
@@ -124,7 +129,7 @@ function guideState() {
   if (open) {
     return { tone: tone ?? 'bad', lead, text: lead ? 'Select a finding on the right to see where the documents disagree.' : `${S.ref} has ${plural(open, 'open finding')}. Select one on the right to see where the documents disagree.` };
   }
-  return { tone: tone ?? 'ok', lead, text: `${lead ? '' : S.ref + ' is clean. '}Hover a value to trace it, or click Receive change to try an edit.` };
+  return { tone: tone ?? 'ok', lead, text: 'Select a node to zoom into its connections.' };
 }
 
 function renderGuide() {
@@ -157,9 +162,8 @@ function toggleWhy() {
 
 // ------------------------------------------------------------------ view
 function currentView() {
-  if (!lin.model) return lin.emptyView();
+  if (!lin?.model) return null;
   if (S.preview) return S.preview.view ?? lin.emptyView();
-  if (S.askView) return S.askHover ? { ...S.askView, lift: S.askHover } : S.askView;
   if (S.sel?.type === 'finding') {
     const finding = findingByKey(S.sel.key);
     if (finding) return lin.findingView(finding);
@@ -171,31 +175,40 @@ function currentView() {
   return lin.emptyView();
 }
 
-function render({ layout = true } = {}) {
-  lin.show(currentView(), { layout });
+function render() {
+  workspace.render({
+    filter: S.filter, relation: $('relation-filter').value, view: currentView(),
+    keys: S.preview ? [] : S.askKeys, lift: S.askHover,
+  });
+  renderOverview();
   renderGuide();
   renderFindings();
   renderDetail();
   updateControls();
 }
 
-function setHover(key) {
-  clearTimeout(hoverTimer);
-  if (S.busy || S.sel || S.hold || S.corrected || S.askView || S.preview) return;
-  if (key === null) {
-    hoverTimer = setTimeout(() => { if (S.hover !== null) { S.hover = null; render({ layout: false }); } }, 70);
-    return;
-  }
-  if (S.hover === key) return;
-  S.hover = key;
-  render({ layout: false });
+function setNodeRoute(key) {
+  const params = new URLSearchParams(window.location.hash.slice(1));
+  if (key) params.set('node', key);
+  else if (params.has('node')) params.delete('node');
+  else return;
+  const { pathname, search } = window.location;
+  window.history.replaceState(window.history.state, '', pathname + search + (params.size ? '#' + params : ''));
+}
+
+function clearGraphFocus() {
+  workspace.clearTarget();
+  S.askHover = null;
+  setNodeRoute(null);
 }
 
 function pinRow(key) {
   if (S.busy) return;
+  activateShipment(workspace.boardOf(key)?.ref);
   askCtl.clearTraceHighlight();
   const same = S.sel?.type === 'value' && S.sel.key === key;
-  S.hold = null; S.corrected = null; S.note = ''; S.askView = null; S.askHover = null;
+  S.hold = null; S.corrected = null; S.note = ''; S.askKeys = []; S.askHover = null;
+  clearGraphFocus();
   S.sel = same ? null : { type: 'value', key };
   S.hover = same ? key : null;
   render();
@@ -205,7 +218,8 @@ function selectFinding(key) {
   if (S.busy) return;
   askCtl.clearTraceHighlight();
   const same = S.sel?.type === 'finding' && S.sel.key === key;
-  S.hold = null; S.corrected = null; S.hover = null; S.note = ''; S.askView = null; S.askHover = null;
+  S.hold = null; S.corrected = null; S.hover = null; S.note = ''; S.askKeys = []; S.askHover = null;
+  clearGraphFocus();
   S.sel = same ? null : { type: 'finding', key };
   render();
 }
@@ -213,7 +227,9 @@ function selectFinding(key) {
 function clearView() {
   if (S.busy) return;
   askCtl.clearTraceHighlight();
-  S.sel = null; S.hover = null; S.hold = null; S.corrected = null; S.note = ''; S.askView = null; S.askHover = null;
+  S.sel = null; S.hover = null; S.hold = null; S.corrected = null; S.note = ''; S.askKeys = []; S.askHover = null;
+  S.missingSource = false;
+  clearGraphFocus();
   render();
 }
 
@@ -248,7 +264,7 @@ function renderFindings() {
 
 function chainButton(key, hop, { red = false, withField = false } = {}) {
   const info = row(key);
-  const doc = lin.model.docs.get(info.doc);
+  const doc = workspace.boardOf(key).lineage.model.docs.get(info.doc);
   const button = element('button', '', 'chain-item');
   button.type = 'button';
   button.disabled = S.busy;
@@ -260,7 +276,10 @@ function chainButton(key, hop, { red = false, withField = false } = {}) {
   const parts = [dot, name, element('span', info.raw, 'cv')];
   if (hop) parts.unshift(element('span', 'hop ' + hop, 'hop'));
   button.append(...parts);
-  button.addEventListener('click', () => pinRow(key));
+  button.addEventListener('click', () => {
+    pinRow(key);
+    workspace.visit(key);
+  });
   return button;
 }
 
@@ -338,8 +357,9 @@ function findingDetail(finding) {
 
 function valueDetail(key) {
   const info = row(key);
-  const doc = lin.model.docs.get(info.doc);
-  const chain = lin.chainOf(key);
+  const lineage = workspace.boardOf(key).lineage;
+  const doc = lineage.model.docs.get(info.doc);
+  const chain = lineage.chainOf(key);
   const label = info.kind === 'prev' ? 'previous ' + info.label : info.label;
   const parts = [
     element('span', S.sel ? 'Pinned value' : 'Value', 'eyebrow'),
@@ -348,7 +368,7 @@ function valueDetail(key) {
   const sub = element('p', doc.name, 'subtitle');
   sub.append(element('span', doc.role === 'source' ? 'Source' : 'Issued', 'role ' + doc.role));
   parts.push(sub, element('div', info.raw, 'value-box'));
-  const finding = S.findings.find(item => item.about_key === key);
+  const finding = workspace.boardOf(key).findings.find(item => item.about_key === key);
   if (finding) {
     const button = element('button', '', 'callout');
     button.type = 'button';
@@ -411,10 +431,10 @@ function correctionsDetail() {
 function helpDetail() {
   const help = element('ol', '', 'help');
   const steps = [
-    'Each card is a document. Each row is a value it states.',
-    'Values flow left to right: copied from a source into the documents issued from it.',
-    'A band joins two documents. The wider the band, the more values were copied.',
-    'Hover a value to trace where it came from. Click to pin it.',
+    'Shipment, document and related nodes share the same canvas.',
+    'Select a node to zoom into its connections and reveal related values.',
+    'Use the shipment and relationship filters to isolate connections.',
+    'Drag to pan. Use Fit to return to the overview.',
   ];
   steps.forEach((text, i) => {
     const item = element('li');
@@ -426,7 +446,7 @@ function helpDetail() {
 
 function renderDetail() {
   let parts;
-  const hovering = !S.sel && !S.hold && !S.corrected && !S.askView && !S.preview && S.hover && lin.has(S.hover);
+  const hovering = !S.sel && !S.hold && !S.corrected && !S.askKeys.length && !S.preview && row(S.hover);
   if (S.preview) parts = previewDetail(S.preview.result);
   else if (S.sel?.type === 'finding' && findingByKey(S.sel.key)) parts = findingDetail(findingByKey(S.sel.key));
   else if (S.sel?.type === 'value' && lin.has(S.sel.key)) parts = valueDetail(S.sel.key);
@@ -443,11 +463,14 @@ function renderDetail() {
 
 // ------------------------------------------------------------------ controls
 function updateControls() {
+  const changeLocked = S.busy || Boolean(S.preview);
   $('reset-demo').disabled = S.busy;
-  $('receive-change').disabled = S.busy || !S.graph.nodes.some(node => node.props.role === 'source');
-  $('apply-corrections').disabled = S.busy || !S.findings.some(finding => ['C1', 'C3'].includes(finding.check));
+  $('preview-demo-seal').disabled = changeLocked || !workspace.board(DEMO_SEAL_REF);
+  $('receive-change').disabled = changeLocked || !S.graph.nodes.some(node => node.props.role === 'source');
+  $('apply-corrections').disabled = changeLocked || !S.findings.some(finding => ['C1', 'C3'].includes(finding.check));
   $('preview-apply').disabled = S.busy;
   $('preview-discard').disabled = S.busy;
+  $('shipment-filter').disabled = $('relation-filter').disabled = changeLocked;
   if (dialog.open) changeDialog.updateButtons();
   for (const button of $('shipments').querySelectorAll('button')) button.disabled = S.busy;
   for (const button of document.querySelectorAll('.finding, .chain-item, .callout')) button.disabled = S.busy;
@@ -456,6 +479,9 @@ function updateControls() {
 function renderTabs() {
   const nav = $('shipments');
   nav.replaceChildren();
+  const filter = $('shipment-filter');
+  filter.replaceChildren(new Option('All shipments', ''), ...S.shipments.map(item => new Option(item.ref, item.ref)));
+  filter.value = S.filter;
   for (const shipment of S.shipments) {
     const ready = readinessOf(shipment.ref);
     const status = ready?.status ?? (shipment.open_findings ? 'blocked' : 'ready');
@@ -474,11 +500,39 @@ function renderTabs() {
       badge.setAttribute('aria-hidden', 'true');
       button.append(badge);
     }
-    button.addEventListener('click', () => {
-      if (shipment.ref !== S.ref) runAction(async () => { await refresh(shipment.ref); });
-    });
+    button.addEventListener('click', () => navigateNode(shipment.ref, null));
     nav.append(button);
   }
+}
+
+function renderOverview() {
+  const refs = workspace.refsFor(S.askKeys);
+  for (const button of $('shipments').querySelectorAll('button')) {
+    const { ref } = button.dataset;
+    button.setAttribute('aria-current', String(ref === S.ref));
+    button.dataset.highlight = String(refs.has(ref));
+    button.dataset.filtered = String(Boolean(S.filter && ref !== S.filter));
+    button.classList.toggle('graph-muted', refs.size > 0 && !refs.has(ref));
+  }
+  const active = $('active-shipment');
+  active.hidden = !S.ref;
+  active.textContent = S.ref ? `Editing ${S.ref}` : '';
+  const evidence = $('graph-evidence');
+  const keys = S.askKeys.filter(key => workspace.node(key));
+  evidence.hidden = !keys.length;
+  const signature = JSON.stringify(keys);
+  if (evidence.dataset.signature === signature) return;
+  evidence.dataset.signature = signature;
+  const buttons = keys.map(key => {
+    const ref = workspace.boardOf(key)?.ref;
+    const text = ref && ref !== key ? `${ref} · ${humanKey(key)}` : humanKey(key);
+    const button = element('button', text);
+    button.type = 'button';
+    button.title = key;
+    button.addEventListener('click', () => navigateNode(key, { node_keys: S.askKeys }));
+    return button;
+  });
+  evidence.replaceChildren(element('b', plural(keys.length, 'highlighted node')), ...buttons);
 }
 
 function setTab(tab) {
@@ -502,8 +556,8 @@ function showEmpty(title, message) {
 const reissueView = createReissue({ root: $('reissue') });
 const askCtl = createAsk({
   form: $('ask-form'), input: $('ask-input'), submitButton: $('ask-submit'), chipsEl: $('ask-chips'),
-  noteEl: $('ask-note'), outEl: $('ask-out'), scroller: $('ask-scroll'),
-  host: { onResult: result => setAskResult(result), onLift: key => liftAskRow(key) },
+  noteEl: $('ask-note'), outEl: $('ask-out'), historyEl: $('ask-history'), scroller: $('ask-scroll'),
+  host: { onResult: setAskResult, onLift: liftAskRow, onNavigate: navigateNode },
 });
 const changeDialog = createChangeDialog({
   dialog,
@@ -512,19 +566,46 @@ const changeDialog = createChangeDialog({
 
 // An answer highlights every key it points at, with the lineage between them (SPEC 7.9).
 function setAskResult(result) {
-  const view = result && lin.model ? lin.keysView(answerKeys(result), { ref: S.ref }) : null;
-  S.askView = view && (view.rows.size || view.docs.size) ? view : null;
+  S.askKeys = result ? answerKeys(result) : [];
   S.askHover = null;
-  if (S.askView) { S.sel = null; S.hover = null; }
+  S.missingSource = false;
+  clearGraphFocus();
+  if (S.askKeys.length) { S.sel = null; S.hover = null; }
   render();
 }
 
 function liftAskRow(key) {
-  if (!S.askView || S.preview) return;
-  const next = key && S.askView.rows.has(key) ? key : null;
+  if (!S.askKeys.length || S.preview) return;
+  const next = S.askKeys.includes(key) ? key : null;
   if (next === S.askHover) return;
   S.askHover = next;
-  render({ layout: false });
+  render();
+}
+
+function navigateNode(key, result = null) {
+  if (S.busy || S.preview) return;
+  if (!workspace.node(key)) {
+    if (S.partialGraph) {
+      S.missingSource = true;
+      renderGuide();
+    }
+    return;
+  }
+  S.missingSource = false;
+  const refs = workspace.refsFor([key]);
+  const ref = workspace.boardOf(key)?.ref ?? (refs.size === 1 ? refs.values().next().value : null);
+  if (S.filter && !refs.has(S.filter)) {
+    S.filter = '';
+    $('shipment-filter').value = '';
+  }
+  activateShipment(ref);
+  if (result) S.askKeys = [...new Set([...answerKeys(result), key])];
+  S.askHover = key;
+  S.sel = !result && !S.askKeys.length && row(key) ? { type: 'value', key } : null;
+  S.hover = null;
+  render();
+  workspace.visit(key);
+  setNodeRoute(key);
 }
 
 function renderPanelCounts() {
@@ -533,33 +614,65 @@ function renderPanelCounts() {
   $('reissue-count').hidden = !count;
 }
 
-async function refresh(ref, reloadShipments = true) {
-  const [shipments, readiness] = await Promise.all([
-    reloadShipments ? request('/api/shipments') : S.shipments,
+function activateShipment(ref, force = false) {
+  const board = workspace.board(ref);
+  if (!board || (!force && S.ref === ref)) return;
+  lin = board.lineage;
+  Object.assign(S, {
+    ref, graph: board.graph, findings: board.findings, reissue: null,
+    error: '', note: '', sel: null, hover: null, hold: null, corrected: null, lastChange: null, searchEl: null,
+  });
+  reissueView.render(null, ref);
+  renderPanelCounts();
+  document.documentElement.dataset.shipment = ref;
+  const version = token;
+  request(shipmentUrl(ref, 'reissue')).then(reissue => {
+    if (S.ref !== ref || version !== token) return;
+    S.reissue = reissue;
+    reissueView.render(reissue, ref);
+    renderPanelCounts();
+  }).catch(() => {});
+}
+
+async function loadGraph(shipments) {
+  try {
+    return { graph: await request('/api/graph'), partial: false };
+  } catch (error) {
+    if (error.status !== 404) throw error;
+  }
+  // An existing server can serve updated static assets before it has the new workspace route.
+  const graphs = await Promise.all((await shipments).map(({ ref }) =>
+    request(shipmentUrl(ref, 'graph?history=1&lines=1'))));
+  const union = name => [...new Map(graphs.flatMap(graph =>
+    graph[name].map(item => [item.id, item]))).values()];
+  return { graph: { nodes: union('nodes'), edges: union('edges') }, partial: true };
+}
+
+async function refresh(ref) {
+  const shipmentsRequest = request('/api/shipments');
+  const [shipments, readiness, { graph, partial }] = await Promise.all([
+    shipmentsRequest,
     request('/api/readiness').catch(() => []),
+    loadGraph(shipmentsRequest),
   ]);
   const next = shipments.some(shipment => shipment.ref === ref) ? ref : shipments[0]?.ref ?? null;
-  const [graph, findings, reissue] = next ? await Promise.all([
-    request(shipmentUrl(next, 'graph')),
-    request(shipmentUrl(next, 'findings')),
-    request(shipmentUrl(next, 'reissue')).catch(() => null),
-  ]) : [{ nodes: [], edges: [] }, [], null];
-
+  const findings = new Map(await Promise.all(shipments.map(async ({ ref: key }) =>
+    [key, await request(shipmentUrl(key, 'findings'))])));
   token++;
   Object.assign(S, {
-    shipments, ref: next, graph, findings, error: '', note: '', tracing: false,
+    shipments, ref: null, graph: { nodes: [], edges: [] }, findings: [], error: '', note: '', tracing: false,
     sel: null, hover: null, hold: null, corrected: null, lastChange: null, searchEl: null,
-    readiness: new Map(readiness.map(entry => [entry.ref, entry])), reissue,
-    askView: null, askHover: null, preview: null,
+    readiness: new Map(readiness.map(entry => [entry.ref, entry])), reissue: null,
+    askKeys: [], askHover: null, preview: null, partialGraph: partial, missingSource: false,
   });
-  lin.load(graph, findings);
+  if (!shipments.some(shipment => shipment.ref === S.filter)) S.filter = '';
+  lin = null;
+  workspace.load(graph, shipments, findings);
+  if (next) activateShipment(next, true);
   renderTabs();
-  reissueView.render(reissue, next);
-  renderPanelCounts();
-  askCtl.refresh(next);
+  askCtl.loadSuggestions();
   showEmpty(next ? '' : 'No shipments yet', 'Run python -m shipset build to load the demo fixtures.');
-  document.documentElement.dataset.shipment = next ?? '';
-  render({ layout: false });
+  render();
 }
 
 // Resolves to true when the action ran without an error.
@@ -578,7 +691,7 @@ async function runAction(action, reportError) {
   } finally {
     S.busy = false;
     S.tracing = false;
-    render({ layout: false });
+    render();
   }
   return ok;
 }
@@ -592,6 +705,17 @@ function receiveChange() {
       if (error.status !== 404) throw error;
     }
     changeDialog.open({ ref: S.ref, graph: S.graph, askStatus: S.askStatus }, scenario);
+  });
+}
+
+function previewDemoSeal() {
+  runAction(async () => {
+    const { type, text } = await request(shipmentUrl(DEMO_SEAL_REF, 'scenario'));
+    S.filter = $('shipment-filter').value = DEMO_SEAL_REF;
+    $('relation-filter').value = '';
+    activateShipment(DEMO_SEAL_REF);
+    clearGraphFocus();
+    await previewChange(type, text);
   });
 }
 
@@ -611,14 +735,15 @@ async function previewChange(type, text) {
   changeDialog.close();
   setTab('findings');
   closeWhy();
-  S.askView = null; S.askHover = null;
+  S.askKeys = []; S.askHover = null;
+  clearGraphFocus();
   S.preview = { id: ++previewCount, result, type, text, view: null };
   const mine = token;
   const paths = ripplePaths(result, result.findings);
   if (paths.length) {
     S.tracing = true;
     S.traceCount = 0;
-    render({ layout: false });
+    render();
     const preview = S.preview;
     const view = await animateRipple(lin, paths, () => mine !== token || S.preview !== preview, { tone: 'preview', onReach });
     if (S.preview === preview) preview.view = view;
@@ -626,7 +751,7 @@ async function previewChange(type, text) {
   } else {
     S.preview.view = staticPreviewView(lin, result);
   }
-  render({ layout: !paths.length });
+  render();
 }
 
 function discardPreview() {
@@ -650,15 +775,15 @@ async function applyChange(type, text) {
   if (stalePaths.length) {
     S.tracing = true;
     S.traceCount = 0;
-    render({ layout: false });
+    render();
     S.hold = await animateRipple(lin, stalePaths, () => mine !== token, { onReach });
     S.tracing = false;
   } else if (newFindings.length) {
     S.sel = { type: 'finding', key: newFindings[0].key };
   }
-  render({ layout: false });
+  render();
   S.searchEl = await buildSearchComparison(result);
-  render({ layout: false });
+  render();
 }
 
 function applyCorrections() {
@@ -689,8 +814,23 @@ async function loadAskStatus() {
 }
 
 // ------------------------------------------------------------------ wiring
+$('preview-demo-seal').addEventListener('click', previewDemoSeal);
 $('receive-change').addEventListener('click', receiveChange);
 $('apply-corrections').addEventListener('click', applyCorrections);
+$('shipment-filter').addEventListener('change', event => {
+  S.filter = event.target.value;
+  activateShipment(S.filter);
+  S.sel = null;
+  S.hover = null;
+  clearGraphFocus();
+  render();
+});
+$('relation-filter').addEventListener('change', () => {
+  S.sel = null;
+  S.hover = null;
+  clearGraphFocus();
+  render();
+});
 $('preview-apply').addEventListener('click', () => {
   const preview = S.preview;
   if (preview) runAction(() => applyChange(preview.type, preview.text));
@@ -712,6 +852,7 @@ for (const button of document.querySelectorAll('.ptab')) {
 }
 $('reset-demo').addEventListener('click', () => runAction(async () => {
   await request('/api/reset', { method: 'POST' });
+  clearGraphFocus();
   await refresh(S.ref);
   S.note = 'Demo restored: every shipment is back to its original documents.';
   await loadHealth();
@@ -725,7 +866,7 @@ document.addEventListener('keydown', event => {
 document.addEventListener('click', event => {
   if (!$('why').hidden && !event.target.closest('#why, #why-link')) closeWhy();
   // A handler may have re-rendered (and detached) the clicked button already.
-  if (!event.target.isConnected || event.target.closest('.stage, .panel, .topbar, dialog, .guide, .popover')) return;
+  if (!event.target.isConnected || event.target.closest('.center, .panel, .topbar, dialog')) return;
   clearView();
 });
 
@@ -734,4 +875,7 @@ loadAskStatus();
 runAction(() => refresh(null), error => {
   S.error = error.message;
   showEmpty('Could not load shipments', error.message);
+}).then(ok => {
+  const key = new URLSearchParams(window.location.hash.slice(1)).get('node');
+  if (ok && key) navigateNode(key);
 });

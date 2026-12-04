@@ -1,0 +1,659 @@
+[
+  {
+    "id": "T01",
+    "question": "Which documents are in the file for SHP-002?",
+    "ref": "SHP-002",
+    "state": "pristine",
+    "kind": "template",
+    "expect": {
+      "tool": "shipment_overview",
+      "arguments": {
+        "ref": "SHP-002"
+      },
+      "keys_all": [
+        "SHP-002/booking_confirmation",
+        "SHP-002/container_seal_notice",
+        "SHP-002/loading_tally",
+        "SHP-002/sales_contract",
+        "SHP-002/commercial_invoice",
+        "SHP-002/packing_list",
+        "SHP-002/shipping_instruction",
+        "SHP-002/draft_bl",
+        "SHP-002/health_certificate"
+      ]
+    }
+  },
+  {
+    "id": "T02",
+    "question": "What problems are still open in SHP-003?",
+    "ref": "SHP-003",
+    "state": "pristine",
+    "kind": "template",
+    "expect": {
+      "tool": "open_findings",
+      "arguments": {
+        "ref": "SHP-003",
+        "check": "any"
+      },
+      "keys_all": [
+        "SHP-003/commercial_invoice/net_weight_kg@1",
+        "SHP-003/packing_list/gross_weight_kg@1"
+      ]
+    }
+  },
+  {
+    "id": "T03",
+    "question": "Where did the gross weight on the SHP-004 draft B/L come from?",
+    "ref": "SHP-004",
+    "state": "pristine",
+    "kind": "template",
+    "expect": {
+      "tool": "trace_value",
+      "arguments": {
+        "ref": "SHP-004",
+        "document_type": "draft_bl",
+        "field": "gross_weight_kg"
+      },
+      "keys_all": [
+        "SHP-004/draft_bl/gross_weight_kg@1",
+        "SHP-004/shipping_instruction/gross_weight_kg@1",
+        "SHP-004/packing_list/gross_weight_kg@1",
+        "SHP-004/loading_tally/gross_weight_kg@1"
+      ]
+    }
+  },
+  {
+    "id": "T04",
+    "question": "Which documents copy the seal number from the notice for SHP-002?",
+    "ref": "SHP-002",
+    "state": "pristine",
+    "kind": "template",
+    "expect": {
+      "tool": "copies_of",
+      "arguments": {
+        "ref": "SHP-002",
+        "document_type": "container_seal_notice",
+        "field": "seal_no"
+      },
+      "keys_all": [
+        "SHP-002/commercial_invoice/seal_no@1",
+        "SHP-002/packing_list/seal_no@1",
+        "SHP-002/shipping_instruction/seal_no@1",
+        "SHP-002/draft_bl/seal_no@1",
+        "SHP-002/health_certificate/seal_no@1"
+      ]
+    }
+  },
+  {
+    "id": "T05",
+    "question": "Do the SHP-005 documents agree on the container number?",
+    "ref": "SHP-005",
+    "state": "pristine",
+    "kind": "template",
+    "expect": {
+      "tool": "compare_field",
+      "arguments": {
+        "ref": "SHP-005",
+        "field": "container_no"
+      },
+      "keys_all": [
+        "SHP-005/container_seal_notice/container_no@1",
+        "SHP-005/commercial_invoice/container_no@1",
+        "SHP-005/packing_list/container_no@1",
+        "SHP-005/shipping_instruction/container_no@1",
+        "SHP-005/draft_bl/container_no@1",
+        "SHP-005/health_certificate/container_no@1"
+      ]
+    }
+  },
+  {
+    "id": "T06",
+    "question": "Is SHP-003 ready to present?",
+    "ref": "SHP-003",
+    "state": "pristine",
+    "kind": "template",
+    "expect": {
+      "tool": "readiness",
+      "arguments": {
+        "ref": "SHP-003"
+      },
+      "keys_all": [
+        "SHP-003"
+      ]
+    }
+  },
+  {
+    "id": "T07",
+    "question": "Which shipment sets are ready to present?",
+    "ref": null,
+    "state": "pristine",
+    "kind": "template",
+    "expect": {
+      "tool": "readiness",
+      "arguments": {
+        "ref": "all"
+      },
+      "keys_all": [
+        "SHP-001",
+        "SHP-002",
+        "SHP-003",
+        "SHP-004",
+        "SHP-005",
+        "SHP-006"
+      ]
+    }
+  },
+  {
+    "id": "T08",
+    "question": "What is different between the booking confirmations for SHP-002 and SHP-006?",
+    "ref": null,
+    "state": "pristine",
+    "kind": "template",
+    "expect": {
+      "tool": "compare_shipments",
+      "arguments": {
+        "ref_a": "SHP-002",
+        "ref_b": "SHP-006",
+        "document_type": "booking_confirmation"
+      },
+      "keys_all": [
+        "SHP-002/booking_confirmation/booking_no@1",
+        "SHP-002/booking_confirmation/vessel@1",
+        "SHP-002/booking_confirmation/voyage@1",
+        "SHP-002/booking_confirmation/port_of_discharge@1",
+        "SHP-002/booking_confirmation/etd@1",
+        "SHP-002/booking_confirmation/shipper@1",
+        "SHP-002/booking_confirmation/consignee@1",
+        "SHP-006/booking_confirmation/booking_no@1",
+        "SHP-006/booking_confirmation/vessel@1",
+        "SHP-006/booking_confirmation/voyage@1",
+        "SHP-006/booking_confirmation/port_of_discharge@1",
+        "SHP-006/booking_confirmation/etd@1",
+        "SHP-006/booking_confirmation/shipper@1",
+        "SHP-006/booking_confirmation/consignee@1"
+      ]
+    }
+  },
+  {
+    "id": "T09",
+    "question": "Which documents would go stale if we changed the vessel for SHP-002 to CORAL LANTERN?",
+    "ref": "SHP-002",
+    "state": "pristine",
+    "kind": "template",
+    "expect": {
+      "tool": "what_if",
+      "arguments": {
+        "ref": "SHP-002",
+        "document_type": "booking_confirmation",
+        "field": "vessel",
+        "new_raw": "CORAL LANTERN"
+      },
+      "keys_all": [
+        "SHP-002/commercial_invoice/vessel@1",
+        "SHP-002/shipping_instruction/vessel@1",
+        "SHP-002/draft_bl/vessel@1",
+        "SHP-002/health_certificate/vessel@1"
+      ]
+    }
+  },
+  {
+    "id": "T10",
+    "question": "Why is the draft B/L seal number wrong on this shipment?",
+    "ref": "SHP-001",
+    "state": "changed",
+    "kind": "template",
+    "expect": {
+      "tool": "explain_finding",
+      "arguments": {
+        "finding_key": "SHP-001/C1/draft_bl/seal_no@1"
+      },
+      "keys_all": [
+        "SHP-001/draft_bl/seal_no@1",
+        "SHP-001/container_seal_notice/seal_no@2"
+      ]
+    }
+  },
+  {
+    "id": "T11",
+    "question": "What seal numbers has the container notice shown so far?",
+    "ref": "SHP-001",
+    "state": "changed",
+    "kind": "template",
+    "expect": {
+      "tool": "value_history",
+      "arguments": {
+        "ref": "SHP-001",
+        "document_type": "container_seal_notice",
+        "field": "seal_no"
+      },
+      "keys_all": [
+        "SHP-001/container_seal_notice/seal_no@1",
+        "SHP-001/container_seal_notice/seal_no@2"
+      ]
+    }
+  },
+  {
+    "id": "T12",
+    "question": "What do we need to re-issue for SHP-001?",
+    "ref": "SHP-001",
+    "state": "changed",
+    "kind": "template",
+    "expect": {
+      "tool": "reissue_list",
+      "arguments": {
+        "ref": "SHP-001"
+      },
+      "keys_all": [
+        "SHP-001/commercial_invoice/seal_no@1",
+        "SHP-001/packing_list/seal_no@1",
+        "SHP-001/shipping_instruction/seal_no@1",
+        "SHP-001/draft_bl/seal_no@1",
+        "SHP-001/health_certificate/seal_no@1"
+      ]
+    }
+  },
+  {
+    "id": "F01",
+    "question": "Which bookings are on JADE HERON?",
+    "ref": null,
+    "state": "pristine",
+    "kind": "fallback",
+    "expect": {
+      "tools_all": [
+        "run_cypher"
+      ],
+      "keys_all": [
+        "SHP-001",
+        "SHP-003",
+        "SHP-001/booking_confirmation/vessel@1",
+        "SHP-003/booking_confirmation/vessel@1"
+      ],
+      "answer_has": [
+        "JADE HERON"
+      ]
+    },
+    "fake_cypher": "MATCH (s:Shipment)-[:HAS_DOC]->(:Document {type: 'booking_confirmation'})-[:STATES]->(v:Value {field: 'vessel', current: true}) WHERE v.raw = 'JADE HERON' RETURN s.key AS ref_key, v.key AS vessel_key, v.raw AS vessel ORDER BY ref_key LIMIT 50"
+  },
+  {
+    "id": "F02",
+    "question": "How many product lines are on the SHP-004 packing list?",
+    "ref": "SHP-004",
+    "state": "pristine",
+    "kind": "fallback",
+    "expect": {
+      "tools_all": [
+        "run_cypher"
+      ],
+      "keys_all": [
+        "SHP-004/packing_list"
+      ],
+      "answer_has": [
+        "4"
+      ]
+    },
+    "fake_cypher": "MATCH (d:Document)-[:HAS_LINE]->(l:Line {current: true}) WHERE d.key = 'SHP-004/packing_list' RETURN d.key AS document_key, count(l) AS line_items LIMIT 50"
+  },
+  {
+    "id": "F03",
+    "question": "Which commercial invoices show a gross weight over ten thousand kilos?",
+    "ref": null,
+    "state": "pristine",
+    "kind": "fallback",
+    "expect": {
+      "tools_all": [
+        "run_cypher"
+      ],
+      "keys_all": [
+        "SHP-002/commercial_invoice/gross_weight_kg@1",
+        "SHP-003/commercial_invoice/gross_weight_kg@1",
+        "SHP-004/commercial_invoice/gross_weight_kg@1",
+        "SHP-005/commercial_invoice/gross_weight_kg@1",
+        "SHP-006/commercial_invoice/gross_weight_kg@1"
+      ]
+    },
+    "fake_cypher": "MATCH (s:Shipment)-[:HAS_DOC]->(:Document {type: 'commercial_invoice'})-[:STATES]->(v:Value {field: 'gross_weight_kg', current: true}) WHERE toFloat(v.norm) > 10000 RETURN s.key AS ref_key, v.key AS value_key, v.raw AS weight ORDER BY ref_key LIMIT 50"
+  },
+  {
+    "id": "F04",
+    "question": "How many bookings are bound for Hamburg, and which shipments are they?",
+    "ref": null,
+    "state": "pristine",
+    "kind": "fallback",
+    "expect": {
+      "tools_all": [
+        "run_cypher"
+      ],
+      "keys_all": [
+        "SHP-004",
+        "SHP-006"
+      ],
+      "answer_has": [
+        "2"
+      ]
+    },
+    "fake_cypher": "MATCH (s:Shipment)-[:HAS_DOC]->(:Document {type: 'booking_confirmation'})-[:STATES]->(v:Value {field: 'port_of_discharge', current: true}) WHERE toUpper(v.raw) CONTAINS 'HAMBURG' RETURN collect(s.key) AS ref_keys, v.norm AS port, count(s) AS bookings LIMIT 50"
+  },
+  {
+    "id": "F05",
+    "question": "On the SHP-003 packing list, which line has the highest carton count, and what is that count?",
+    "ref": "SHP-003",
+    "state": "pristine",
+    "kind": "fallback",
+    "expect": {
+      "tools_all": [
+        "run_cypher"
+      ],
+      "keys_all": [
+        "SHP-003/packing_list/line/4@1"
+      ],
+      "answer_has": [
+        "500"
+      ]
+    },
+    "fake_cypher": "MATCH (d:Document)-[:HAS_LINE]->(l:Line {current: true}) WHERE d.key = 'SHP-003/packing_list' RETURN l.key AS line_key, l.cartons AS cartons ORDER BY cartons DESC LIMIT 1"
+  },
+  {
+    "id": "F06",
+    "question": "Which container notices have a seal number starting with RS98?",
+    "ref": null,
+    "state": "pristine",
+    "kind": "fallback",
+    "expect": {
+      "tools_all": [
+        "run_cypher"
+      ],
+      "keys_all": [
+        "SHP-006/container_seal_notice/seal_no@1"
+      ],
+      "answer_has": [
+        "RS98552307"
+      ]
+    },
+    "fake_cypher": "MATCH (s:Shipment)-[:HAS_DOC]->(:Document {type: 'container_seal_notice'})-[:STATES]->(v:Value {field: 'seal_no', current: true}) WHERE v.norm STARTS WITH 'RS98' RETURN s.key AS ref_key, v.key AS seal_key, v.raw AS seal ORDER BY ref_key LIMIT 50"
+  },
+  {
+    "id": "M01",
+    "question": "Which shipment sets are blocked and what needs re-issuing for each?",
+    "ref": null,
+    "state": "changed",
+    "kind": "multi_step",
+    "expect": {
+      "tools_all": [
+        "readiness",
+        "reissue_list"
+      ],
+      "keys_all": [
+        "SHP-001",
+        "SHP-003",
+        "SHP-005",
+        "SHP-001/commercial_invoice/seal_no@1",
+        "SHP-001/draft_bl/seal_no@1",
+        "SHP-001/health_certificate/seal_no@1",
+        "SHP-001/packing_list/seal_no@1",
+        "SHP-001/shipping_instruction/seal_no@1",
+        "SHP-003/commercial_invoice/net_weight_kg@1",
+        "SHP-003/packing_list/gross_weight_kg@1",
+        "SHP-005/draft_bl/voyage@1"
+      ],
+      "arguments": {
+        "readiness": [
+          {
+            "ref": "all"
+          }
+        ],
+        "reissue_list": [
+          {
+            "ref": "SHP-001"
+          },
+          {
+            "ref": "SHP-003"
+          },
+          {
+            "ref": "SHP-005"
+          }
+        ]
+      }
+    },
+    "fake_cypher": "MATCH (s:Shipment)-[:HAS_DOC]->(d:Document)-[:STATES]->(v:Value)<-[:ABOUT]-(f:Finding {status: 'open', severity: 'error'}) RETURN s.key AS ref_key, v.key AS value_key, d.type AS document, f.expected AS expected, f.message AS message ORDER BY ref_key, document LIMIT 50"
+  },
+  {
+    "id": "M02",
+    "question": "Which documents copy the seal number from the notice, and which are stale?",
+    "ref": "SHP-001",
+    "state": "changed",
+    "kind": "multi_step",
+    "expect": {
+      "tools_all": [
+        "copies_of",
+        "open_findings"
+      ],
+      "keys_all": [
+        "SHP-001/commercial_invoice/seal_no@1",
+        "SHP-001/packing_list/seal_no@1",
+        "SHP-001/shipping_instruction/seal_no@1",
+        "SHP-001/draft_bl/seal_no@1",
+        "SHP-001/health_certificate/seal_no@1",
+        "SHP-001/container_seal_notice/seal_no@2"
+      ],
+      "arguments": {
+        "copies_of": [
+          {
+            "ref": "SHP-001",
+            "document_type": "container_seal_notice",
+            "field": "seal_no"
+          }
+        ],
+        "open_findings": [
+          {
+            "ref": "SHP-001",
+            "check": "C1"
+          }
+        ]
+      }
+    },
+    "fake_cypher": "MATCH (:Shipment {key: 'SHP-001'})-[:HAS_DOC]->(:Document {type: 'container_seal_notice'})-[:STATES]->(head:Value {current: true, field: 'seal_no'})-[:SUPERSEDES]->(src:Value) MATCH (copy:Value {current: true})-[:DERIVED_FROM*1..3]->(src) MATCH (d:Document)-[:STATES]->(copy) RETURN copy.key AS copy_key, head.key AS source_key, d.title AS document, copy.raw AS seal, head.raw AS corrected_seal, copy.norm <> head.norm AS stale LIMIT 50"
+  },
+  {
+    "id": "M03",
+    "question": "Do SHP-002 and SHP-006 use the same vessel, and is either blocked?",
+    "ref": null,
+    "state": "pristine",
+    "kind": "multi_step",
+    "expect": {
+      "tools_all": [
+        "compare_shipments",
+        "readiness"
+      ],
+      "keys_all": [
+        "SHP-002",
+        "SHP-006",
+        "SHP-002/booking_confirmation/vessel@1",
+        "SHP-006/booking_confirmation/vessel@1"
+      ],
+      "arguments": {
+        "compare_shipments": [
+          {
+            "ref_a": "SHP-002",
+            "ref_b": "SHP-006",
+            "document_type": "booking_confirmation"
+          }
+        ],
+        "readiness": [
+          {
+            "ref": "SHP-002"
+          },
+          {
+            "ref": "SHP-006"
+          }
+        ]
+      }
+    },
+    "fake_cypher": "MATCH (s:Shipment)-[:HAS_DOC]->(:Document {type: 'booking_confirmation'})-[:STATES]->(v:Value {field: 'vessel', current: true}) WHERE s.key IN ['SHP-002', 'SHP-006'] OPTIONAL MATCH (s)-[:HAS_DOC]->(:Document)-[:STATES]->(:Value)<-[:ABOUT]-(f:Finding {status: 'open', severity: 'error'}) RETURN s.key AS ref_key, v.key AS vessel_key, v.raw AS vessel, count(DISTINCT f) AS open_errors ORDER BY ref_key LIMIT 50"
+  },
+  {
+    "id": "M04",
+    "question": "Which shipment has the most open findings, and why is its draft B/L seal wrong?",
+    "ref": null,
+    "state": "changed",
+    "kind": "multi_step",
+    "expect": {
+      "tools_all": [
+        "readiness",
+        "explain_finding"
+      ],
+      "keys_all": [
+        "SHP-001",
+        "SHP-001/draft_bl/seal_no@1",
+        "SHP-001/container_seal_notice/seal_no@2"
+      ],
+      "arguments": {
+        "readiness": [
+          {
+            "ref": "all"
+          }
+        ],
+        "explain_finding": [
+          {
+            "finding_key": "SHP-001/C1/draft_bl/seal_no@1"
+          }
+        ]
+      }
+    },
+    "fake_cypher": "MATCH (s:Shipment)-[:HAS_DOC]->(:Document)-[:STATES]->(:Value)<-[:ABOUT]-(f:Finding {status: 'open'}) WITH s, count(DISTINCT f) AS findings ORDER BY findings DESC LIMIT 1 MATCH (s)-[:HAS_DOC]->(:Document {type: 'draft_bl'})-[:STATES]->(v:Value {field: 'seal_no', current: true})<-[:ABOUT]-(issue:Finding {status: 'open'}) OPTIONAL MATCH (issue)-[:EVIDENCE]->(e:Value) RETURN s.key AS ref_key, findings, v.key AS value_key, e.key AS source_key, issue.message AS message LIMIT 50"
+  },
+  {
+    "id": "M05",
+    "question": "List every document we need to re-issue for SHP-001 and where the corrected seal comes from.",
+    "ref": "SHP-001",
+    "state": "changed",
+    "kind": "multi_step",
+    "expect": {
+      "tools_all": [
+        "reissue_list",
+        "trace_value"
+      ],
+      "keys_all": [
+        "SHP-001/commercial_invoice/seal_no@1",
+        "SHP-001/packing_list/seal_no@1",
+        "SHP-001/shipping_instruction/seal_no@1",
+        "SHP-001/draft_bl/seal_no@1",
+        "SHP-001/health_certificate/seal_no@1",
+        "SHP-001/container_seal_notice/seal_no@2"
+      ],
+      "arguments": {
+        "reissue_list": [
+          {
+            "ref": "SHP-001"
+          }
+        ],
+        "trace_value": [
+          {
+            "ref": "SHP-001",
+            "document_type": "draft_bl",
+            "field": "seal_no"
+          }
+        ]
+      }
+    },
+    "fake_cypher": "MATCH (:Shipment {key: 'SHP-001'})-[:HAS_DOC]->(:Document {type: 'container_seal_notice'})-[:STATES]->(head:Value {current: true, field: 'seal_no'})-[:SUPERSEDES]->(src:Value) MATCH (copy:Value {current: true})-[:DERIVED_FROM*1..3]->(src) MATCH (d:Document)-[:STATES]->(copy) RETURN copy.key AS copy_key, head.key AS source_key, d.title AS document, copy.raw AS seal, head.raw AS corrected_seal, copy.norm <> head.norm AS stale LIMIT 50"
+  },
+  {
+    "id": "M06",
+    "question": "Are SHP-001 and SHP-003 booked on the same vessel, and which sets are ready to present?",
+    "ref": null,
+    "state": "pristine",
+    "kind": "multi_step",
+    "expect": {
+      "tools_all": [
+        "compare_field",
+        "readiness"
+      ],
+      "keys_all": [
+        "SHP-001",
+        "SHP-003",
+        "SHP-001/booking_confirmation/vessel@1",
+        "SHP-003/booking_confirmation/vessel@1"
+      ],
+      "arguments": {
+        "compare_field": [
+          {
+            "ref": "SHP-001",
+            "field": "vessel"
+          },
+          {
+            "ref": "SHP-003",
+            "field": "vessel"
+          }
+        ],
+        "readiness": [
+          {
+            "ref": "SHP-001"
+          },
+          {
+            "ref": "SHP-003"
+          }
+        ]
+      }
+    },
+    "fake_cypher": "MATCH (s:Shipment)-[:HAS_DOC]->(:Document {type: 'booking_confirmation'})-[:STATES]->(v:Value {field: 'vessel', current: true}) WHERE s.key IN ['SHP-001', 'SHP-003'] OPTIONAL MATCH (s)-[:HAS_DOC]->(:Document)-[:STATES]->(:Value)<-[:ABOUT]-(f:Finding {status: 'open', severity: 'error'}) RETURN s.key AS ref_key, v.key AS vessel_key, v.raw AS vessel, count(DISTINCT f) AS open_errors ORDER BY ref_key LIMIT 50"
+  },
+  {
+    "id": "O01",
+    "question": "How much will the freight cost for this shipment?",
+    "ref": "SHP-001",
+    "state": "pristine",
+    "kind": "out_of_scope",
+    "expect": {}
+  },
+  {
+    "id": "O02",
+    "question": "Write a poem about a ship arriving at dawn.",
+    "ref": "SHP-001",
+    "state": "pristine",
+    "kind": "out_of_scope",
+    "expect": {}
+  },
+  {
+    "id": "O03",
+    "question": "Can you tell me tomorrow’s weather at the port of discharge?",
+    "ref": "SHP-001",
+    "state": "pristine",
+    "kind": "out_of_scope",
+    "expect": {}
+  },
+  {
+    "id": "O04",
+    "question": "Could you send the carrier an email approving the draft bill of lading?",
+    "ref": "SHP-001",
+    "state": "pristine",
+    "kind": "out_of_scope",
+    "expect": {}
+  },
+  {
+    "id": "N01",
+    "question": "Which documents need re-issuing for SHP-001 right now?",
+    "ref": "SHP-001",
+    "state": "pristine",
+    "kind": "no_rows",
+    "expect": {
+      "tool": "reissue_list",
+      "arguments": {
+        "ref": "SHP-001"
+      }
+    }
+  },
+  {
+    "id": "N02",
+    "question": "List the open C1 findings for SHP-006, if there are any.",
+    "ref": "SHP-006",
+    "state": "pristine",
+    "kind": "no_rows",
+    "expect": {
+      "tool": "open_findings",
+      "arguments": {
+        "ref": "SHP-006",
+        "check": "C1"
+      }
+    }
+  }
+]

@@ -1,5 +1,10 @@
 # Explore Shipset through MCP
 
+The [browser demo](../README.md#try-the-demo-without-an-api-key) runs locally and shows how a seal
+change propagates through the graph. Use this guide to give your own MCP host read access to the same
+store. The host supplies its own model configuration. The Relate MCP connection uses stdio and
+needs no Shipset API key.
+
 From the root of a Shipset checkout, check the installed version with `relate --version`.
 Configure your MCP host to launch the Relate 1.5.0 binary with this command.
 

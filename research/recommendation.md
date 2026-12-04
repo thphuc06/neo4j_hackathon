@@ -7,14 +7,14 @@ Written 2026-12-04. Build **Shipset** (working title). Fallback: **RelDiff**. Bo
 | Criterion | Points | Why Shipset scores |
 |---|---|---|
 | Relate and connected context | 30 | The main feature is a path query: follow `DERIVED_FROM` from a changed value to every document that still carries the old one. Judges can open the committed store with one CLI command and run the same query. |
-| Functionality and completeness | 25 | Deterministic, no model, no key. Three checks and one change flow; small enough to finish and test in six days. |
+| Functionality and completeness | 25 | The core runs without a key. Four deterministic checks and the preview, change, and correction flow are available from the graph. |
 | Usefulness | 20 | Named user (export documentation clerk) and a cost that can be cited: amendment fees and release delays (https://www.maersk.com/support/faqs/when-does-a-shipping-instruction-amendment-charge-apply, https://www.freightwaves.com/news/document-drudgery), and document sets refused at first presentation (https://www.tradefinanceglobal.com/letters-of-credit/presentation-of-documents/). |
 | Documentation and reproducibility | 15 | `pip install`, one command to run, store in the repo as JSON text. |
 | Creativity | 10 | No trade-document entry among 170 submissions (https://relate.devpost.com/project-gallery); the crowded themes are agent memory and code graphs. |
 
 It also answers the three best-evidenced pains in `pain-points.md` (stale facts, contradictions, untraceable answers) without competing head-on with the 30 agent-memory entries.
 
-**No LLM in the core.** Every finding is a query result, so it cannot cite something that is not in the graph. Plain-language questions come through the judge's own agent over MCP.
+Deterministic checks, changes, and suggested questions run without a key. Optional free-text Ask and Email use Claude. The judge can also query the graph through their own MCP host.
 
 **Fallback: RelDiff.** Switch if, by the end of day 2, the document parsers are not producing a clean graph for at least four document types. RelDiff reuses the viewer and needs no domain data.
 
@@ -39,10 +39,10 @@ shipset/checks.py       Cypher: stale values, mismatches, totals
 shipset/change.py       one transaction: new Value + SUPERSEDES + re-issue
       |
       v
-shipset/web.py          small local server: /graph, /findings, /apply
+shipset/api.py          local FastAPI server: workspace graph, findings, previews, and changes
       |
       v
-web/index.html          Cytoscape.js graph, findings list, path highlight
+web/index.html          one SVG shipment graph with Ask, Findings, and Re-issue
 
 relate serve --database data/store --mcp stdio --read-only    <-- optional: coding agent
 ```
@@ -52,11 +52,11 @@ relate serve --database data/store --mcp stdio --read-only    <-- optional: codi
 | Store | Directory, JSON codec, `data/store/` | Readers beside the writer; readable `git diff` (https://relatedb.ai/docs/guides/storage/choose-a-store-layout.md) |
 | Engine access | Python `relate-db` 1.5.0, one connection on one thread | Connections are thread-bound (https://relatedb.ai/docs/reference/api/python.md) |
 | Transactions | `conn.autocommit = False`, `conn.commit()` | `execute("BEGIN")` fails in Python (tested locally) |
-| Graph view | Cytoscape.js (MIT) | Maps directly onto nodes and edges from `cursor.graph()` |
+| Graph view | SVG and JavaScript | Groups shipment documents and highlights cited graph nodes |
 | Version | Pin Relate 1.5.0 in the README | Five releases in two weeks (https://github.com/relatedb/relate/releases) |
 | Avoided | MCP `write_cypher` with `CREATE ... RETURN`; nodes with 256+ outgoing edges | Open bugs #1134 and #1163 (https://github.com/relatedb/relate/issues) |
 
-## 7-day plan
+## Original 7-day plan
 
 | Day | Date (Vietnam) | Deliverable | Done when |
 |---|---|---|---|
@@ -68,92 +68,30 @@ relate serve --database data/store --mcp stdio --read-only    <-- optional: codi
 | 6 | Dec 10 | Tests, MCP walkthrough, fresh-clone run on Windows, README, licence | A clean clone runs with two commands |
 | 7 | Dec 11 | Record video, submit by evening | Submitted at least 12 hours before 09:00 Dec 12 |
 
-## README skeleton (official template)
+## Submission README
 
-Template source: https://relate.devpost.com/
+The live [README](../README.md) follows the [Devpost template](https://relate.devpost.com/#requirements) and links to screenshots taken from the same UI. Use it for the setup commands, data location, and API-key instructions.
 
-```markdown
-# Shipset
-When one booking detail changes, see which export documents are now wrong, why, and what each should say.
+## Demo video script (1:55 target)
 
-## Use case
-An exporter prepares five or more documents per container: commercial invoice, packing
-list, shipping instruction, draft bill of lading, health certificate. They repeat the
-same facts (container and seal number, weights, consignee, vessel). When a source fact
-changes late, some documents are updated and some are missed.
-
-The relationships that matter:
-- which document states which value
-- which value was copied from which source
-- which value has been superseded
-
-## How it uses Relate
-- Mode: directory (JSON codec)
-- Why this mode: a directory store can be read by the CLI or an MCP client while the app
-  is writing, and the JSON codec makes every change reviewable with `git diff`.
-- What the graph models: Shipment, Document, Value, Line, Party, Product, Container;
-  STATES, DERIVED_FROM, SUPERSEDES, HAS_DOC, HAS_LINE, PACKED_IN.
-- Relate features used: variable-length path queries, transactions, full-text index, MCP server.
-
-## Setup and run
-Prerequisites: Python 3.9+, Relate 1.5.0 (`irm https://relatedb.ai/install.ps1 | iex`).
-
-    pip install -r requirements.txt
-    python -m shipset serve        # opens http://127.0.0.1:8000
-
-Explore the store directly:
-
-    relate -d data/store --read-only -c "MATCH (d:Document) RETURN d.type, count(*)"
-
-Rebuild the store from fixtures: `python -m shipset build`
-
-Optional, with your own coding agent:
-
-    relate serve --database data/store --mcp stdio --read-only
-
-## Where the data lives
-`data/store/` (Relate directory store, committed). Source fixtures are in `fixtures/`.
-All data is synthetic.
-
-## LLM and API keys
-None. No key is needed for any feature.
-
-## What was built during the contest
-Everything in this repo, started on <date>. Libraries: Relate (Apache-2.0),
-Cytoscape.js (MIT), <web framework>.
-
-## AI assistance
-Developed with Claude Code: research, code and documentation drafts, reviewed by the author.
-
-## Known limits
-- One writer process per store.
-- Fixtures are structured text, not scanned documents.
-
-## License
-MIT
-```
-
-## Demo video script (Phase 7 draft, 1:58)
-
-Record at 1280×720. Load the API key into the environment before recording; keep secrets off screen. Reset the demo before filming. Record the keyed shots (0:28–0:46 and 1:10–1:36) as separate takes so a slow network can be retried. The owner records, uploads and submits. 7H finalises timings against the built page.
+Record the browser at 1280×720 using a pristine store. Keep the key off screen. Capture Ask and Email as separate takes with the owner's Anthropic key so the tool output and citations are visible in the recording.
 
 | Time | Screen and action | Narration |
 |---|---|---|
-| 0:00–0:10 | SHP-001 cards, readiness dots on the tabs; hover "Why it matters" | "The ICC puts first-presentation refusals of letter-of-credit documents at 65 to 80%; conflicting data between documents is a common cause. Shipset follows every value back to its source." |
-| 0:10–0:28 | Click Receive change → **Email** mode; paste the supplier email | "A supplier emails a new seal number, in their own words." |
-| 0:28–0:46 | Proposals appear with their quotes; click **Preview impact**: amber dashed ripple, banner "Preview: nothing saved" | "Claude proposes the change and quotes where it found it. The preview runs the real change in a Relate transaction and rolls it back: five documents would go stale, and nothing is written." |
-| 0:46–0:56 | Click **Apply change**: red ripple, readiness turns red | "Apply it, and the graph marks every stale copy." |
-| 0:56–1:10 | **Re-issue** tab: five documents, old → new; click Copy re-issue request | "The re-issue list is ready to send to the forwarder." |
-| 1:10–1:36 | **Ask** tab: type "Why is the draft B/L seal number wrong?"; cited answer appears and the cited rows and their lineage light up; open the Cypher block with its route badge | "Ask in plain language. The answer cites graph nodes, so its evidence lights up on the cards, with the exact query underneath. Templates come first; generated Cypher is checked and repaired by the database." |
-| 1:36–1:46 | Apply corrections; readiness turns green | "Corrections go in as a transaction, with full history." |
-| 1:46–1:58 | Terminal: `python -m shipset evaluate --ask --live` table, then the README MCP section | "Measured on 24 questions, read-only, a fraction of a cent each. The same graph is open to any agent through Relate's MCP server." |
+| 0:00–0:09 | Start on the [six-shipment workspace](../docs/screenshots/workspace.png). Point to SHP-001 and the draft B/L. | “A late seal change can leave a shipment's paperwork out of sync. Shipset follows each field back to the source that supplies it.” |
+| 0:09–0:24 | Click **Preview SHP-001 seal change**. Show the [amber graph and five documents](../docs/screenshots/ripple.png), then point to the old and new seal. | “This preview tests the change in Relate. Five documents would still show the old seal. The preview leaves the store unchanged.” |
+| 0:24–0:39 | Click **Apply change**. Show the red findings and open [Re-issue](../docs/screenshots/stale-seal.png). | “Once the change is saved, the clerk can see which documents need a new version and the seal each should use.” |
+| 0:39–1:07 | Ask **Why is the draft B/L seal number wrong in SHP-001?** Show a tool step, then click the citation for the source value. | “Ask finds the stale copy and its source. Clicking the citation opens the value on the graph.” |
+| 1:07–1:19 | Click **Apply corrections** and show [SHP-001 Ready](../docs/screenshots/corrected-seal.png). | “Shipset records the corrections together and keeps the earlier values for inspection.” |
+| 1:19–1:43 | On a reset copy, use **Receive change → Email** with the synthetic [seal email](../fixtures/emails/SHP-001.seal.txt). Show the proposed field, quoted text, and preview. | “A supplier can send the same change in plain language. The clerk sees the quoted evidence and reviews the preview before saving.” |
+| 1:43–1:55 | Show the [shipment-first Evidence table](../docs/screenshots/ask-evidence.png) using the ready-to-present question. | “Suggested questions work without a key. The local repo includes the same Relate directory store and a 30-question scripted Ask evaluation.” |
 
-Use only owned or permitted visuals and audio; follow the [official rules](https://relate.devpost.com/rules). Every keyed feature claimed in the README must appear in the video; one that does not is removed from the README before submission (SPEC FR-17 to FR-27 constraints). Replace the 1:46 claims with the measured numbers from 7D.
+Use owned or licensed footage, graphics, and audio. The owner records and uploads the video and can verify that the final link opens without a login. See the [official rules](https://relate.devpost.com/rules).
 
 ## Submission checklist
 
 - [x] Repository public at https://github.com/thphuc06/neo4j_hackathon; first commit `c875074` dated December 4, 2026.
-- [ ] Owner: add required GitHub topic `relate` (currently absent); add recommended `relate-neo4j-hackathon` and `relatedb`.
+- [x] The public repo has the required topic `relate`, plus `relate-neo4j-hackathon` and `relatedb`.
 - [x] Complete the Gate 5 review and Windows release checks; evidence is recorded in `docs/PLAN.md`.
 - [ ] Verify the final pushed public clone, committed store and README.
 - [ ] Phase 7 Gate passed (`docs/PLAN.md`); README reflects only what shipped.

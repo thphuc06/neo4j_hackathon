@@ -167,11 +167,34 @@ def cmd_evaluate(args: argparse.Namespace) -> int:
     if not target.is_dir():
         print(NO_STORE_MESSAGE.format(where=target.relative_to(root).as_posix()), file=sys.stderr)
         return 2
+    if args.ask:
+        return _cmd_evaluate_ask(args, target)
     report = run_evaluation(target, fixtures_path(root))
     if args.json:
         print(json.dumps(report, indent=2, sort_keys=True))
     else:
         print(render_text(report))
+    return 0 if report["passed"] else 1
+
+
+def _cmd_evaluate_ask(args: argparse.Namespace, target: Path) -> int:
+    from shipset import ask_eval
+
+    if args.live:
+        state, factory, unavailable = ask_eval.live_setup()
+        if unavailable:
+            print(f"error: {unavailable}", file=sys.stderr)
+            return 2
+        print(ask_eval.LIVE_START.format(model=state["model"]), file=sys.stderr, flush=True)
+    else:
+        from shipset.ask import AskEngine
+
+        factory = ask_eval.fake_factory(AskEngine)
+    report = ask_eval.run(target, engine_factory=factory, mode=args.mode)
+    print(json.dumps(report, indent=2) if args.json else ask_eval.render_text(report))
+    if args.live:
+        print(ask_eval.LIVE_TOTAL.format(cost=ask_eval.cost_text(report["cost_usd"])),
+              file=sys.stderr)
     return 0 if report["passed"] else 1
 
 
@@ -344,6 +367,9 @@ def build_parser() -> argparse.ArgumentParser:
     check.add_argument("--json", action="store_true")
     check.set_defaults(func=cmd_check)
     evaluate = sub.add_parser("evaluate", help="print the evaluation tables (SPEC 10.1, 10.2)")
+    evaluate.add_argument("--ask", action="store_true", help="score Ask (SPEC 10.5)")
+    evaluate.add_argument("--live", action="store_true", help="use Claude for the Ask evaluation")
+    evaluate.add_argument("--mode", choices=("agent", "router", "both"), default="both")
     evaluate.add_argument("--json", action="store_true")
     evaluate.set_defaults(func=cmd_evaluate)
     serve = sub.add_parser("serve", help=f"serve the web page on {HOST}")

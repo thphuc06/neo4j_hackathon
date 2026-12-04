@@ -387,9 +387,35 @@ def test_static_page_is_served(client):
     assert response.status_code == 200
     assert "Shipset" in response.text
     assert client.get("/lineage.js").status_code == 200
-    for name in ("ask.js", "reissue.js", "preview.js", "dialog.js", "util.js"):
+    for name in (
+        "ask.js", "reissue.js", "preview.js", "dialog.js", "util.js", "workspace.js",
+        "graph-canvas.js",
+    ):
         assert client.get("/" + name).status_code == 200, name
     assert 'id="pane-ask"' in response.text
+
+
+def test_workspace_graph_includes_all_shipments_and_citable_nodes(demo):
+    scenario = seal_scenario(demo)
+    assert demo.post("/api/shipments/SHP-001/changes", json=scenario).status_code == 200
+
+    response = demo.get("/api/graph")
+    assert response.status_code == 200
+    graph = response.json()
+    nodes = {node["id"]: node for node in graph["nodes"]}
+    assert {node["key"] for node in nodes.values() if node["label"] == "Shipment"} == {
+        f"SHP-{n:03d}" for n in range(1, 7)
+    }
+    assert {"Party", "Container", "Product", "Line", "Finding", "Change"} <= {
+        node["label"] for node in nodes.values()
+    }
+    assert all(edge["source"] in nodes and edge["target"] in nodes for edge in graph["edges"])
+    assert any(
+        edge["type"] == "SUPERSEDES"
+        and nodes[edge["source"]]["key"] == "SHP-001/container_seal_notice/seal_no@2"
+        and nodes[edge["target"]]["key"] == "SHP-001/container_seal_notice/seal_no@1"
+        for edge in graph["edges"]
+    )
 
 
 def test_graph_with_lines_adds_the_current_source_lines(demo):

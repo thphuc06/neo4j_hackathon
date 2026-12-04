@@ -181,7 +181,7 @@ fixtures/ ──► parse.py ──► normalize.py ──► ingest.py ──�
               insights.py ── readiness, re-issue, what-if (rolled-back tx) ┤
               ask_tools.py ── template Cypher ──────────┘
                                                         
-              api.py (FastAPI) ──► web/ (lineage cards page, Ask / Re-issue tabs)
+              api.py (FastAPI) ──► web/ (shipment graph, Ask / Findings / Re-issue)
               cli.py  (build | check | serve | diff | generate | evaluate | ask)
                  │ lazy import, optional key
                  ├─► ask.py ──► Claude (router, cited answer); fallback: neo4j-graphrag ──► relate serve --bolt --read-only
@@ -418,6 +418,7 @@ Either transaction fails as a whole. A failure leaves the store as it was.
 | Method and path | Returns |
 |---|---|
 | `GET /api/shipments` | List: ref, document count, open finding count |
+| `GET /api/graph` | Workspace Graph JSON for all shipments, including shared entities, value history, lines, and findings |
 | `GET /api/shipments/{ref}/graph` | Graph JSON for the shipment (documents, current values, lineage; `?history=1` adds superseded values; `?lines=1` adds the current lines of the source documents, for the "Edit fields" form) |
 | `GET /api/shipments/{ref}/findings` | `Finding` list |
 | `POST /api/shipments/{ref}/changes` | Body: `{type, text}`. Runs step 1–4. Returns the change summary and new findings |
@@ -451,16 +452,17 @@ Response shapes (decided 2026-12-04 for Phase 3, so the API and the page can be 
 
 ### 7.9 Web page
 
-Header: shipment tabs with open-finding counts, engine version, actions. Below it a guidance bar that says in plain language what the current state means and what to do next. Centre: lineage cards. Right: findings list and detail panel.
+The header shows the active shipment, engine version, and change actions. One SVG graph contains all six shipments, with rectangular shipment, document, and shared-entity nodes. The graph toolbar has shipment and relationship filters. A row of shipment shortcuts shows readiness and open counts. The guidance bar explains the current state. The right panel contains Ask, Findings, and Re-issue.
 
-- Each document is a card in a column by lineage depth (sources on the left). Each value is a row with its field name and raw value; lines sit in a "Lines" section of their card; a superseded value on a finding path shows as a struck-through "previous" row under the current one. Long cards collapse to key rows with "+N more fields"; rows on an open finding are always shown.
-- By default one connector per document pair, its width set by the number of copied values. Hovering a row traces its `DERIVED_FROM` chain upstream and downstream row to row; clicking pins it.
-- **Link chips.** Every traced `DERIVED_FROM` link between two values (hover, pin, or a selected finding) carries a chip that says what the link means, from the values' `raw` and `norm`: `=` copied exactly; `≡ <norm>` the same value written another way (for example `4,600.00 KGS` and `4600 kg` → `≡ 4600.00`; a norm longer than 10 characters shows `≡` alone); `≠` the copy disagrees with its origin. The chip sits in the open space between cards and its tooltip states both raw values. Lines get no chip.
-- **Blast radius.** Pinning a value with downstream copies numbers every row it feeds by copy hop (1, 2, 3…) and redraws the links hop by hop. The guidance bar says how far a change would reach: "<Field> in the <document> feeds N values in M documents, K copy steps deep." A value with no copies says where it was copied from.
-- **Ripple.** When a change is previewed (amber) or saved (red), a bright comet runs along each link as it is drawn; each stale copy that the ripple reaches is struck through and shows a short "should be <new value>" callout; the guidance bar counts the stale copies reached so far. A stale copy stays struck through, with "Still says X. The source now says Y." as its tooltip, while its finding is shown. `prefers-reduced-motion` turns the comet, callouts and flashes off.
+- The overview groups documents around their shipment. Selecting a document or value zooms into the relevant connections, reveals related values or lines, and dims unrelated nodes. Zoom, pan, and **Fit** are available on the same canvas.
+- Selecting a graph source writes its node key to the URL fragment. Changing either graph filter clears the previous focus and its node fragment. Opening a node link restores the referenced node.
+- **Link chips.** A traced DERIVED_FROM link shows = for the same raw value, ≡ for a different spelling of the same normalized value, and ≠ for a disagreement. The tooltip states the values at both ends.
+- **Blast radius.** Pinning a value reveals its downstream copies and their hop counts. The guidance bar explains how far a change would reach.
+- **Ripple.** A preview uses amber and a saved change uses red. The graph traces the affected copies and the guidance bar reports the number of stale documents. Reduced-motion mode presents the final state directly.
 - Clicking a finding highlights its `path_node_keys` and `path_edge_ids` and dims the rest; the detail panel shows the sentence, the values, and the Cypher that produced it.
 - "Receive change" opens a text box prefilled from `fixtures/changes/`; submitting animates the stale C1 paths outward, one hop at a time.
-- "Apply corrections" turns the corrected rows and their lineage green and lists old → new values.
+- **Preview SHP-001 seal change** loads the committed seal scenario, focuses SHP-001, and runs the same preview as the change dialog. The preview keeps that shipment selected through **Apply change** or **Discard**.
+- **Apply corrections** turns the corrected values and their lineage green and lists old → new values.
 - "Text search" panel: the same question answered by full-text search, shown beside the graph answer.
 - Works at 1280×720 for recording. No external network requests and no graph library.
 
@@ -468,13 +470,13 @@ Phase 7 additions (§7.10–§7.12 define the data behind them):
 
 - **Readiness light** on every shipment tab: green "Ready", amber "Review", red "Not ready", with the open-error count. The guidance bar starts with the readiness sentence. A small "Why it matters" link opens a one-paragraph note with the ICC range (§5) and the caveat that Shipset checks cross-document consistency, not a bank's examination.
 - **Right panel tabs:** Findings · Ask · Re-issue.
-- **Ask tab:** question box (Enter submits); up to five suggestion chips chosen from the current state; an answer card with the answer text and numbered citation chips after each cited sentence. Hovering a chip lifts that row on the cards; when the answer arrives, every cited row and the lineage between cited rows are highlighted with the existing highlight style and the rest dimmed. Under the answer: an evidence table (the rows), a collapsible Cypher block with a route badge ("Template · trace_value", or "Generated Cypher · 1 repair"), the repair attempts when there were any, and a footer badge "Claude Haiku 5.5 · your key · 1.2 s · 2,340 tokens". "Graph has no rows for this" and "Out of scope" are distinct, calm states with suggestions, never a model guess.
+- **Ask tab:** one question box for all shipments, with suggested questions and numbered citation chips after cited text. Hovering a chip lifts its graph node. Clicking it focuses the source and, when needed, switches the active shipment. Cited nodes and their lineage are highlighted together. Evidence rows put **Shipment** first when the rows carry shipment refs or graph keys. The answer also shows the query, route or agent steps, and model usage when available. Empty and out-of-scope answers have their own states and suggestions.
 - **Agent trace** (wave 3): the keyed Ask tab uses `/api/ask/stream` and shows the agent's work as it happens, above the answer card. It starts with a "Planning…" line, then the plan sentence. Each model turn is one row of step chips; calls made in the same turn sit side by side under a small "in parallel" label. Each chip shows the tool name and its main arguments (e.g. "readiness · SHP-003"), then the row count and time, with a status colour: ok, empty or error. A `run_cypher` chip opens its Cypher; an error chip shows the database's message, and the next chip shows the repair. Hovering or clicking a chip highlights that step's rows on the cards. The final answer card is the one above; its footer adds "N steps · M tool calls". The prompt asks for plain sentences, but Sonnet 5.5 still writes `**bold**` labels and `- ` bullet lines when it lists several shipments (seen live). The card renders exactly that subset safely: escape first, then `**x**` → bold, lines starting with `- ` → a list, blank lines → paragraphs. Citation chips stay after their span. No other Markdown and no HTML from the model is rendered. With the stream, the first event appears within the first model call.
 - **Without a key** the Ask tab says what to set, and chips still work: they call the template tool directly and show the rows and a fixed-template answer, with the same highlight.
 - **Explain** button on the finding detail: runs `explain_finding` and shows the cited answer (or the fixed-template answer without a key) in the Ask tab.
 - **Re-issue tab:** one block per affected document, with version `vN → vN+1` and its fields `old → new` (struck-through old value, green new value); C3 and C4 items say what to check instead of a value. "Copy re-issue request" copies the fixed-template text to the clipboard. Updates after a change and empties after corrections.
 - **Change dialog** gets three modes: "Document" (today's text box), "Email" (paste a supplier email, extract proposed changes; §7.12) and "Edit fields" (a form of the source document's current values). The Email and Edit-fields modes both end in the same editable field list. Every mode has **Preview impact** and **Apply change**.
-- **Preview impact** draws the ripple in amber with dashed connectors and a banner "Preview: nothing saved", lists the documents and values that would go stale, and offers "Apply change" or "Discard". Discard restores the previous view with no request to the server.
+- **Preview impact** draws the ripple in amber with dashed connectors and a banner "Preview: nothing saved", lists the documents and values that would go stale, and offers "Apply change" or "Discard". Discard closes the preview without writing to the store.
 
 ### 7.10 Ask engine (Phase 7, optional key)
 
@@ -734,8 +736,8 @@ Both modes run on the same set. For router mode a `multi_step` item counts as an
 6. `pytest` passes; `ruff check` is clean.
 7. The README follows the official template and states mode, reason, model, setup, data location, "no API key", AI assistance and what was built in the contest period.
 8. No real company or personal data anywhere in the repo.
-9. With no key: the readiness lights show SHP-003 and SHP-005 red and the rest green; Preview impact on the SHP-001 scenario shows five stale values in amber and leaves `graph.json` unchanged; the Re-issue tab after the real change lists five documents and copies a request text; a suggestion chip answers with highlighted rows.
-10. With a key: "Why is the draft B/L seal number wrong?" after the SHP-001 change returns a cited answer in under 12 s whose citations light up the stale row and its source on the cards; "Which shipments are blocked, and what has to be re-issued for each?" shows parallel step chips in the agent trace and a cited answer naming SHP-001, SHP-003 and SHP-005 with their documents.
+9. With no key: the readiness lights show SHP-003 and SHP-005 red and the rest green; **Preview SHP-001 seal change** shows five stale values in amber and leaves `graph.json` unchanged; the Re-issue tab after the real change lists five documents and copies a request text; a suggestion chip answers with highlighted nodes and a shipment-first Evidence table.
+10. With a key: "Why is the draft B/L seal number wrong?" after the SHP-001 change returns a cited answer in under 12 s whose citations light up the stale value and its source on the graph; "Which shipments are blocked, and what has to be re-issued for each?" shows parallel step chips in the agent trace and a cited answer naming SHP-001, SHP-003 and SHP-005 with their documents.
 11. With a key: pasting `fixtures/emails/SHP-001.seal.txt` proposes `seal_no → RS47882505` with its quote; preview, then apply, ends in the same state as the Document mode.
 12. `python -m shipset evaluate --ask --live` meets the §10.5 targets and is recorded.
 

@@ -2,7 +2,7 @@
 
 When one shipment detail changes, see which export documents are stale, why, and what each should say.
 
-![A source change ripples through the document graph](docs/screenshots/ripple.png)
+![Shipset previews five stale documents after the SHP-001 seal changes](docs/screenshots/ripple.png)
 
 ## Use case
 
@@ -23,7 +23,13 @@ python -m shipset serve
 
 Open http://127.0.0.1:8000 if the browser does not open automatically. The committed demo store is ready before any build; no API key is needed for the core application, evaluation or MCP. The Python package is pinned to `relate-db==1.5.0`. For the separate CLI and MCP, install the matching binary from the [Relate 1.5.0 release](https://github.com/relatedb/relate/releases/tag/v1.5.0), add it to PATH and check `relate --version`.
 
-Choose SHP-001, click **Receive change**, accept the prefilled notice, and watch the ripple and C1 findings. Select a finding to inspect its evidence, use the comparison panel, then apply corrections. Reset restores the fixtures. The [stale state](docs/screenshots/stale-seal.png), [search comparison](docs/screenshots/text-search.png), [totals evidence](docs/screenshots/totals-evidence.png) and [corrected state](docs/screenshots/corrected-seal.png) are captured in screenshots.
+### Try the demo without an API key
+
+1. Click **Preview SHP-001 seal change**. The graph focuses on SHP-001 and highlights the five documents that would still show the old seal. The [preview](docs/screenshots/ripple.png) leaves the store unchanged.
+2. Click **Apply change** and open **Re-issue**. The [re-issue list](docs/screenshots/stale-seal.png) shows which documents need a new version and the old and new seal numbers. The **Findings** tab also shows the [full-text comparison](docs/screenshots/text-search.png).
+3. Click **Apply corrections**. The [corrected values](docs/screenshots/corrected-seal.png) turn green and SHP-001 returns to Ready. **Reset demo** restores the fixtures.
+
+The [workspace graph](docs/screenshots/workspace.png) puts SHP-001 through SHP-006 on one canvas. Filter by shipment or relationship, or click a node to zoom into its connections. The **Ask** panel covers all shipments. Try **Which shipments are ready to present?** without a key to see a template answer and a [shipment-first Evidence table](docs/screenshots/ask-evidence.png). Click a highlighted source to jump to that node. Choose SHP-003 in **Findings** to inspect a [packing-list totals mismatch](docs/screenshots/totals-evidence.png).
 
 ```sh
 python -m shipset evaluate
@@ -49,6 +55,8 @@ For example, the tested flow includes:
 
 `python -m shipset evaluate` uses a temporary store and compares against independently generated fixture expectations. It reports 4 of 4 planted errors (100% recall), zero false positives, all 3 of 3 stale sets exact, and zero open findings after corrections for SHP-001, SHP-002 and SHP-004. These are results for the synthetic fixture set, not production accuracy estimates.
 
+`python -m shipset evaluate --ask --mode both` runs 30 scripted questions against both agent and router mode. In the offline evaluation, each mode passed 12/12 routing checks, 24/24 execution checks, and 6/6 refusal checks with zero writes. Add `--json` for per-case results. A keyed comparison is available with `--live` and uses the credentials below.
+
 ## Text-search comparison
 
 `python -m shipset evaluate` runs each fixture change and compares lineage with full-text
@@ -72,27 +80,28 @@ source and replacement value through the document's lineage.
 `data/store/` is the committed Relate directory store; `fixtures/` contains seeded synthetic documents and expected results. No real company documents or personal records are used.
 
 ## LLM and API keys
-The main demo, evaluation and MCP guide need no API key. The optional `ask` command uses
-Anthropic's Claude Platform API and model `claude-haiku-5-5`. It requires Python 3.10 or
-newer, Relate 1.5.0 on PATH, and an Anthropic API key with available credits:
+Free-text **Ask** in the browser and CLI, and **Receive change → Email** in the browser, use
+Anthropic's Claude Platform API. Both default to `claude-sonnet-5-5`. Set
+`SHIPSET_ASK_MODEL` to override the Anthropic model. Install the optional extra on Python 3.10
+or newer and use your own Anthropic API key. The Relate 1.5.0 CLI is needed for generated Cypher.
 
 ```powershell
 pip install -r requirements-ask.txt
 $env:ANTHROPIC_API_KEY = [Environment]::GetEnvironmentVariable('ANTHROPIC_API_KEY', 'User')
-python -m shipset ask "How many shipments are in the store?"
-python -m shipset ask "What document types are in SHP-001?"
-python -m shipset ask "Which open findings are associated with SHP-003?"
+python -m shipset serve
 ```
 
-On Windows, first set `ANTHROPIC_API_KEY` to your own Claude Platform key in Windows' **Edit environment
-variables for your account** dialog; the command above reads it into the current shell without
-putting the key in PowerShell history. On other platforms, securely load the same environment variable from your secret manager before running `ask`; avoid entering a literal key in shell history. Do not commit or share the key. The command starts a
-temporary loopback-only, read-only Relate Bolt server and prints the generated Cypher, rows,
-and an answer based on those rows. Questions and returned synthetic data are sent to Anthropic.
-No rows means no answer is generated. This optional feature requires a working network
-connection and incurs API usage charges. The model response should be checked against the
-printed rows. Live verification returned six shipments, all nine SHP-001 document types, and
-the two open SHP-003 findings. The required owner-made video demonstration is pending.
+On Windows, first set `ANTHROPIC_API_KEY` in **Edit environment variables for your account**.
+The command above reads it into the current shell without putting the key in PowerShell history.
+On other platforms, load the same environment variable before starting the server. Keep the key
+out of the repo and the recording. Ask sends questions and returned synthetic graph evidence to
+Anthropic. Email sends the pasted text for extraction, then shows proposed fields for review and
+preview. Both features require network access and may incur usage charges.
+
+After applying the SHP-001 seal change, try **Why is the draft B/L seal number wrong in
+SHP-001?** Ask streams the agent's tool steps. Citation chips link to the corresponding
+graph nodes, and generated queries run through a loopback-only, read-only Relate Bolt reader.
+The [MCP guide](docs/mcp.md) shows how to use the same store with your own MCP host.
 
 ## What was built during the contest
 
@@ -102,7 +111,7 @@ Third-party components: [Relate / relate-db](https://github.com/relatedb/relate/
 
 ## AI assistance
 
-Claude Code and OpenAI Codex were used substantially for research, implementation, documentation and review; the author directs and reviews the work. The optional ask feature calls Claude Haiku 5.5 as described above.
+Claude Code and OpenAI Codex were used substantially for research, implementation, documentation and review. The author directs and reviews the work.
 
 ## Verification and limits
 

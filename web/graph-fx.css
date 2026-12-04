@@ -1,56 +1,51 @@
-/* Lineage effects (SPEC 7.9): link chips, blast radius, ripple comets and callouts.
-   Loaded by lineage.js; colours and fonts come from the variables in style.css. */
-
-#chips { pointer-events: none; }
-
-/* ---------- chips on traced links ---------- */
-.echip { pointer-events: auto; cursor: help; animation: fadein .25s .3s both; }
-.echip rect { fill: #fff; stroke: var(--blue-bd); stroke-width: 1; filter: drop-shadow(0 1px 1.5px rgba(15,31,46,.14)); }
-.echip text { font: 700 10.5px var(--mono); fill: var(--blue-ink); text-anchor: middle; dominant-baseline: central; }
-.echip.fmt rect { fill: var(--teal-bg); stroke: var(--teal-bd); }
-.echip.fmt text { fill: var(--teal-ink); }
-.echip.diff rect { fill: var(--red-bg); stroke: var(--red-bd); }
-.echip.diff text { fill: var(--red-ink); font-size: 12px; }
-
-/* ---------- blast radius of a pinned value ---------- */
-.row.blast::before {
-  content: attr(data-hop); flex: none; width: 15px; height: 15px; margin-left: -3px; border-radius: 50%;
-  display: grid; place-items: center; background: var(--c); color: #fff;
-  font: 700 9.5px/1 "Segoe UI", system-ui, sans-serif;
-  animation: hopin .3s calc((var(--hop) - 1) * 260ms + 300ms) both;
+.network-stage {
+  position: relative; flex: 1; min-height: 0; overflow: hidden;
+  background: radial-gradient(circle, #dce4ed 1px, transparent 1px) 0 0 / 21px 21px, #f9fbfe;
 }
-.row.blast::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  animation: hopflash .9s calc((var(--hop) - 1) * 260ms + 300ms) ease-out;
+.graph-canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+.graph-canvas.is-dragging, .graph-canvas.is-dragging .graph-node { cursor: grabbing; }
+.graph-edge { stroke: #92a6bb; stroke-width: 1; opacity: .53; vector-effect: non-scaling-stroke; }
+.graph-edge[data-relation="HAS_DOC"] { stroke: #7998b8; opacity: .64; }
+.graph-edge.is-muted { opacity: .13; }
+.graph-edge.is-lit { stroke: var(--blue); stroke-width: 1.65; opacity: .88; }
+.graph-edge[data-tone="preview"] { stroke: var(--amber); stroke-dasharray: 4 3; }
+.graph-edge[data-tone="bad"] { stroke: var(--red); }
+.graph-edge[data-tone="ok"] { stroke: var(--green); }
+.graph-node { cursor: pointer; outline: none; transition: opacity .16s ease; }
+.graph-node rect { fill: #fff; stroke: #adc1d5; stroke-width: 1.1; vector-effect: non-scaling-stroke; }
+.graph-node text { fill: var(--ink2); font: 600 11.5px system-ui, sans-serif; text-anchor: middle; pointer-events: none; user-select: none; }
+.graph-node .graph-node-value { fill: var(--muted); font: 10.5px var(--mono); }
+.graph-node .graph-node-hop { font-size: 8px; fill: var(--blue-ink); }
+.graph-link-label { fill: var(--blue-ink); stroke: #f9fbfe; stroke-width: 3; paint-order: stroke; text-anchor: middle; pointer-events: none; font: 600 10px system-ui, sans-serif; }
+.graph-node[data-label="Shipment"] rect { fill: #244d72; stroke: #244d72; }
+.graph-node[data-label="Shipment"] text { fill: white; font-weight: 750; }
+.graph-node[data-role="source"] rect { fill: #e4f5f2; stroke: #88bbb6; }
+.graph-node[data-role="issued"] rect { fill: #eaf2fb; stroke: #abc4e0; }
+.graph-node[data-label="Finding"] rect { fill: #fff1e8; stroke: #e2ae8f; }
+.graph-node.is-muted { opacity: .28; }
+.graph-node.is-neighbor rect { stroke: #78a4cf; stroke-width: 1.5; }
+.graph-node.is-cited rect, .graph-node.is-focused rect, .graph-node:focus-visible rect {
+  fill: #d6eaff; stroke: #2268b0; stroke-width: 2.2; filter: drop-shadow(0 0 4px #8cbce2);
 }
-.row.blast-src, .row.blast-src:hover { box-shadow: inset 4px 0 0 var(--c), inset 0 0 0 1.5px var(--c); }
-@keyframes hopin { from { transform: scale(.2); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes hopflash {
-  0% { background: color-mix(in srgb, var(--c) 28%, transparent); box-shadow: inset 0 0 0 1.5px var(--c); }
-  100% { background: transparent; box-shadow: inset 0 0 0 0 transparent; }
+.graph-node.is-focused[data-label="Shipment"] text, .graph-node.is-cited[data-label="Shipment"] text { fill: #173e60; }
+.graph-node[data-tone="preview"] rect { fill: var(--amber-bg); stroke: var(--amber); }
+.graph-node[data-tone="bad"] rect { fill: var(--red-bg); stroke: var(--red); }
+.graph-node[data-tone="ok"] rect { fill: var(--green-bg); stroke: var(--green); }
+.graph-node.is-stale .graph-node-value { text-decoration: line-through; }
+.network-distant .graph-node[data-label="Value"] text,
+.network-distant .graph-node[data-label="Line"] text { opacity: .68; }
+.network-controls { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 4px; }
+.network-controls button {
+  min-width: 29px; height: 28px; padding: 0 7px; border: 1px solid var(--line);
+  border-radius: 6px; background: white; color: var(--blue-ink); font-size: 12px; font-weight: 700;
 }
-
-/* ---------- a stale copy still says the old value ---------- */
-.row.struck .val { text-decoration: line-through; text-decoration-color: var(--red); text-decoration-thickness: 1.5px; }
-
-/* ---------- ripple: a comet along each link, a callout on each stale row ---------- */
-.comet { fill: #fff; stroke-width: 2.6; transition: opacity .3s; }
-.comet.bad { stroke: var(--red); filter: drop-shadow(0 0 5px rgba(211,66,58,.85)); }
-.comet.preview { stroke: var(--amber); filter: drop-shadow(0 0 5px rgba(201,134,26,.85)); }
-.comet.gone { opacity: 0; }
-
-.callout { animation: callout 2.6s ease-out both; }
-.callout rect { fill: var(--red); filter: drop-shadow(0 2px 4px rgba(15,31,46,.22)); }
-.callout text { font: 700 11px var(--mono); fill: #fff; text-anchor: middle; dominant-baseline: central; }
-.callout.preview rect { fill: var(--amber); }
-.callout.preview text { fill: #2b1d04; }
-@keyframes callout {
-  0% { opacity: 0; translate: 0 5px; }
-  10% { opacity: 1; translate: 0 0; }
-  78% { opacity: 1; }
-  100% { opacity: 0; }
+.network-controls button:hover { background: var(--blue-bg); }
+.graph-node-info {
+  position: absolute; bottom: 10px; left: 10px; max-width: calc(100% - 135px); padding: 5px 8px;
+  border: 1px solid var(--line); border-radius: 6px; background: white; color: var(--ink2); font-size: 11.5px;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .echip, .row.blast::before, .row.blast::after, .callout { animation: none; }
-}
+.graph-comet { fill: #fff; stroke: var(--red); stroke-width: 2; }
+.graph-callout { fill: var(--red-ink); stroke: #fff; stroke-width: 3; paint-order: stroke; font: 700 12px system-ui, sans-serif; text-anchor: middle; }
+.graph-comet[data-tone="preview"] { stroke: var(--amber); }
+.graph-callout[data-tone="preview"] { fill: var(--amber-ink); }
+.network-effects { pointer-events: none; }

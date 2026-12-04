@@ -6,6 +6,7 @@
   <title>Shipset</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="graph-fx.css">
 </head>
 <body>
   <header class="topbar">
@@ -13,8 +14,8 @@
       <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>
       <h1>Shipset</h1>
     </div>
-    <nav id="shipments" class="tabs" aria-label="Shipments"></nav>
     <span class="spacer"></span>
+    <span id="active-shipment" class="edit-scope" hidden></span>
     <span id="engine" class="engine" title="Relate engine version"></span>
     <button id="reset-demo" class="btn ghost" type="button">Reset demo</button>
     <button id="apply-corrections" class="btn" type="button" disabled>Apply corrections</button>
@@ -23,6 +24,14 @@
 
   <main class="layout">
     <section class="center" aria-label="Document lineage">
+      <div class="graph-toolbar">
+        <h2>Shipment graph</h2>
+        <button id="preview-demo-seal" class="btn small demo-preview" type="button" disabled>Preview SHP-001 seal change</button>
+        <label>Shipment <select id="shipment-filter"><option value="">All shipments</option></select></label>
+        <label>Relationship <select id="relation-filter"><option value="">All relationships</option></select></label>
+      </div>
+      <nav id="shipments" class="graph-overview" aria-label="Jump to a shipment"></nav>
+      <div id="graph-evidence" class="graph-evidence" aria-label="Highlighted graph nodes" hidden></div>
       <div id="guide" class="guide" role="status" aria-live="polite">
         <span id="guide-icon" class="guide-icon" aria-hidden="true"></span>
         <span id="guide-text" class="guide-text">Loading shipments…</span>
@@ -45,18 +54,14 @@
         </div>
         <p id="why-text"></p>
       </aside>
-      <div id="colheads" class="colheads" aria-hidden="true"></div>
-      <div id="stage" class="stage">
-        <svg id="under" class="layer under" aria-hidden="true">
-          <defs id="defs"></defs>
-          <g id="agg"></g>
-          <g id="foc"></g>
-        </svg>
-        <div id="cards" aria-label="Documents and the values they state"></div>
-        <svg id="over" class="layer over" aria-hidden="true">
-          <g id="pills"></g>
-          <g id="ports"></g>
-        </svg>
+      <div class="network-stage">
+        <svg id="graph-canvas" class="graph-canvas" aria-label="Shipment network"></svg>
+        <div class="network-controls" role="group" aria-label="Graph zoom">
+          <button id="graph-zoom-in" type="button" aria-label="Zoom in" title="Zoom in">+</button>
+          <button id="graph-zoom-out" type="button" aria-label="Zoom out" title="Zoom out">−</button>
+          <button id="graph-fit" type="button" aria-label="Fit graph" title="Fit graph">Fit</button>
+        </div>
+        <p id="graph-node-info" class="graph-node-info" role="status" hidden></p>
         <div id="empty" class="empty" hidden>
           <h3 id="empty-title"></h3>
           <p id="empty-text"></p>
@@ -66,16 +71,16 @@
 
     <aside class="panel" aria-label="Findings, questions and re-issue list">
       <div class="ptabs" role="tablist" aria-label="Side panel">
-        <button id="tab-findings" class="ptab" type="button" role="tab" data-tab="findings" aria-selected="true" aria-controls="pane-findings">
+        <button id="tab-ask" class="ptab" type="button" role="tab" data-tab="ask" aria-selected="true" aria-controls="pane-ask">Ask</button>
+        <button id="tab-findings" class="ptab" type="button" role="tab" data-tab="findings" aria-selected="false" aria-controls="pane-findings" tabindex="-1">
           Findings <span id="finding-count" class="count" hidden></span>
         </button>
-        <button id="tab-ask" class="ptab" type="button" role="tab" data-tab="ask" aria-selected="false" aria-controls="pane-ask" tabindex="-1">Ask</button>
         <button id="tab-reissue" class="ptab" type="button" role="tab" data-tab="reissue" aria-selected="false" aria-controls="pane-reissue" tabindex="-1">
           Re-issue <span id="reissue-count" class="count" hidden></span>
         </button>
       </div>
 
-      <div id="pane-findings" class="pane" role="tabpanel" aria-labelledby="tab-findings">
+      <div id="pane-findings" class="pane" role="tabpanel" aria-labelledby="tab-findings" hidden>
         <section class="findings-box" aria-label="Open findings">
           <p id="findings-note" class="note"></p>
           <ul id="findings" class="findings"></ul>
@@ -83,15 +88,16 @@
         <section id="detail" class="detail" aria-live="polite"></section>
       </div>
 
-      <div id="pane-ask" class="pane ask-pane" role="tabpanel" aria-labelledby="tab-ask" hidden>
+      <div id="pane-ask" class="pane ask-pane" role="tabpanel" aria-labelledby="tab-ask">
         <form id="ask-form" class="ask-form" autocomplete="off">
-          <input id="ask-input" class="ask-input" type="text" maxlength="500" placeholder="Ask about this shipment…" aria-label="Question" disabled>
+          <input id="ask-input" class="ask-input" type="text" maxlength="500" placeholder="Ask across all shipments…" aria-label="Question" disabled>
           <button id="ask-submit" class="ask-send" type="submit" aria-label="Ask" disabled>
             <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8h10M8.5 3.5L13 8l-4.5 4.5"/></svg>
           </button>
         </form>
         <div id="ask-scroll" class="ask-scroll">
           <div id="ask-note" class="ask-note" hidden></div>
+          <div id="ask-history" class="ask-history" aria-label="Earlier answers"></div>
           <div id="ask-out" class="ask-out" aria-live="polite"></div>
           <div id="ask-chips" class="ask-chips" hidden></div>
         </div>
