@@ -376,7 +376,7 @@ def test_static_page_is_served(client):
     response = client.get("/")
     assert response.status_code == 200
     assert "Shipset" in response.text
-    assert client.get("/vendor/cytoscape.min.js").status_code == 200
+    assert client.get("/lineage.js").status_code == 200
 
 
 def test_store_is_closed_on_shutdown(store_path):

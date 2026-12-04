@@ -29,7 +29,7 @@ packages = ["shipset"]
 [tool.ruff]
 line-length = 100
 target-version = "py39"
-extend-exclude = ["research", "web/vendor", "data", ".venv"]
+extend-exclude = ["research", "data", ".venv"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP"]

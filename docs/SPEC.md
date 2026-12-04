@@ -66,7 +66,7 @@ Everything in this table was run on Windows 11 with Relate 1.5.0 and Python 3.13
 | Language | Python | 3.9+ (developed on 3.13) | — | `relate-db` minimum |
 | Engine binding | `relate-db` | 1.5.0 | Apache-2.0 | In-process, no server |
 | Web server | FastAPI + Uvicorn | Python-version-dependent pins in `requirements.txt` | MIT / BSD-3 | Small, typed, testable |
-| Graph view | Cytoscape.js, vendored in `web/vendor/` | 3.35.0 | MIT | Maps one-to-one onto Cypher nodes and relationships; works offline |
+| Graph view | Document cards drawn as HTML with SVG connectors (`web/lineage.js`) | — | — | Each value is a readable row; no graph library; works offline |
 | Front end | One HTML page, plain JavaScript modules, no build step | — | — | Nothing for judges to compile |
 | Tests | pytest | current | MIT | — |
 | Lint/format | ruff | current | MIT | — |
@@ -85,7 +85,7 @@ Not used, and why: Neo4j NVL (licence restricts it to Neo4j's commercial product
 | UCP 600 sub-article 14(d): data "need not be identical to, but must not conflict with" data in other documents (ICC briefing: https://library.iccwbo.org/content/tfb/BRIEFINGS/20241113_TABriefing_No_12_Read_in_Context.pdf) | Justifies comparing normalised values, not raw strings | Wording confirmed via search result, full rulebook not opened |
 | ISO 6346 container number check digit (https://en.wikipedia.org/wiki/ISO_6346) | Check C4 | Algorithm from memory; page not opened. Verify against three known-valid numbers in tests |
 | UN/LOCODE port codes (https://unece.org/trade/cefact/unlocode-code-list-country-and-territory) | Realistic port fields | Not opened; a handful of well-known codes only |
-| Cytoscape.js docs: https://js.cytoscape.org/ | Graph view | Not re-read |
+| Column-level lineage views in DataHub (https://github.com/datahub-project/datahub) and OpenMetadata (https://github.com/open-metadata/OpenMetadata) | Card-and-row layout of the graph view | Design reference only; no code copied |
 
 ## 6. Data
 
@@ -164,7 +164,7 @@ fixtures/ ──► parse.py ──► normalize.py ──► ingest.py ──�
               change.py ── transactions ────────────────┤
               search.py ── full-text ───────────────────┤
                                                         │
-              api.py (FastAPI) ──► web/ (Cytoscape page)
+              api.py (FastAPI) ──► web/ (lineage cards page)
               cli.py  (build | check | serve | diff | generate)
 
 relate serve -d data/store --mcp stdio --read-only   (agent, no code of ours)
@@ -367,14 +367,15 @@ Response shapes (decided 2026-12-04 for Phase 3, so the API and the page can be 
 
 ### 7.9 Web page
 
-Three regions: shipment picker and findings list (left), graph (centre), detail panel (right).
+Header: shipment tabs with open-finding counts, engine version, actions. Below it a guidance bar that says in plain language what the current state means and what to do next. Centre: lineage cards. Right: findings list and detail panel.
 
-- Documents are large nodes, values small nodes grouped by document; `DERIVED_FROM` edges drawn upstream.
+- Each document is a card in a column by lineage depth (sources on the left). Each value is a row with its field name and raw value; lines sit in a "Lines" section of their card; a superseded value on a finding path shows as a struck-through "previous" row under the current one. Long cards collapse to key rows with "+N more fields"; rows on an open finding are always shown.
+- By default one connector per document pair, its width set by the number of copied values. Hovering a row traces its `DERIVED_FROM` chain upstream and downstream row to row; clicking pins it.
 - Clicking a finding highlights its `path_node_keys` and `path_edge_ids` and dims the rest; the detail panel shows the sentence, the values, and the Cypher that produced it.
-- "Receive change" opens a text box prefilled from `fixtures/changes/`; submitting animates highlight outward along the path, one hop at a time.
-- "Apply corrections" turns the path green.
+- "Receive change" opens a text box prefilled from `fixtures/changes/`; submitting animates the stale C1 paths outward, one hop at a time.
+- "Apply corrections" turns the corrected rows and their lineage green and lists old → new values.
 - "Text search" panel: the same question answered by full-text search, shown beside the graph answer.
-- Works at 1280×720 for recording. No external network requests.
+- Works at 1280×720 for recording. No external network requests and no graph library.
 
 ## 8. Functional requirements
 

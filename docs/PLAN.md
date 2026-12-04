@@ -214,7 +214,7 @@ Acceptance:
 
 ### WP 3B: web page
 
-- Layout and behaviour of SPEC §7.9, plain JavaScript modules, vendored Cytoscape only.
+- Layout and behaviour of SPEC §7.9, plain JavaScript modules. (Built with vendored Cytoscape; replaced on Dec 4 by the lineage-cards view, see the note after Gate 5.)
 - Document nodes as compound parents of their value nodes; lineage edges with arrows towards the source.
 - Finding click: highlight path, dim the rest, detail panel with message, values and the Cypher text.
 - Change dialog prefilled from the scenario file; corrections button; reset button.
@@ -316,6 +316,15 @@ took 0.28 and 0.29 seconds in two runs; all eight store files matched the commit
 The optional 4E scale package was cut; the separate 200-shipment probe recorded checks under five
 seconds. A fresh public clone of `d6ffe82` passed runtime-only pre-build query and serve,
 two deterministic builds, check, evaluation, pytest and Ruff, with a clean checkout afterwards.
+
+**Post-Gate 5 UI change (Dec 4).** The Cytoscape view was replaced by lineage cards (SPEC §7.9):
+documents as cards with readable value rows in columns by lineage depth, connectors per document
+pair, row-to-row traces on hover, and a plain-language guidance bar. Cytoscape is no longer
+vendored. Checked in Edge at 1280×720 against the real server: all six shipments load; both
+SHP-003 findings highlight their paths, including C3 lines; the SHP-001, SHP-002 and SHP-004
+change and correction flows end with zero open findings; no console errors and no request
+leaves 127.0.0.1; Reset demo leaves `data/store/` unchanged. pytest, Ruff and evaluation pass.
+README screenshots were retaken from the new page.
 
 ---
 

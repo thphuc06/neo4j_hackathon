@@ -1,14 +1,10 @@
-import { DOCUMENT_NAMES, fieldName } from './graph.js';
+import { documentName, fieldName } from './lineage.js';
 
 function element(tag, text = '', className = '') {
   const node = document.createElement(tag);
   node.textContent = text;
   if (className) node.className = className;
   return node;
-}
-
-function documentName(type) {
-  return DOCUMENT_NAMES[type] ?? type;
 }
 
 function searchWord(raw) {
@@ -32,7 +28,7 @@ function comparisonTable(matches, stale) {
   const table = element('table');
   table.setAttribute('aria-label', 'Text matches and stale documents');
   const cols = element('tr');
-  for (const name of ['Document', 'Text hit', 'Stale']) {
+  for (const name of ['Document', 'Text search', 'Graph: stale']) {
     const heading = element('th', name);
     heading.scope = 'col';
     cols.append(heading);
@@ -52,13 +48,15 @@ function comparisonTable(matches, stale) {
     name.scope = 'row';
     row.append(name);
     const textHit = row.insertCell();
-    textHit.textContent = matches ? 'No' : '—';
+    textHit.textContent = matches ? 'Missed' : '—';
     if (hits.has(doc)) {
-      textHit.textContent = 'Yes';
+      textHit.textContent = 'Found';
+      textHit.className = 'hit';
       textHit.title = hits.get(doc);
     }
     const graph = row.insertCell();
-    graph.textContent = staleByDoc.has(doc) ? 'Yes' : 'No';
+    graph.textContent = staleByDoc.has(doc) ? 'Stale' : 'Fine';
+    if (staleByDoc.has(doc)) graph.className = 'stale';
     if (staleByDoc.get(doc) != null) graph.title = 'Expected: ' + staleByDoc.get(doc);
   }
   return table;
@@ -75,7 +73,11 @@ async function comparisonField(result, field, open) {
   const label = fieldName(field.field);
   section.append(element('summary', label[0].toUpperCase() + label.slice(1)));
 
-  const facts = element('dl', '', 'values value-card');
+  if (matches === null) section.append(element('p', 'Text search is unavailable.', 'muted'));
+  if (matches?.length || stale.length) section.append(comparisonTable(matches, stale));
+  else if (matches) section.append(element('p', 'No matches or stale documents.', 'muted'));
+
+  const facts = element('dl', '', 'facts');
   if (field.old !== term) facts.append(element('dt', 'Old value'), element('dd', field.old));
   facts.append(
     element('dt', 'Search word'), element('dd', term || 'None'),
@@ -83,25 +85,19 @@ async function comparisonField(result, field, open) {
     element('dt', 'New source value'), element('dd', field.new),
   );
   section.append(facts);
-
-  if (matches === null) section.append(element('p', 'Text search is unavailable.', 'muted'));
-  if (matches?.length || stale.length) section.append(comparisonTable(matches, stale));
-  else if (matches) section.append(element('p', 'No matches or stale documents.', 'muted'));
   return section;
 }
 
-export function clearSearchComparison() {
-  document.getElementById('search-comparison')?.remove();
-}
+// Builds the "text search vs graph" panel for a change result, or null when nothing changed.
+export async function buildSearchComparison(result) {
+  if (result.noop || !result.fields.length) return null;
 
-export async function showSearchComparison(detail, result) {
-  if (result.noop || !result.fields.length) return;
-
-  const panel = element('details', '', 'detail');
+  const panel = element('details', '', 'search-card');
   panel.id = 'search-comparison';
   panel.open = true;
   const fields = [...result.fields].sort((a, b) => a.field.localeCompare(b.field));
   const sections = await Promise.all(fields.map((field, i) => comparisonField(result, field, i === 0)));
-  panel.append(element('summary', 'Text search comparison'), ...sections);
-  detail.before(panel);
+  const summary = element('summary', 'Would text search have caught it?');
+  panel.append(summary, element('p', 'Plain full-text search finds the old value where it appears. The graph also knows which documents copied it.', 'search-intro'), ...sections);
+  return panel;
 }

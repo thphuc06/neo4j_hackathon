@@ -1,3 +1,2 @@
 data/store/** -text
-web/vendor/** -text
 fixtures/** text eol=lf
