@@ -129,9 +129,22 @@ Gate 1 passed on Dec 4 (all nine document types parse with zero warnings; no fal
 
 | WP | Owns | Depends on | Parallel with |
 |---|---|---|---|
-| 2A Checks | `shipset/checks.py`, `tests/test_checks.py` | Gate 1 | 2B |
-| 2B Change engine | `shipset/change.py`, `tests/test_change.py` | Gate 1 | 2A |
+| 2.0 Line versioning | `shipset/ingest.py`, `tests/test_ingest.py`, `docs/queries.cypher`, `shipset/generate.py`, `tests/test_generate.py`, `fixtures/expected/**`, `data/store/` | Gate 1 | — |
+| 2A Checks | `shipset/checks.py`, `tests/test_checks.py` | 2.0 | 2B |
+| 2B Change engine | `shipset/change.py`, `tests/test_change.py` | 2.0 | 2A |
 | 2C Evaluate and CLI | `shipset/evaluate.py`, `shipset/cli.py` (`check`, `evaluate`), `tests/test_evaluate.py`, `tests/test_cli.py` | 2A, 2B | — |
+
+### WP 2.0: line versioning
+
+Owner decision of Dec 4: `Line` nodes are versioned like `Value` nodes (SPEC §7.3, §7.7), because the SHP-004 change edits a tally line.
+
+- Ingest: Line key `…/line/<no>@1`, properties `no`, `rev` 1, `current` true.
+- Ground truth: `changes.json` gains `changed_lines` and `stale_lines` per change, computed from the generator model and `lineage.AGGREGATE`.
+
+Acceptance:
+- [ ] Exactly one current `Line` per document and line `no` (integrity query in `docs/queries.cypher`)
+- [ ] `changes.json` lists, for SHP-004, the changed tally line and the packing-list line that becomes stale
+- [ ] Committed store rebuilt and equal to a fresh build
 
 ### WP 2A: checks
 
@@ -155,7 +168,8 @@ Acceptance:
 
 Acceptance:
 - [ ] The three scenario changes each produce exactly the stale set in `fixtures/expected/changes.json` (via 2A's C1, or a local copy of the C1 query if 2A is not merged yet)
-- [ ] After `apply_corrections`, zero open findings and exactly one current value per document and field
+- [ ] After `apply_corrections`, zero open findings and exactly one current value per document and field, and one current line per document and line `no`
+- [ ] SHP-004: after corrections the packing list's current lines equal the tally's current lines (normalised), and the replaced lines remain reachable by `SUPERSEDES`
 - [ ] Superseded values remain, reachable by `SUPERSEDES`
 - [ ] Fault injection: a statement that fails mid-transaction leaves `graph.json` byte-identical
 - [ ] Applying the same change twice changes nothing the second time
@@ -164,6 +178,7 @@ Acceptance:
 
 - `python -m shipset check [--shipment REF] [--json]`: table or JSON; exit code 1 if any error-severity finding.
 - `python -m shipset evaluate`: runs on a temporary copy of the store; prints the table of SPEC §10.1 and §10.2; exit code 1 if any target is missed.
+- `build` also runs the checks and persists the findings (FR-15), so the committed store holds the planted findings for an agent to query.
 
 Acceptance:
 - [ ] `evaluate` prints recall 100%, false positives 0, scenarios 3 of 3

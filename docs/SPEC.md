@@ -193,11 +193,11 @@ relate serve -d data/store --mcp stdio --read-only   (agent, no code of ours)
 | `Shipment` | `SHP-001` | `ref` |
 | `Document` | `SHP-001/draft_bl` | `type`, `role`, `version`, `title` |
 | `Value` | `SHP-001/draft_bl/seal_no@1` | `field`, `raw`, `norm`, `rev`, `current` (boolean) |
-| `Line` | `SHP-001/packing_list/line/1` | `cartons`, `net_kg`, `gross_kg`, `description` |
+| `Line` | `SHP-001/packing_list/line/1@1` | `no`, `rev`, `current` (boolean), `description`, `cartons`, `net_kg`, `gross_kg` (normalised), `net_kg_raw`, `gross_kg_raw` |
 | `Product` | `PRD-…` | `name` |
 | `Party` | normalised name | `name` |
 | `Container` | normalised container no | `number` |
-| `Finding` | `SHP-001/C1/…` | `check`, `severity`, `message`, `status` (`open` or `resolved`), `expected` |
+| `Finding` | `SHP-001/C1/draft_bl/seal_no@1` (ref, check, then the `about` value key without the ref) | `check`, `severity`, `message`, `status` (`open` or `resolved`), `expected` |
 | `Change` | `CHG-0001` | `at`, `summary`, `actor` |
 
 | Relationship | Meaning |
@@ -206,17 +206,19 @@ relate serve -d data/store --mcp stdio --read-only   (agent, no code of ours)
 | `(Document)-[:STATES]->(Value)` | The document states this value (current and past) |
 | `(Value)-[:DERIVED_FROM]->(Value)` | Copied from; always points upstream, towards a source document |
 | `(Value)-[:SUPERSEDES]->(Value)` | Newer revision of the same field in the same document |
+| `(Line)-[:SUPERSEDES]->(Line)` | Newer revision of the same line (`no`) in the same document |
 | `(Document)-[:HAS_LINE]->(Line)` | Line items |
 | `(Line)-[:OF]->(Product)` | Product on the line |
 | `(Line)-[:PACKED_IN]->(Container)` | Packing |
 | `(Document)-[:NAMES {as}]->(Party)` | Shipper, consignee, notify party |
 | `(Finding)-[:ABOUT]->(Value)` | What is wrong |
 | `(Finding)-[:EVIDENCE]->(Value)` | What it was compared against |
-| `(Change)-[:INTRODUCED]->(Value)` | Values created by a change |
+| `(Change)-[:INTRODUCED]->(Value)` | Values created by a change or by its corrections |
+| `(Change)-[:INTRODUCED]->(Line)` | Lines created by a change or by its corrections |
 
 Rules:
 
-- `current = true` on exactly one `Value` per document and field. Superseding sets the old one to `false` in the same transaction.
+- `current = true` on exactly one `Value` per document and field, and on exactly one `Line` per document and line `no`. Superseding sets the old one to `false` in the same transaction. `HAS_LINE`, `OF` and `PACKED_IN` are created for every line revision.
 - No node may collect 256 or more outgoing relationships (§3). Fields are properties for this reason.
 - Indexes: unique constraint on `key` for every label; range index on `Value.field`; full-text index `value_raw` on `Value.raw`.
 
@@ -318,21 +320,20 @@ WHERE v.norm = old.norm AND d.key STARTS WITH $shipment
 RETURN d.type AS document, v.field AS field, v.raw AS says, new.raw AS should_say, p
 ```
 
-When C1 and C2 both describe the same value, report C1 only.
-
 Reporting rules (decided 2026-12-04, after Phase 1 review), so that each planted error gives exactly one finding:
 
+- **C1 wins**: when C1 and C2 or C3 describe the same `about` value, report C1 only.
 - **C2** is reported once per wrong value: about the current value whose `norm` differs from the value it is `DERIVED_FROM` (the downstream copy), with the upstream value as evidence. Two source documents that state the same field with different `norm` (for example `shipper` in the booking confirmation and the sales contract) give one finding about the later document in §6.2 order.
-- **C3** gives one finding per document and field, about that document's stated total `Value`. `says` is the stated total; `expected` is null, because the check cannot tell whether the total or a line is wrong. The message gives the line sum and, when lines differ from the upstream document's lines, the line numbers.
+- **C3** gives one finding per document and field, about that document's stated total `Value`. Only current lines count; lines are compared with the upstream document's current lines by `no`. `says` is the stated total; `expected` is null, because the check cannot tell whether the total or a line is wrong. The message gives the line sum and, when lines differ from the upstream document's lines, the line numbers.
 - **C4** gives one finding per shipment, about the `container_no` value of the `container_seal_notice`. Issued documents that copy the same number are evidence, not separate findings.
 
 ### 7.7 Change flow
 
 1. **Receive** a replacement source document (text).
 2. **Parse and normalise** it; compare with the current values of that document.
-3. **Transaction A (source change):** for each changed field create a new `Value` (`rev + 1`, `current: true`), a `SUPERSEDES` relationship to the old one, set the old one `current: false`, attach to a new `Change` node. Commit, flush.
+3. **Transaction A (source change):** for each changed field create a new `Value` (`rev + 1`, `current: true`), a `SUPERSEDES` relationship to the old one, set the old one `current: false`, attach to a new `Change` node. Changed line items (matched by `no`) get new `Line` revisions the same way. Commit, flush.
 4. **Check:** C1 now lists every downstream value still carrying the old `norm`.
-5. **Transaction B (apply corrections):** for each stale value create its new revision with the corrected raw value in that document's own format, `SUPERSEDES` the stale one, `DERIVED_FROM` the new upstream value, bump `Document.version`, mark findings `resolved`. Commit, flush.
+5. **Transaction B (apply corrections):** for each stale value, upstream first, create its new revision with the corrected raw value in that document's own format, `SUPERSEDES` the stale one, `DERIVED_FROM` the new upstream value, bump `Document.version` once per document, mark findings `resolved`. A document whose totals derive from upstream lines (`lineage.AGGREGATE`) also gets new revisions of every line that differs from the upstream document's current line with the same `no`. The new values and lines hang off a second `Change` node (summary "Corrections for CHG-…"). Commit, flush.
 
 Either transaction fails as a whole. A failure leaves the store as it was.
 
