@@ -63,3 +63,10 @@ Details worth keeping:
   additions under `wal/` together (`git add -A data/store`).
 - A local `git clone` of the repo opens `data/store` with `--read-only` and answers queries,
   without running `build` (FR-12).
+
+## 2026-12-04 Phase 2 (before checks and change engine)
+
+- Inside an open transaction (`autocommit = False`), reads on the same connection see the
+  transaction's own uncommitted writes: plain `MATCH`, a `SET` value, a new relationship in a
+  variable-length pattern, and `cursor.graph()`. `rollback()` then discards all of them. So a
+  change can read, decide and write in one transaction.
