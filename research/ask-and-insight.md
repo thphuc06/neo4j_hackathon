@@ -184,3 +184,17 @@ The baseline number for SPEC §10.5 is measured by 7D on the full evaluation set
 | Structured output with the 7G schema on Haiku 5.5 | 7G | One live call |
 | `render_document` → `parse` round trip for all four source types | 7A | Test |
 | `navigator.clipboard.writeText` works on `http://127.0.0.1` in Edge | 7F | Browser check (loopback counts as a secure context) |
+
+## 9. Live run: email extraction (WP 7G, 2026-12-04)
+
+`python -m shipset.extract --store <temporary copy> --all`, `claude-haiku-5-5`, structured output, effort low. The `output_config.format` schema of SPEC §7.12 was accepted as written.
+
+| Email (pasted into) | Proposals (status) | Matches the scenario file | Tokens in / out |
+|---|---|---|---|
+| `SHP-001.seal.txt` (SHP-001) | `seal_no` RS19252914 → RS47882505 (proposed) | Yes | 1835 / 137 |
+| `SHP-002.vessel.txt` (SHP-002) | `vessel` INDIGO EGRET → MEKONG DAWN, `voyage` V685E → V185E (proposed) | Yes, voyage taken from a different sentence | 1819 / 489 |
+| `SHP-004.tally.txt` (SHP-004) | totals 1,180 cartons, 14,700 kg net, 15,845 kg gross, plus line 1 (proposed) | Yes (norms equal 1180 / 14700.00 / 15845.00) | 1829 / 252 |
+| `no-action.txt` (SHP-003) | none; `unclear` says no change is stated | Yes | 1762 / 69 |
+| `wrong-shipment.txt` (SHP-001) | `seal_no` → RS30417766 (proposed), `unclear` names the SHP-005 mismatch | Yes | 1750 / 90 |
+
+5 of 5 correct; every quote was found in its email. Total about 9,000 input and 1,000 output tokens, roughly US$0.0014. The SHP-001 run also declined, in `unclear`, to report the unchanged container number and the draft B/L mention.

@@ -1,0 +1,241 @@
+{
+  "description": "Synthetic supplier emails for shipset.extract (SPEC 7.12). Per email: the shipment it is pasted into (ref), the structured output the fake model returns in tests (model_response) and the Extract JSON fields the deterministic validation must produce from it (expected). A live model is not expected to match model_response word for word; the expected proposals are what it should find.",
+  "emails": [
+    {
+      "file": "SHP-001.seal.txt",
+      "ref": "SHP-001",
+      "model_response": {
+        "shipment_ref": "SHP-001",
+        "document_type": "container_seal_notice",
+        "changes": [
+          {
+            "field": "seal_no",
+            "new_raw": "RS47882505",
+            "quote": "so the new seal is RS47882505"
+          },
+          {
+            "field": "container_no",
+            "new_raw": "ZLMU 560262-4",
+            "quote": "the container number is now ZLMU 560262-4"
+          }
+        ],
+        "line_changes": [],
+        "unclear": [
+          "The email says the container number is the same as before."
+        ]
+      },
+      "expected": {
+        "ref": "SHP-001",
+        "model_ref": "SHP-001",
+        "document_type": "container_seal_notice",
+        "proposals": [
+          {
+            "field": "seal_no",
+            "current_raw": "RS19252914",
+            "new_raw": "RS47882505",
+            "status": "proposed"
+          },
+          {
+            "field": "container_no",
+            "current_raw": "ZLMU 560262-4",
+            "new_raw": "ZLMU 560262-4",
+            "status": "not_grounded"
+          }
+        ],
+        "lines": [],
+        "unclear": [
+          "The email says the container number is the same as before."
+        ]
+      }
+    },
+    {
+      "file": "SHP-002.vessel.txt",
+      "ref": "SHP-002",
+      "model_response": {
+        "shipment_ref": "SHP-002",
+        "document_type": "booking_confirmation",
+        "changes": [
+          {
+            "field": "vessel",
+            "new_raw": "MEKONG DAWN",
+            "quote": "We are now on MEKONG DAWN"
+          },
+          {
+            "field": "voyage",
+            "new_raw": "V185E",
+            "quote": "The new voyage number is V185E"
+          },
+          {
+            "field": "etd",
+            "new_raw": "14 Nov 2026",
+            "quote": "ETD is still 14 Nov 2026"
+          }
+        ],
+        "line_changes": [],
+        "unclear": []
+      },
+      "expected": {
+        "ref": "SHP-002",
+        "model_ref": "SHP-002",
+        "document_type": "booking_confirmation",
+        "proposals": [
+          {
+            "field": "vessel",
+            "current_raw": "INDIGO EGRET",
+            "new_raw": "MEKONG DAWN",
+            "status": "proposed"
+          },
+          {
+            "field": "voyage",
+            "current_raw": "V685E",
+            "new_raw": "V185E",
+            "status": "proposed"
+          },
+          {
+            "field": "etd",
+            "current_raw": "14 NOV 2026",
+            "new_raw": "14 Nov 2026",
+            "status": "already_current"
+          }
+        ],
+        "lines": [],
+        "unclear": []
+      }
+    },
+    {
+      "file": "SHP-004.tally.txt",
+      "ref": "SHP-004",
+      "model_response": {
+        "shipment_ref": "SHP-004",
+        "document_type": "loading_tally",
+        "changes": [
+          {
+            "field": "total_cartons",
+            "new_raw": "1,180",
+            "quote": "the new totals 1,180 cartons"
+          },
+          {
+            "field": "net_weight_kg",
+            "new_raw": "14,700",
+            "quote": "14,700 kg net"
+          },
+          {
+            "field": "gross_weight_kg",
+            "new_raw": "15,845",
+            "quote": "15,845 kg gross"
+          }
+        ],
+        "line_changes": [
+          {
+            "no": 1,
+            "cartons": "160",
+            "net_kg": "1,600",
+            "gross_kg": "1,720",
+            "quote": "item 1, the snakehead fillets, is 160 cartons not 120, net 1,600 kg and gross 1,720 kg"
+          }
+        ],
+        "unclear": []
+      },
+      "expected": {
+        "ref": "SHP-004",
+        "model_ref": "SHP-004",
+        "document_type": "loading_tally",
+        "proposals": [
+          {
+            "field": "total_cartons",
+            "current_raw": "1140",
+            "new_raw": "1,180",
+            "status": "proposed"
+          },
+          {
+            "field": "net_weight_kg",
+            "current_raw": "14300.00",
+            "new_raw": "14,700",
+            "status": "proposed"
+          },
+          {
+            "field": "gross_weight_kg",
+            "current_raw": "15415.00",
+            "new_raw": "15,845",
+            "status": "proposed"
+          }
+        ],
+        "lines": [
+          {
+            "no": 1,
+            "current_raw": {
+              "cartons": "120",
+              "net_kg": "1200.00",
+              "gross_kg": "1290.00"
+            },
+            "new_raw": {
+              "cartons": "160",
+              "net_kg": "1,600",
+              "gross_kg": "1,720"
+            },
+            "changed": ["cartons", "net_kg", "gross_kg"],
+            "status": "proposed"
+          }
+        ],
+        "unclear": []
+      }
+    },
+    {
+      "file": "no-action.txt",
+      "ref": "SHP-003",
+      "model_response": {
+        "shipment_ref": "SHP-003",
+        "document_type": "booking_confirmation",
+        "changes": [],
+        "line_changes": [],
+        "unclear": [
+          "The email reports no change to any document."
+        ]
+      },
+      "expected": {
+        "ref": "SHP-003",
+        "model_ref": "SHP-003",
+        "document_type": "booking_confirmation",
+        "proposals": [],
+        "lines": [],
+        "unclear": [
+          "The email reports no change to any document."
+        ]
+      }
+    },
+    {
+      "file": "wrong-shipment.txt",
+      "ref": "SHP-001",
+      "model_response": {
+        "shipment_ref": "SHP-005",
+        "document_type": "container_seal_notice",
+        "changes": [
+          {
+            "field": "seal_no",
+            "new_raw": "RS30417766",
+            "quote": "the new seal is RS30417766"
+          }
+        ],
+        "line_changes": [],
+        "unclear": []
+      },
+      "expected": {
+        "ref": "SHP-001",
+        "model_ref": "SHP-005",
+        "document_type": "container_seal_notice",
+        "proposals": [
+          {
+            "field": "seal_no",
+            "current_raw": "RS19252914",
+            "new_raw": "RS30417766",
+            "status": "proposed"
+          }
+        ],
+        "lines": [],
+        "unclear": [
+          "The email mentions SHP-005, but it was pasted into SHP-001; proposals are checked against SHP-001."
+        ]
+      }
+    }
+  ]
+}

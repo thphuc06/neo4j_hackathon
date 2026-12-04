@@ -479,8 +479,13 @@ def receive_change(
     *,
     actor: str = "clerk",
     now: Clock | None = None,
+    dry_run: bool = False,
 ) -> ChangeResult:
-    """SPEC 7.7 steps 1-4: supersede what a replacement source document changes, then check."""
+    """SPEC 7.7 steps 1-4: supersede what a replacement source document changes, then check.
+
+    With ``dry_run`` the same code runs in a transaction that is always rolled back: the result
+    is what a real change would report and the store is left untouched.
+    """
     clock = now or _utc_now
     document = parse_document(text, shipment_ref)
     doc_key = document_key(shipment_ref, document.type)
@@ -537,7 +542,7 @@ def receive_change(
             ),
         )
 
-    return store.transaction(work)
+    return store.transaction(work, commit=not dry_run)
 
 
 # --- Transaction B: apply corrections --------------------------------------------------------

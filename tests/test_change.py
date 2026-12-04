@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -227,6 +228,63 @@ def test_same_change_twice_is_a_noop_the_second_time(built):
     second = receive_change(built, "SHP-004", text)
     assert first.noop is False and second.noop is True
     assert graph_json(built) == before
+
+
+# -- dry run -------------------------------------------------------------------------------------
+
+
+def strip_edge_ids(finding):
+    return replace(finding, path_edge_ids=())
+
+
+def test_dry_run_reports_the_real_change_and_writes_nothing(built):
+    text = change_text("SHP-001", "container_seal_notice")
+    before = graph_json(built)
+    dry = receive_change(built, "SHP-001", text, now=fixed_clock, dry_run=True)
+    assert graph_json(built) == before
+    assert built.read("MATCH (c:Change) RETURN count(c) AS n") == [{"n": 0}]
+    assert open_finding_nodes(built, "SHP-001") == []  # the findings were not persisted either
+    assert built.read("MATCH (v:Value {current: false}) RETURN count(v) AS n") == [{"n": 0}]
+
+    real = receive_change(built, "SHP-001", text, now=fixed_clock)
+    # the same ChangeResult, change number included, except that the relationship ids on a
+    # finding's path name edges the rollback removed
+    assert dry == replace(real, findings=dry.findings, new_findings=dry.new_findings)
+    assert [strip_edge_ids(f) for f in dry.findings] == [strip_edge_ids(f) for f in real.findings]
+    assert [strip_edge_ids(f) for f in dry.new_findings] == [
+        strip_edge_ids(f) for f in real.new_findings
+    ]
+    assert real.change_key == "CHG-0001"
+    assert len([f for f in real.findings if f.check == "C1"]) == 5
+
+
+def test_dry_run_default_is_a_real_change(built):
+    text = change_text("SHP-002", "booking_confirmation")
+    receive_change(built, "SHP-002", text)
+    assert built.read("MATCH (c:Change) RETURN count(c) AS n") == [{"n": 1}]
+    again = receive_change(built, "SHP-002", text, dry_run=False)
+    assert again.noop is True
+
+
+def test_dry_run_of_an_unchanged_document_is_a_noop(built):
+    original = (FIXTURES / "shipments" / "SHP-001" / "container_seal_notice.txt").read_text(
+        encoding="utf-8"
+    )
+    before = graph_json(built)
+    result = receive_change(built, "SHP-001", original, dry_run=True)
+    assert result.noop is True and result.change_key is None
+    assert graph_json(built) == before
+
+
+def test_failing_dry_run_raises_and_leaves_the_store_usable(built, monkeypatch):
+    before = graph_json(built)
+    monkeypatch.setattr(change, "BUMP_VERSION", "THIS IS NOT CYPHER")
+    with pytest.raises(ProgrammingError):
+        receive_change(built, "SHP-004", change_text("SHP-004", "loading_tally"), dry_run=True)
+    monkeypatch.undo()
+    assert graph_json(built) == before
+    result = receive_change(built, "SHP-004", change_text("SHP-004", "loading_tally"))
+    assert result.change_key == "CHG-0001"
 
 
 # -- scenarios, with the checks of shipset.checks ------------------------------------------------

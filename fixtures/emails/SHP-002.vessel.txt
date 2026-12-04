@@ -1,0 +1,14 @@
+From: Linh Vo <linh.vo@lotuslantern.example>
+To: docs@harborline.example
+Subject: SHP-002 rolled - new vessel
+
+Dear all,
+
+Unfortunately the carrier rolled our booking, INDIGO EGRET was overbooked. We
+are now on MEKONG DAWN, same port pair. Please update everything on your side.
+
+The new voyage number is V185E according to the carrier notice this
+morning. ETD is still 14 Nov 2026, no change there.
+
+Regards,
+Linh

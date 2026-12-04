@@ -159,3 +159,8 @@ Details worth keeping:
   and `--read-only=live` opened afterwards both returned the new seal. A reader opened before
   a commit needs `=live` to see it (see the Phase 3 note on snapshots); Phase 7 confirms this
   over Bolt in WP 7C.
+- WP 7A: a rolled-back transaction leaves every readable file in the store directory
+  byte-identical, including the `wal/*.log` segment. Relationship element ids are allocated
+  even inside a rolled-back transaction and are not reused, so a preview's edge ids do not
+  exist in the real store: highlight previews by node key. On Windows the `.relate.lock` files
+  cannot be opened for reading while the store is open (`PermissionError`).

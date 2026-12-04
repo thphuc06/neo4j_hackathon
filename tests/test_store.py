@@ -270,3 +270,72 @@ def test_transaction_on_read_only_store_raises(tmp_path):
         with GraphStore(path, read_only=True) as reader:
             with pytest.raises(RuntimeError):
                 reader.transaction(lambda tx: None)
+
+
+# -- GraphStore.transaction(commit=False): the dry run --------------------------------------------
+
+
+def test_dry_run_transaction_returns_the_result_and_rolls_back(tmp_path):
+    path = tmp_path / "store"
+    with GraphStore(str(path)) as s:
+        s.apply_schema()
+        s.write_tx([("CREATE (:Shipment {key: 'SHP-001', ref: 'SHP-001'})", {})])
+        before = (path / "graph.json").read_bytes()
+
+        def work(tx):
+            tx.execute("CREATE (:Shipment {key: 'SHP-002', ref: 'SHP-002'})", {})
+            tx.execute("MATCH (s:Shipment {key: 'SHP-001'}) SET s.ref = 'changed'", {})
+            return tx.read("MATCH (s:Shipment) RETURN s.ref AS ref ORDER BY ref", {})
+
+        # fn succeeds, its own writes are visible inside, its result comes back ...
+        rows = s.transaction(work, commit=False)
+        assert [r["ref"] for r in rows] == ["SHP-002", "changed"]
+        # ... and nothing was committed or flushed
+        assert [r["ref"] for r in s.read("MATCH (s:Shipment) RETURN s.ref AS ref")] == ["SHP-001"]
+        assert (path / "graph.json").read_bytes() == before
+        s.flush()
+        assert (path / "graph.json").read_bytes() == before
+        # autocommit is back, and a real transaction afterwards commits and flushes as before
+        s.transaction(lambda tx: tx.execute("CREATE (:Shipment {key: 'SHP-003'})", {}))
+        assert count(s, "Shipment") == 2
+        assert "SHP-003" in (path / "graph.json").read_text(encoding="utf-8")
+
+
+def test_dry_run_transaction_is_not_flushed(tmp_path, monkeypatch):
+    with GraphStore(str(tmp_path / "store")) as s:
+        s.apply_schema()
+        flushed = []
+        real_flush = s._conn.flush
+        monkeypatch.setattr(type(s._conn), "flush", lambda conn: flushed.append(1) or real_flush())
+        create = "CREATE (:Shipment {key: 'SHP-001'})"
+        s.transaction(lambda tx: tx.execute(create, {}), commit=False)
+        assert flushed == []
+        s.transaction(lambda tx: tx.execute("CREATE (:Shipment {key: 'SHP-002'})", {}))
+        assert flushed == [1]  # the default still flushes once after the commit
+
+
+def test_dry_run_transaction_still_raises_what_fn_raises(store):
+    def work(tx):
+        tx.execute("CREATE (:Shipment {key: 'SHP-001'})", {})
+        raise ValueError("boom")
+
+    with pytest.raises(ValueError, match="boom"):
+        store.transaction(work, commit=False)
+    assert count(store, "Shipment") == 0
+    store.write_tx([("CREATE (:Shipment {key: 'SHP-002'})", {})])  # autocommit restored
+    assert count(store, "Shipment") == 1
+
+
+def test_dry_run_transaction_on_read_only_store_raises(tmp_path):
+    path = str(tmp_path / "store")
+    with GraphStore(path) as writer:
+        writer.apply_schema()
+        with GraphStore(path, read_only=True) as reader:
+            with pytest.raises(RuntimeError):
+                reader.transaction(lambda tx: None, commit=False)
+
+
+def test_dry_run_transaction_refuses_reentry_too(store):
+    with pytest.raises(RuntimeError):
+        store.transaction(lambda tx: store.read("MATCH (n) RETURN n", {}), commit=False)
+    assert count(store, "Shipment") == 0

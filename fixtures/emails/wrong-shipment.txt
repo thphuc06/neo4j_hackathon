@@ -1,0 +1,10 @@
+From: Hieu Pham <hieu.pham@quaysidebroker.example>
+To: docs@harborline.example
+Subject: SHP-005 - new seal
+
+Hi,
+
+For SHP-005 the seal was replaced at the depot, the new seal is RS30417766.
+Please update your papers when you can.
+
+Hieu

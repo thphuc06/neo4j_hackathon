@@ -540,9 +540,14 @@ def test_document_text_is_the_rendered_model(fixtures_dir):
             assert path.read_text(encoding="utf-8") == generate.render_document(d)
 
 
+# Hand-written Phase 7 fixtures that the generator does not produce (SPEC §7.12, §10.5).
+HAND_WRITTEN = ("emails/", "ask_eval.json")
+
+
 def test_repo_fixtures_equal_a_fresh_run(fixtures_dir):
     repo = Path(__file__).resolve().parent.parent / "fixtures"
-    assert _tree(repo) == _tree(fixtures_dir)
+    generated = {k: v for k, v in _tree(repo).items() if not k.startswith(HAND_WRITTEN)}
+    assert generated == _tree(fixtures_dir)
 
 
 def test_scale_set_writes_clean_shipments_only(tmp_path):

@@ -184,11 +184,14 @@ class GraphStore:
 
         self.transaction(work)
 
-    def transaction(self, fn: Callable[[Transaction], T]) -> T:
+    def transaction(self, fn: Callable[[Transaction], T], *, commit: bool = True) -> T:
         """Run ``fn(tx)`` in one transaction on the worker thread: commit, or roll back and raise.
 
         ``tx.read`` sees the transaction's own writes. Inside ``fn`` use ``tx`` only: calling
         this store again from there raises ``RuntimeError``. Flushes after the commit.
+
+        With ``commit=False`` (a dry run) the transaction is always rolled back, also when ``fn``
+        succeeds, nothing is flushed, and ``fn``'s result is returned.
         """
         if self.read_only:
             raise RuntimeError("GraphStore was opened read-only")
@@ -200,14 +203,18 @@ class GraphStore:
             try:
                 try:
                     result = fn(tx)
-                    conn.commit()
+                    if commit:
+                        conn.commit()
+                    else:
+                        conn.rollback()
                 except BaseException:
                     conn.rollback()
                     raise
             finally:
                 tx._open = False
                 conn.autocommit = True
-            conn.flush()
+            if commit:
+                conn.flush()
             return result
 
         return self._call(work)

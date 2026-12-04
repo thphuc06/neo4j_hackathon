@@ -1,0 +1,14 @@
+From: Quan Do <quan.do@tallydesk.example>
+To: docs@harborline.example
+Subject: SHP-004 tally recount
+
+hello,
+
+we recounted at the pier after the forklift driver flagged a mismatch. item 1,
+the snakehead fillets, is 160 cartons not 120, net 1,600 kg and gross 1,720 kg.
+Items 2, 3 and 4 are fine as they were.
+
+That makes the new totals 1,180 cartons, 14,700 kg net and 15,845 kg gross.
+
+cheers
+Quan

@@ -368,35 +368,35 @@ Waves: 1 = Dec 5; 2 = Dec 6–7; 3 = Dec 8; 4 and Gate 7 = Dec 9. Packages in on
 3. `insights.preview_change`, `readiness`, `reissue_list`, `draft_source_document` per SPEC §7.11. `should_say` for C1/C2 uses the same document-format rendering as corrections (`checks._render(doc_type, field, norm)`; make it public as `render_value` in `checks.py` only if 7A owns that change, otherwise call it as is and report). Readiness and re-issue sentences come from fixed templates.
 
 Acceptance:
-- [ ] Preview of each of the three scenario changes returns the same stale set as the real change (compare with `fixtures/expected/changes.json`), with `preview: true`
-- [ ] After 3 previews, every file under the store directory is byte-identical (hash before and after), and the next real change still gets `CHG-0001`
-- [ ] Readiness on the pristine store: SHP-003 and SHP-005 `blocked`, others `ready`; after the SHP-001 change, SHP-001 `blocked` with `by_check.C1 == 5`; after corrections, `ready`
-- [ ] Re-issue list after the SHP-001 change: five documents, each with `seal_no` old → new in that document's format; empty after corrections; C3 and C4 items on SHP-003/SHP-005 carry an `action`
-- [ ] `parse(draft_source_document(...))` equals the graph's current fields plus the replacements, for all four source document types
-- [ ] No model import anywhere in 7A files; Python 3.9 compatible
+- [x] Preview of each of the three scenario changes returns the same stale set as the real change (compare with `fixtures/expected/changes.json`), with `preview: true`
+- [x] After 3 previews, every file under the store directory is byte-identical (hash before and after), and the next real change still gets `CHG-0001`
+- [x] Readiness on the pristine store: SHP-003 and SHP-005 `blocked`, others `ready`; after the SHP-001 change, SHP-001 `blocked` with `by_check.C1 == 5`; after corrections, `ready`
+- [x] Re-issue list after the SHP-001 change: five documents, each with `seal_no` old → new in that document's format; empty after corrections; C3 and C4 items on SHP-003/SHP-005 carry an `action`
+- [x] `parse(draft_source_document(...))` equals the graph's current fields plus the replacements, for all four source document types
+- [x] No model import anywhere in 7A files; Python 3.9 compatible
 
 ### 7B Template catalogue
 
 The eleven tools of SPEC §7.10.1. Start from the verified Cypher in `research/ask-and-insight.md` §3. Each tool: module-level Cypher constant, `input_schema` with `additionalProperties: false`, every property `required`, enums for `ref`, `document_type`, `field`, `check` filled from the store by `tool_definitions(store)`; `"strict": true` on each definition. `run_tool` validates arguments against the enums before running, returns Ask JSON (`route: "template"`, `cypher`, `params`, `rows`, `node_keys`, `path_keys`, fixed-template `answer`). `readiness`, `reissue_list` and `what_if` call `insights` (last step, after 7A). `suggestions(store, ref)` per SPEC §7.10.
 
 Acceptance:
-- [ ] Each tool has a test on the fixture store with the exact expected rows (for example `copies_of(SHP-001, container_seal_notice, seal_no)` returns the five issued documents; `trace_value(SHP-001, draft_bl, seal_no)` ends at the seal notice with a three-node path)
-- [ ] `explain_finding` after the SHP-001 change names the `Change` (`at`, `actor`, `summary`) that superseded the source
-- [ ] Every `node_keys` and `path_keys` entry is a key present in `GET …/graph?history=1` for that shipment, so the page can highlight it
-- [ ] Bad arguments (unknown ref, field not on that document) return an `error` status with a fixed sentence, not an exception
-- [ ] Every tool definition passes a schema check: `type: object`, `additionalProperties: false`, `required` equals the property names
-- [ ] The tool Cypher statements appear in `docs/queries.cypher` under "Templates" and run with `relate -d data/store --read-only` (with literals substituted)
-- [ ] No model import; each tool under 200 ms on the fixture store
+- [x] Each tool has a test on the fixture store with the exact expected rows (for example `copies_of(SHP-001, container_seal_notice, seal_no)` returns the five issued documents; `trace_value(SHP-001, draft_bl, seal_no)` ends at the seal notice with a four-node path: draft B/L, shipping instruction, packing list, seal notice)
+- [x] `explain_finding` after the SHP-001 change names the `Change` (`at`, `actor`, `summary`) that superseded the source
+- [x] Every `node_keys` and `path_keys` entry is a key present in `GET …/graph?history=1` for that shipment, so the page can highlight it
+- [x] Bad arguments (unknown ref, field not on that document) return an `error` status with a fixed sentence, not an exception
+- [x] Every tool definition passes a schema check: `type: object`, `additionalProperties: false`, `required` equals the property names
+- [x] The tool Cypher statements appear in `docs/queries.cypher` under "Templates" and run with `relate -d data/store --read-only` (with literals substituted)
+- [x] No model import; each tool under 200 ms on the fixture store
 
 ### 7G Email extraction
 
 `extract_change` per SPEC §7.12, with the schema as a Pydantic model or JSON schema and `output_config.format`. Write five synthetic emails and `fixtures/emails/expected.json`. Invented names only; no real company, person or address. Check that `generate` and `tests/test_generate.py` do not delete or enumerate `fixtures/emails/`; report if they do.
 
 Acceptance:
-- [ ] Fake-client tests: proposals for each fixture email match `expected.json`, including a dropped "not found in the email" item and an "already current" item
-- [ ] Quote grounding, field-belongs-to-document, normalisation and ref-mismatch checks are deterministic and tested without a model
-- [ ] `status()` reports `no_extra` / `no_key` correctly; nothing imports `extract.py` at module level
-- [ ] One live run (owner's key) on all five emails recorded in `research/ask-and-insight.md`; key never printed
+- [x] Fake-client tests: proposals for each fixture email match `expected.json`, including a dropped "not found in the email" item and an "already current" item
+- [x] Quote grounding, field-belongs-to-document, normalisation and ref-mismatch checks are deterministic and tested without a model
+- [x] `status()` reports `no_extra` / `no_key` correctly; nothing imports `extract.py` at module level
+- [x] One live run (owner's key) on all five emails recorded in `research/ask-and-insight.md` §9 (5 of 5 correct); key never printed
 
 ### 7C Ask engine v2
 

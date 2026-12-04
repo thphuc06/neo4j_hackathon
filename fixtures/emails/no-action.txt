@@ -1,0 +1,11 @@
+From: Mai Le <mai.le@seventides.example>
+To: docs@harborline.example
+Subject: SHP-003 status
+
+Hi,
+
+Quick update on SHP-003: the cargo is at the yard and loading is on schedule
+for tomorrow morning. Documents look good on our side, nothing to change.
+Thanks for all your help this week!
+
+Mai
