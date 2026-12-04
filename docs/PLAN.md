@@ -44,11 +44,13 @@ One package, in progress.
 
 **Gate 0**
 
-- [ ] `pytest -q` green, `ruff check .` clean
-- [ ] `python -m shipset build` runs twice in a row and creates `data/store/`
-- [ ] `relate -d data/store --read-only --json -c "SHOW CONSTRAINTS"` lists the constraints
-- [ ] Server starts; `GET /api/health` answers; page loads with an empty state
-- [ ] Nothing under `data/store/` is git-ignored
+- [x] `pytest -q` green, `ruff check .` clean
+- [x] `python -m shipset build` runs twice in a row and creates `data/store/`
+- [x] `relate -d data/store --read-only --json -c "SHOW CONSTRAINTS"` lists the constraints
+- [x] Server starts; `GET /api/health` answers; page loads with an empty state
+- [x] Nothing under `data/store/` is git-ignored
+
+Gate 0 reverified on Dec 4. The empty-state browser check used a temporary schema-only store.
 
 ---
 
