@@ -270,7 +270,12 @@ function submitChange(event) {
     await refresh(selectedRef, true);
     const newKeys = new Set(result.new_findings.map(finding => finding.key));
     const newFindings = findings.filter(finding => newKeys.has(finding.key));
-    const stalePaths = newFindings.filter(finding => finding.check === 'C1');
+    // A stale copy keeps its finding key when the source is revised again.
+    const changedSources = new Set(result.fields.map(field =>
+      [result.shipment_ref, field.document_type, field.field].join('/')
+    ));
+    const stalePaths = findings.filter(finding => !result.noop && finding.check === 'C1'
+      && changedSources.has(finding.path_node_keys[0].split('@')[0]));
     if (stalePaths.length) {
       graphNote.textContent = 'Tracing changed source values to stale copies…';
       await animateRipple(cy, stalePaths);

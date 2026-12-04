@@ -260,15 +260,30 @@ Requirement and constraints: SPEC FR-17. Budget 4 hours; stop and cut at 5.
 3. **CLI** `python -m shipset ask "..."` prints Cypher, rows, then the answer.
 
 Acceptance:
-- [ ] Without the extra installed or without a key: exit code 2 and a one-line hint; `pytest -q` still green with the extra absent
-- [ ] With a key: three README questions return a correct answer with the Cypher shown (for example "Which documents of SHP-003 disagree on net weight?")
-- [ ] A question the graph cannot answer returns "no rows", not an invented answer
-- [ ] Tests use a fake model; no test calls a real API
-- [ ] The key appears in no log, no file in the repo and not in `data/store/`
-- [ ] README states provider, model and where to enter the key; `.env.example` present; `.env` git-ignored
+- [x] Without the extra installed or without a key: exit code 2 and a one-line hint; `pytest -q` still green with the extra absent
+- [x] With a key: three README questions return a correct answer with the Cypher shown (for example "Which documents of SHP-003 disagree on net weight?")
+- [x] A question the graph cannot answer returns "no rows", not an invented answer (fake-model scratch-store test)
+- [x] Tests use a fake model; no test calls a real API
+- [x] The key appears in no log, no file in the repo and not in `data/store/`
+- [x] README states provider, model and where to enter the key; `.env.example` present; `.env` git-ignored
 - [ ] Demonstrated in the video, or removed from the README
 
 **Gate 4:** 4A done; each other package either done or explicitly cut and removed from the README.
+
+Gate 4 review on Dec 4: 4A–4D passed. The propagation and search views are captured in
+[ripple](screenshots/ripple.png) and [text search](screenshots/text-search.png). The optional
+4E scale test is cut: the 200-shipment build took 64.26 s, exceeding the 10 s limit; checks
+took 2.385 s for all 200 (limit 5 s) and 77.7 ms for one shipment (limit 100 ms). This is
+not a pass for 4E. The strict test candidate is archived outside the repository for reuse.
+
+4F implementation and keyed acceptance passed: the three README questions returned six
+shipments, all nine SHP-001 document types, and the two open SHP-003 findings, with Cypher
+and rows shown. The eight store file hashes stayed unchanged during live checks. The
+compatibility probe succeeded with the Neo4j 6.4.1 driver and Bolt 5.4, and with GraphRAG
+1.24.0 when given an explicit schema; default schema discovery requires `apoc.meta.data`,
+which Relate does not provide. Details are in [Relate notes](relate-notes.md). The owner-made
+video demonstration remains unchecked and is scheduled for Phase 6; Gate 4's implementation
+review is complete, with that submission condition still pending.
 
 ---
 

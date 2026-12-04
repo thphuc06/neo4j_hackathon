@@ -111,3 +111,29 @@ Details worth keeping:
 - A parameterized `WHERE` on `OPTIONAL MATCH`, such as `WHERE $history OR v.current = $current`,
   restricts the optional matches while keeping their parent rows. The graph query uses this for
   the history toggle.
+
+## 2026-12-04 Phase 4 (MCP and scale probe)
+
+- A stdio session negotiated MCP `2025-03-26` and advertised `get_schema` and `read_cypher`
+  when started with `--read-only`. The `read_cypher` response contains a JSON text block with
+  `rows` and write counters. Closing stdin stopped the server and all eight store files kept
+  their SHA-256 hashes. Bare `--read-only` opens a frozen snapshot, as reported by `serve --help`.
+- The regular CLI took 64.26 s to build a temporary 200-shipment store. On a separate clean
+  probe, schema creation and ingestion took 21.02 s, then findings persistence and the final
+  flush took 38.97 s. The build checkpoints each shipment transaction. Checks on the benchmark
+  store took 77.7 ms for one shipment and 2.39 s for all 200.
+
+## 2026-12-04 Phase 4 (optional Bolt and GraphRAG probe)
+
+- A loopback Bolt server started with `--read-only --auth none` negotiated Bolt 5.4 with the
+  Neo4j Python driver 6.4.1. A read query counted six shipments and its `EXPLAIN` reported read
+  mode. A `CREATE` sent in write mode failed with `WriteOnReadOnlyAccessDatabase`.
+- `neo4j-graphrag` 1.24.0 `Text2CypherRetriever` failed automatic schema discovery with
+  `ProcedureNotFound: apoc.meta.data`. Passing `neo4j_schema` built from Relate's
+  `db.schema.nodeTypeProperties()` let it execute a fixture query from a fake model. The
+  retriever rejected a generated `CREATE` during read-mode preflight. All eight files of the
+  temporary store retained their SHA-256 hashes. Both optional libraries require Python 3.10+.
+- Live Claude Haiku 5.5 checks returned six shipments, the nine distinct document types for
+  SHP-001, and the two open findings for SHP-003. The final findings query used `ABOUT` for
+  the affected value; joining `EVIDENCE` as well can multiply a finding's rows. All eight
+  production store file hashes matched before and after the live checks.

@@ -10,7 +10,7 @@ from dataclasses import asdict
 from http import HTTPStatus
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from typing import Annotated
+from typing import Annotated, Optional
 
 from fastapi import Body, Depends, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
@@ -240,7 +240,7 @@ def create_app(store_path: str | Path) -> FastAPI:
 
     @app.get("/api/search")
     def search(
-        request: Request, q: str = "", shipment: str | None = None, field: str | None = None
+        request: Request, q: str = "", shipment: Optional[str] = None, field: Optional[str] = None
     ) -> list[dict]:
         return search_documents(store_of(request), q, shipment=shipment, field=field)
 
