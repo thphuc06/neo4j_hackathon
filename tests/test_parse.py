@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
 import pytest
 
+from shipset import generate, labels
 from shipset import models as m
 from shipset.models import ParsedDocument, ParsedLine
+from shipset.normalize import iso6346_valid, normalize
 from shipset.parse import (
     ParseError,
     ParseWarning,
@@ -30,7 +33,7 @@ EXPECTED: dict[str, ParsedDocument] = {
         "container_seal_notice",
         "source",
         "CONTAINER AND SEAL NOTICE",
-        {"container_no": "TSHU 482913-5", "seal_no": "SL4471209"},
+        {"container_no": "ZQXU 482913-3", "seal_no": "SL4471209"},
     ),
     m.DOC_LOADING_TALLY: _doc(
         "loading_tally",
@@ -71,7 +74,7 @@ EXPECTED: dict[str, ParsedDocument] = {
             "port_of_loading": "Ho Chi Minh City",
             "port_of_discharge": "Rotterdam",
             "etd": "Nov 14, 2026",
-            "container_no": "TSHU4829135",
+            "container_no": "ZQXU4829133",
             "seal_no": "SL4471209",
             "goods_description": "FROZEN PANGASIUS FILLETS AND BREADED SHRIMP",
             "total_cartons": "1850 CARTONS",
@@ -87,7 +90,7 @@ EXPECTED: dict[str, ParsedDocument] = {
         "issued",
         "PACKING LIST",
         {
-            "container_no": "TSHU 482913-5",
+            "container_no": "ZQXU 482913-3",
             "seal_no": "SL4471209",
             "total_cartons": "1,850 CTNS",
             "net_weight_kg": "18,500.00 KGS",
@@ -111,7 +114,7 @@ EXPECTED: dict[str, ParsedDocument] = {
             "voyage": "026E",
             "port_of_loading": "VNSGN",
             "port_of_discharge": "NLRTM",
-            "container_no": "TSHU4829135",
+            "container_no": "ZQXU4829133",
             "seal_no": "SL4471209",
             "goods_description": "FROZEN PANGASIUS FILLETS AND BREADED SHRIMP",
             "total_cartons": "1850 CARTONS",
@@ -132,7 +135,7 @@ EXPECTED: dict[str, ParsedDocument] = {
             "voyage": "026E",
             "port_of_loading": "Ho Chi Minh City (VNSGN)",
             "port_of_discharge": "Rotterdam (NLRTM)",
-            "container_no": "TSHU 482913-5",
+            "container_no": "ZQXU 482913-3",
             "seal_no": "SL4471209",
             "goods_description": "FROZEN PANGASIUS FILLETS AND BREADED SHRIMP",
             "total_cartons": "1,850 CTNS",
@@ -147,7 +150,7 @@ EXPECTED: dict[str, ParsedDocument] = {
             "consignee": "Lowlands Frozen Foods Corporation",
             "goods_description": "Frozen Pangasius Fillets And Breaded Shrimp",
             "net_weight_kg": "18500 kg",
-            "container_no": "TSHU-482913-5",
+            "container_no": "ZQXU-482913-3",
             "seal_no": "SL4471209",
             "vessel": "M/V PACIFIC HERON",
         },
@@ -186,6 +189,18 @@ def test_hand_written_sample_parses_field_by_field(doc_type):
     assert set(doc.fields) == set(expected.fields)
     assert doc.lines == expected.lines
     assert doc == expected
+
+
+def test_sample_container_numbers_are_invented_and_valid():
+    """Owner codes starting with Z are not issued to real owners; the check digit is right."""
+    numbers = [d.fields["container_no"] for d in EXPECTED.values() if "container_no" in d.fields]
+    assert len(numbers) == 6
+    for raw in numbers:
+        norm = normalize("container_no", raw)
+        assert norm.startswith("Z") and norm[3] == "U", raw
+        assert iso6346_valid(norm), raw
+    for path in SAMPLES.glob("*.txt"):
+        assert "TSHU" not in path.read_text(encoding="utf-8"), path
 
 
 @pytest.mark.parametrize("doc_type", sorted(EXPECTED))
@@ -266,7 +281,7 @@ def test_missing_required_field_names_the_field_and_type():
 
 
 def test_missing_combined_line_names_its_first_field():
-    text = _replace("shipping_instruction", "CNTR/SEAL: TSHU4829135 / SL4471209\n", "")
+    text = _replace("shipping_instruction", "CNTR/SEAL: ZQXU4829133 / SL4471209\n", "")
     with pytest.raises(ParseError, match="shipping_instruction.*'container_no'"):
         parse_document(text, "SHP-901")
 
@@ -280,8 +295,8 @@ def test_missing_footer_field_is_an_error():
 @pytest.mark.parametrize(
     ("doc_type", "old", "new", "label"),
     [
-        ("shipping_instruction", "TSHU4829135 / SL4471209", "TSHU4829135 SL4471209", "CNTR/SEAL"),
-        ("draft_bl", "TSHU 482913-5 / SL4471209", "A / B / C", "Container No./Seal No."),
+        ("shipping_instruction", "ZQXU4829133 / SL4471209", "ZQXU4829133 SL4471209", "CNTR/SEAL"),
+        ("draft_bl", "ZQXU 482913-3 / SL4471209", "A / B / C", "Container No./Seal No."),
         ("commercial_invoice", "USD 96,320.00", "USD96,320.00", "Total Amount"),
         ("commercial_invoice", "M/V PACIFIC HERON / 026E", "M/V PACIFIC HERON / ", "Vessel/Voyage"),
     ],
@@ -381,50 +396,67 @@ def test_value_containing_the_label_separator_is_split_at_the_first_one():
 # --- Generated corpus (WP 1A) and round trip (WP 1A + 1B) ------------------------------------
 
 FIXTURES = Path(__file__).resolve().parent.parent / "fixtures"
+ERRORS_JSON = FIXTURES / "expected" / "errors.json"
 
-
-def _require_fixture_dir(name: str) -> Path:
-    folder = FIXTURES / name
-    if not folder.is_dir():
-        pytest.skip(f"WP 1A: fixtures/{name}/ does not exist yet")
-    return folder
+#: Line-table column that adds up to each total field.
+_LINE_COLUMN_OF_TOTAL = {
+    "total_cartons": "cartons",
+    "net_weight_kg": "net_kg",
+    "gross_weight_kg": "gross_kg",
+}
 
 
 def _generated_documents() -> list[ParsedDocument]:
-    """Every document of ``generate.build_shipments()``, skipping while 1A is unfinished."""
-    from shipset import generate
-
-    build = getattr(generate, "build_shipments", None)
-    if build is None:
-        pytest.skip("WP 1A: shipset.generate.build_shipments does not exist yet")
-    try:
-        built = build()
-    except NotImplementedError:
-        pytest.skip("WP 1A: shipset.generate.build_shipments raises NotImplementedError")
-    docs = list(_flatten(built))
-    if not docs:
-        pytest.fail("generate.build_shipments() returned no documents")
+    """Every document of ``generate.build_shipments()``, by shipment, in SPEC 6.2 order."""
+    docs = [doc for ref_docs in generate.build_shipments().values() for doc in ref_docs]
+    assert len(docs) == 54
     return docs
 
 
-def _flatten(built) -> list[ParsedDocument]:
-    if isinstance(built, ParsedDocument):
-        return [built]
-    items = built.values() if isinstance(built, dict) else built
-    return [doc for item in items for doc in _flatten(item)]
+def _line_facts(ref: str) -> list[dict[str, object]]:
+    """The generator's canonical line items of ``ref``, before any planted error."""
+    return generate.shipment_lines()[ref]
 
 
-def _render(doc: ParsedDocument) -> str:
-    from shipset import generate
+def _normalised_line(line: ParsedLine) -> dict[str, object]:
+    return {
+        "no": line.no,
+        "description": normalize("goods_description", line.description),
+        "cartons": line.cartons,
+        "net_kg": normalize("net_weight_kg", line.net_kg),
+        "gross_kg": normalize("gross_weight_kg", line.gross_kg),
+    }
 
-    try:
-        return generate.render_document(doc)
-    except NotImplementedError:
-        pytest.skip("WP 1A: shipset.generate.render_document raises NotImplementedError")
+
+def _planted() -> tuple[dict[tuple[str, str, str], str], set[tuple[str, str, int, str]]]:
+    """What ``fixtures/expected/errors.json`` moves away from the generator's facts.
+
+    Returns the field norms the planted values must have, keyed by (ref, type, field), and the
+    line cells to leave out, as (ref, type, line no, column). C2 is one document's value. C4 is
+    an invalid container number in the shipment's facts, so every document states it. C3 is one
+    line cell; the stated total keeps its fact.
+    """
+    errors = json.loads(ERRORS_JSON.read_text(encoding="utf-8"))["errors"]
+    norms: dict[tuple[str, str, str], str] = {}
+    cells: set[tuple[str, str, int, str]] = set()
+    for e in errors:
+        ref, check, doc_type, field = e["shipment"], e["check"], e["document_type"], e["field"]
+        if check == m.CHECK_C2:
+            norms[(ref, doc_type, field)] = normalize(field, e["says"])
+        elif check == m.CHECK_C4:
+            for t in m.DOCUMENT_TYPES:
+                if field in labels.fields_of(t):
+                    norms[(ref, t, field)] = normalize(field, e["says"])
+        elif check == m.CHECK_C3:
+            assert isinstance(e.get("line"), int), f"C3 error without a line number: {e}"
+            cells.add((ref, doc_type, e["line"], _LINE_COLUMN_OF_TOTAL[field]))
+        else:
+            pytest.fail(f"errors.json: no round-trip rule for check {check!r}: {e}")
+    return norms, cells
 
 
 def test_every_generated_shipment_document_parses_without_warnings():
-    shipments = _require_fixture_dir("shipments")
+    shipments = FIXTURES / "shipments"
     paths = sorted(shipments.glob("*/*.txt"))
     assert len(paths) == 54
     for path in paths:
@@ -437,8 +469,7 @@ def test_every_generated_shipment_document_parses_without_warnings():
 
 
 def test_every_change_document_parses():
-    changes = _require_fixture_dir("changes")
-    paths = sorted(changes.glob("*.txt"))
+    paths = sorted((FIXTURES / "changes").glob("*.txt"))
     assert len(paths) == 3
     for path in paths:
         ref, _, doc_type = path.stem.partition(".")
@@ -449,22 +480,40 @@ def test_every_change_document_parses():
 
 def test_round_trip_render_then_parse_gives_the_model_back():
     for doc in _generated_documents():
-        text = _render(doc)
+        text = generate.render_document(doc)
         parsed, problems = parse_with_warnings(text, doc.shipment_ref)
         assert problems == [], (doc.shipment_ref, doc.type)
         assert parsed == doc, (doc.shipment_ref, doc.type)
 
 
-def test_round_trip_keeps_the_normalised_values():
-    from shipset.normalize import normalize
+def test_round_trip_normalises_to_the_generator_facts():
+    facts = generate.shipment_facts()
+    planted_norms, skipped_cells = _planted()
+    used_norms: set[tuple[str, str, str]] = set()
+    used_cells: set[tuple[str, str, int, str]] = set()
+    for doc in _generated_documents():
+        ref, where = doc.shipment_ref, (doc.shipment_ref, doc.type)
+        parsed = parse_document(generate.render_document(doc), ref)
 
-    docs = _generated_documents()
-    try:
-        normalize("seal_no", "SL0098123")
-    except NotImplementedError:
-        pytest.skip("WP 1B: shipset.normalize.normalize raises NotImplementedError")
-    for doc in docs:
-        parsed = parse_document(_render(doc), doc.shipment_ref)
-        model_norms = {f: normalize(f, raw) for f, raw in doc.fields.items()}
-        parsed_norms = {f: normalize(f, raw) for f, raw in parsed.fields.items()}
-        assert parsed_norms == model_norms, (doc.shipment_ref, doc.type)
+        assert set(parsed.fields) == set(labels.fields_of(doc.type)), where
+        want = {}
+        for field in parsed.fields:
+            key = (ref, doc.type, field)
+            want[field] = planted_norms.get(key, facts[ref][field])
+            used_norms.update({key} & planted_norms.keys())
+        got = {f: normalize(f, raw) for f, raw in parsed.fields.items()}
+        assert got == want, where
+
+        want_lines = _line_facts(ref) if labels.LAYOUTS[doc.type].table is not None else []
+        got_lines = [_normalised_line(line) for line in parsed.lines]
+        assert len(got_lines) == len(want_lines), where
+        for want_line, got_line in zip(want_lines, got_lines):
+            for column in list(want_line):
+                cell = (ref, doc.type, want_line["no"], column)
+                if cell in skipped_cells:
+                    used_cells.add(cell)
+                    del want_line[column], got_line[column]
+            assert got_line == want_line, where
+
+    assert used_norms == set(planted_norms), "errors.json names a value no document states"
+    assert used_cells == skipped_cells, "errors.json names a line cell no document has"

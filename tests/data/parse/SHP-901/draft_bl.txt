@@ -9,7 +9,7 @@ Ocean Vessel: PACIFIC HERON
 Voy. No.: 026E
 Port of Loading: Ho Chi Minh City (VNSGN)
 Port of Discharge: Rotterdam (NLRTM)
-Container No./Seal No.: TSHU 482913-5 / SL4471209
+Container No./Seal No.: ZQXU 482913-3 / SL4471209
 Description of Packages and Goods: FROZEN PANGASIUS FILLETS AND BREADED SHRIMP
 Number of Packages: 1,850 CTNS
 Gross Weight: 20,115.50 KGS

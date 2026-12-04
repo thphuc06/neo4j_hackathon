@@ -7,7 +7,7 @@ Vessel/Voyage: M/V PACIFIC HERON / 026E
 From: Ho Chi Minh City
 To: Rotterdam
 Sailing On Or About: Nov 14, 2026
-Container/Seal: TSHU4829135 / SL4471209
+Container/Seal: ZQXU4829133 / SL4471209
 Description of Goods: FROZEN PANGASIUS FILLETS AND BREADED SHRIMP
 Quantity: 1850 CARTONS
 Net Weight: 18500 kg
