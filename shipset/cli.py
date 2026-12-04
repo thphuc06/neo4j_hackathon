@@ -213,6 +213,33 @@ def cmd_diff(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_ask(args: argparse.Namespace) -> int:
+    """Ask a question using the optional Claude and GraphRAG dependencies."""
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        print("error: install requirements-ask.txt and set ANTHROPIC_API_KEY", file=sys.stderr)
+        return 2
+    try:
+        import anthropic  # noqa: F401
+        import neo4j  # noqa: F401
+        import neo4j_graphrag  # noqa: F401
+    except ImportError:
+        print("error: install requirements-ask.txt and set ANTHROPIC_API_KEY", file=sys.stderr)
+        return 2
+    from shipset.ask import AskError, ask
+
+    try:
+        result = ask(args.question, store_path(REPO_ROOT))
+    except AskError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    except Exception:
+        print("error: ask failed; no answer was produced", file=sys.stderr)
+        return 1
+    print(f"Cypher:\n{result.cypher}\nRows:\n{json.dumps(result.rows, indent=2, default=str)}")
+    print(f"Answer:\n{result.answer}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Create the argparse parser with all subcommands."""
     parser = argparse.ArgumentParser(
@@ -241,6 +268,9 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("diff", help="compare graph.json with the last Git commit").set_defaults(
         func=cmd_diff
     )
+    ask_parser = sub.add_parser("ask", help="ask Claude a read-only question (optional extra)")
+    ask_parser.add_argument("question")
+    ask_parser.set_defaults(func=cmd_ask)
     return parser
 
 

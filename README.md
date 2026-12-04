@@ -80,7 +80,27 @@ All data is synthetic.
 TODO: `fixtures/` does not exist yet (Phase 1).
 
 ## LLM and API keys
-None. No key is needed for any feature.
+The main demo, evaluation and MCP guide need no API key. The optional `ask` command uses
+Anthropic's Claude Platform API and model `claude-haiku-5-5`. It requires Python 3.10 or
+newer, Relate 1.5.0 on PATH, and an Anthropic API key with available credits:
+
+```powershell
+pip install -r requirements-ask.txt
+$env:ANTHROPIC_API_KEY = [Environment]::GetEnvironmentVariable('ANTHROPIC_API_KEY', 'User')
+python -m shipset ask "How many shipments are in the store?"
+python -m shipset ask "What document types are in SHP-001?"
+python -m shipset ask "Which open findings are associated with SHP-003?"
+```
+
+First set `ANTHROPIC_API_KEY` to your own Claude Platform key in Windows' **Edit environment
+variables for your account** dialog; the command above reads it into the current shell without
+putting the key in PowerShell history. Do not commit or share the key. The command starts a
+temporary loopback-only, read-only Relate Bolt server and prints the generated Cypher, rows,
+and an answer based on those rows. Questions and returned synthetic data are sent to Anthropic.
+No rows means no answer is generated. This optional feature requires a working network
+connection and incurs API usage charges. The model response should be checked against the
+printed rows. Live verification returned six shipments, all nine SHP-001 document types, and
+the two open SHP-003 findings. The required owner-made video demonstration is pending.
 
 ## What was built during the contest
 Everything in this repo, started on TODO: <date>. Libraries: Relate (Apache-2.0),
