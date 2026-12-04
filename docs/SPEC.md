@@ -339,7 +339,9 @@ def receive_change(store, shipment_ref, text, *, actor="clerk", now=None, dry_ru
 def readiness(store, ref: str | None = None) -> list[dict]: ...          # Readiness JSON per shipment
 def reissue_list(store, ref: str) -> dict: ...                            # Re-issue JSON
 def preview_change(store, ref: str, text: str) -> dict: ...               # Change JSON + "preview": True
-def draft_source_document(store, ref: str, document_type: str, fields: dict[str, str]) -> str: ...
+def draft_source_document(store, ref: str, document_type: str, fields: dict[str, str],
+                          *, lines: dict[int, dict[str, str]] | None = None) -> str: ...
+    # lines: {no: {cartons?, net_kg?, gross_kg?}} replaces measures of existing lines (tally email)
 
 # ask_tools.py (no model)
 TOOLS: tuple[Tool, ...]                         # Tool: name, description, input_schema, cypher, answer_template
@@ -418,7 +420,7 @@ Either transaction fails as a whole. A failure leaves the store as it was.
 | `GET /api/readiness` | Phase 7, no key. Readiness JSON for every shipment, for the header tabs |
 | `GET /api/shipments/{ref}/reissue` | Phase 7, no key. Re-issue JSON (§7.11): per document, the fields to change and a request text |
 | `POST /api/shipments/{ref}/changes/preview` | Phase 7, no key. Same body as `POST …/changes`. Runs the change and checks inside a transaction that is always rolled back; returns Change JSON plus `"preview": true`. The store is byte-identical afterwards |
-| `POST /api/shipments/{ref}/changes/draft` | Phase 7, no key. Body `{document_type, fields: {field: raw}}`. Returns `{type, text}`: the replacement source document rendered from the current graph values with the given fields replaced (§7.11) |
+| `POST /api/shipments/{ref}/changes/draft` | Phase 7, no key. Body `{document_type, fields: {field: raw}, lines?: {"<no>": {cartons?, net_kg?, gross_kg?}}}`. Returns `{type, text}`: the replacement source document rendered from the current graph values with the given fields replaced (§7.11) |
 | `GET /api/ask/status` | Phase 7. `{available, reason, model, provider}`; `reason` is one of `ok`, `no_extra`, `no_key`, `no_relate_binary` |
 | `GET /api/ask/suggestions?ref=` | Phase 7, no key. Up to five suggested questions for the current state, each with the template it routes to (§7.10) |
 | `POST /api/ask` | Phase 7. Body `{question, ref?}`. Ask JSON (§7.10). 503 with `{error: "ask_unavailable", detail: reason}` when unavailable |

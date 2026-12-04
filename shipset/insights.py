@@ -104,6 +104,9 @@ DRAFT_NOT_SOURCE = "The {document} is not a source document, so no replacement c
 DRAFT_UNKNOWN_FIELD = "The {document} has no field {field}."
 DRAFT_BAD_VALUE = "The {field} of the {document} must be one line of text."
 DRAFT_UNWRITABLE = "The values given cannot be written into a {document} that reads back the same."
+DRAFT_UNKNOWN_LINE = "The {document} has no line {no}."
+DRAFT_BAD_LINE = "Line {no} of the {document} needs a whole number of cartons and one-line weights."
+LINE_MEASURES = ("cartons", "net_kg", "gross_kg")
 
 LIST_TAIL = "{head} and {last}"
 
@@ -365,17 +368,49 @@ def reissue_list(store: GraphStore, ref: str) -> dict:
 # --- Replacement source document -------------------------------------------------------------
 
 
+def _line_replacements(
+    lines: dict[Any, dict[str, Any]] | None, name: str
+) -> dict[int, dict[str, str]]:
+    """Validate ``{no: {cartons?, net_kg?, gross_kg?}}`` line replacements; raw strings out."""
+    out: dict[int, dict[str, str]] = {}
+    for no, measures in (lines or {}).items():
+        try:
+            number = int(no)
+        except (TypeError, ValueError):
+            raise ValueError(DRAFT_UNKNOWN_LINE.format(document=name, no=no)) from None
+        clean: dict[str, str] = {}
+        for measure, raw in (measures or {}).items():
+            text = str(raw).strip() if raw is not None else ""
+            if measure not in LINE_MEASURES or not text or "\n" in text or "\r" in text:
+                raise ValueError(DRAFT_BAD_LINE.format(no=number, document=name))
+            if measure == "cartons":
+                digits = text.replace(",", "").replace(" ", "")
+                if not digits.isdigit():
+                    raise ValueError(DRAFT_BAD_LINE.format(no=number, document=name))
+                text = digits
+            clean[measure] = text
+        out[number] = clean
+    return out
+
+
 def draft_source_document(
-    store: GraphStore, ref: str, document_type: str, fields: dict[str, str]
+    store: GraphStore,
+    ref: str,
+    document_type: str,
+    fields: dict[str, str],
+    *,
+    lines: dict[Any, dict[str, Any]] | None = None,
 ) -> str:
     """The current source document of ``ref`` as text, with ``fields`` replaced (SPEC 7.11).
 
     Reads the current values and lines from the graph, replaces the given fields (raw strings,
-    written as given) and renders the result with ``generate.render_document``, so the text
-    parses back to the graph's fields plus the replacements and goes straight into the change
-    flow. Raises ``ValueError`` with a fixed message for a document type that does not exist or
-    is not a source document, a field the document does not state, a value that is not one line
-    of text, a missing document, or values that would not read back the same.
+    written as given) and, with ``lines`` (``{no: {cartons, net_kg, gross_kg}}``, any subset),
+    the given measures of existing lines, then renders the result with
+    ``generate.render_document``, so the text parses back to the graph's fields plus the
+    replacements and goes straight into the change flow. Raises ``ValueError`` with a fixed
+    message for a document type that does not exist or is not a source document, a field the
+    document does not state, a line it does not have, a value that is not one line of text, a
+    missing document, or values that would not read back the same.
     """
     role = m.DOCUMENT_ROLE_BY_TYPE.get(document_type)
     if role is None:
@@ -394,6 +429,7 @@ def draft_source_document(
                 DRAFT_BAD_VALUE.format(field=checks.FIELD_NAMES.get(field, field), document=name)
             )
         replacements[field] = text
+    line_changes = _line_replacements(lines, name)
 
     doc_key = document_key(ref, document_type)
     if not store.read(change.READ_DOCUMENT, {"shipment": ref, "document": doc_key}):
@@ -411,29 +447,37 @@ def draft_source_document(
                 )
             )
         values[field] = replacements.get(field, current[field])
-    lines = tuple(
-        ParsedLine(
-            no=int(row["no"]),
-            description=row["description"],
-            cartons=int(row["cartons"]),
-            net_kg=row["net_kg_raw"],
-            gross_kg=row["gross_kg_raw"],
+    rows = store.read(change.READ_CURRENT_LINES, {"document": doc_key})
+    existing = {int(row["no"]) for row in rows}
+    for number in line_changes:
+        if number not in existing:
+            raise ValueError(DRAFT_UNKNOWN_LINE.format(document=name, no=number))
+    built = []
+    for row in rows:
+        new = line_changes.get(int(row["no"]), {})
+        built.append(
+            ParsedLine(
+                no=int(row["no"]),
+                description=row["description"],
+                cartons=int(new.get("cartons", row["cartons"])),
+                net_kg=new.get("net_kg", row["net_kg_raw"]),
+                gross_kg=new.get("gross_kg", row["gross_kg_raw"]),
+            )
         )
-        for row in store.read(change.READ_CURRENT_LINES, {"document": doc_key})
-    )
+    doc_lines = tuple(built)
     document = ParsedDocument(
         shipment_ref=ref,
         type=document_type,
         role=role,
         title=labels.LAYOUTS[document_type].title,
         fields=values,
-        lines=lines,
+        lines=doc_lines,
     )
     text = render_document(document)
     try:
         again, _ = parse_with_warnings(text, ref)
     except ValueError as exc:
         raise ValueError(DRAFT_UNWRITABLE.format(document=name)) from exc
-    if again.type != document_type or again.fields != values or again.lines != lines:
+    if again.type != document_type or again.fields != values or again.lines != doc_lines:
         raise ValueError(DRAFT_UNWRITABLE.format(document=name))
     return text

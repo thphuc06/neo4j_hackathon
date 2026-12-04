@@ -655,3 +655,38 @@ def test_no_model_import_and_python_39_syntax(path):
             imported |= {f"{node.module}.{alias.name}" for alias in node.names}
     assert not imported & set(MODEL_PACKAGES)
     assert not imported & {"shipset.ask", "shipset.extract"}
+
+
+def test_draft_with_line_changes_rebuilds_the_tally_scenario(built):
+    target, _ = parse_with_warnings(
+        (CHANGES / "SHP-004.loading_tally.txt").read_text(encoding="utf-8"), "SHP-004"
+    )
+    lines = {
+        line.no: {"cartons": str(line.cartons), "net_kg": line.net_kg, "gross_kg": line.gross_kg}
+        for line in target.lines
+    }
+    text = insights.draft_source_document(
+        built, "SHP-004", m.DOC_LOADING_TALLY, dict(target.fields), lines=lines
+    )
+    again, _ = parse_with_warnings(text, "SHP-004")
+    assert again.fields == target.fields
+    assert again.lines == target.lines
+    preview = insights.preview_change(built, "SHP-004", text)
+    real_text = (CHANGES / "SHP-004.loading_tally.txt").read_text(encoding="utf-8")
+    real = insights.preview_change(built, "SHP-004", real_text)
+    assert {f["key"] for f in preview["new_findings"]} == {f["key"] for f in real["new_findings"]}
+
+
+def test_draft_line_changes_are_validated(built):
+    with pytest.raises(ValueError, match="has no line 99"):
+        insights.draft_source_document(
+            built, "SHP-004", m.DOC_LOADING_TALLY, {}, lines={99: {"cartons": "1"}}
+        )
+    with pytest.raises(ValueError, match="whole number of cartons"):
+        insights.draft_source_document(
+            built, "SHP-004", m.DOC_LOADING_TALLY, {}, lines={1: {"cartons": "many"}}
+        )
+    with pytest.raises(ValueError, match="whole number of cartons"):
+        insights.draft_source_document(
+            built, "SHP-004", m.DOC_LOADING_TALLY, {}, lines={1: {"colour": "red"}}
+        )
