@@ -13,6 +13,7 @@ from shipset.normalize import iso6346_valid
 from shipset.store import GraphStore
 
 _CENT = Decimal("0.01")
+_CONTAINER_NO = "container_no"
 
 
 class Reader(Protocol):
@@ -59,8 +60,8 @@ FIELD_NAMES: dict[str, str] = {
 #: C1 (SPEC 7.6 reference query, extended to revision chains): a current value whose norm
 #: equals a superseded upstream value; ``new`` is the current revision that replaced it.
 C1_STALE = (
-    "MATCH p = (new:Value {current: true})-[:SUPERSEDES*1..5]->(old:Value)"
-    "<-[:DERIVED_FROM*1..5]-(v:Value {current: true}) "
+    "MATCH p = (new:Value {current: $current})-[:SUPERSEDES*1..5]->(old:Value)"
+    "<-[:DERIVED_FROM*1..5]-(v:Value {current: $current}) "
     "WHERE v.key STARTS WITH $prefix AND v.norm = old.norm AND new.norm <> v.norm "
     "MATCH (d:Document)-[:STATES]->(v) "
     "MATCH (e:Document)-[:STATES]->(new) "
@@ -70,32 +71,36 @@ C1_STALE = (
     "[r IN relationships(p) | elementId(r)] AS edges"
 )
 
-#: C2: a current value that differs from the current value it is copied from, then pairs of
-#: source documents stating the same field differently (both directions; one is dropped).
+#: C2: a current value that differs from the current head of the revision chain of the value it
+#: is copied from, then pairs of source documents stating the same field differently (both
+#: directions; one is dropped).
 C2_CONFLICT = (
-    "MATCH (d:Document)-[:STATES]->(v:Value {current: true})-[r:DERIVED_FROM]->"
-    "(u:Value {current: true})<-[:STATES]-(e:Document) "
-    "WHERE v.key STARTS WITH $prefix AND v.norm <> u.norm "
+    "MATCH p = (v:Value {current: $current})-[:DERIVED_FROM]->(u:Value)"
+    "<-[:SUPERSEDES*0..5]-(uc:Value {current: $current}) "
+    "WHERE v.key STARTS WITH $prefix AND v.norm <> uc.norm "
+    "MATCH (d:Document)-[:STATES]->(v) "
+    "MATCH (e:Document)-[:STATES]->(uc) "
     "RETURN d.type AS document, v.key AS about, v.field AS field, v.raw AS says, "
-    "e.type AS other_document, u.key AS other, u.raw AS other_says, u.norm AS other_norm, "
-    "[elementId(r)] AS edges "
+    "e.type AS other_document, uc.key AS other, uc.raw AS other_says, uc.norm AS other_norm, "
+    "[n IN nodes(p) | n.key] AS nodes, [r IN relationships(p) | elementId(r)] AS edges "
     "UNION ALL "
-    "MATCH (s:Shipment)-[:HAS_DOC]->(d:Document {role: 'source'})-[:STATES]->"
-    "(v:Value {current: true}) "
+    "MATCH (s:Shipment)-[:HAS_DOC]->(d:Document {role: $source})-[:STATES]->"
+    "(v:Value {current: $current}) "
     "WHERE d.key STARTS WITH $prefix "
-    "MATCH (s)-[:HAS_DOC]->(e:Document {role: 'source'})-[:STATES]->(u:Value {current: true}) "
+    "MATCH (s)-[:HAS_DOC]->(e:Document {role: $source})-[:STATES]->"
+    "(u:Value {current: $current}) "
     "WHERE u.field = v.field AND u.norm <> v.norm "
     "RETURN d.type AS document, v.key AS about, v.field AS field, v.raw AS says, "
     "e.type AS other_document, u.key AS other, u.raw AS other_says, u.norm AS other_norm, "
-    "[] AS edges"
+    "[v.key, u.key] AS nodes, [] AS edges"
 )
 
 #: C3: each document's current lines beside each total it states (sums are compared in Python,
 #: to the cent, together with the upstream document's lines).
 C3_TOTALS = (
-    "MATCH (d:Document)-[:HAS_LINE]->(l:Line {current: true}) "
+    "MATCH (d:Document)-[:HAS_LINE]->(l:Line {current: $current}) "
     "WHERE d.key STARTS WITH $prefix "
-    "MATCH (d)-[:STATES]->(t:Value {current: true}) WHERE t.field IN $fields "
+    "MATCH (d)-[:STATES]->(t:Value {current: $current}) WHERE t.field IN $fields "
     "WITH d, t, l ORDER BY l.no "
     "WITH d, t, collect({key: l.key, no: l.no, cartons: l.cartons, net_kg: l.net_kg, "
     "gross_kg: l.gross_kg}) AS lines "
@@ -106,10 +111,10 @@ C3_TOTALS = (
 #: C4: the container seal notice's container number, and every current copy of it with the
 #: same norm along ``DERIVED_FROM`` (the ISO 6346 check digit is computed in Python).
 C4_CONTAINER = (
-    "MATCH (d:Document {type: 'container_seal_notice'})-[:STATES]->"
-    "(c:Value {field: 'container_no', current: true}) "
+    "MATCH (d:Document {type: $document})-[:STATES]->"
+    "(c:Value {field: $field, current: $current}) "
     "WHERE c.key STARTS WITH $prefix "
-    "OPTIONAL MATCH p = (x:Value {current: true})-[:DERIVED_FROM*1..5]->(c) "
+    "OPTIONAL MATCH p = (x:Value {current: $current})-[:DERIVED_FROM*1..5]->(c) "
     "WHERE x.norm = c.norm "
     "RETURN c.key AS about, c.raw AS says, c.norm AS norm, x.key AS copy, "
     "[r IN relationships(p) | elementId(r)] AS edges"
@@ -127,10 +132,11 @@ C1_MESSAGE = (
     "{document} still has the old {field} {says}; {source_document} now says {source_says}."
 )
 C2_MESSAGE = "{document} {field} says {says}, but {other_document} says {other_says}."
-C3_MESSAGE = (
+C3_MESSAGE_LINES = (
     "{document} {field} says {says} and its lines add up to {line_sum}; "
     "lines that differ from the {upstream}: {line_nos}."
 )
+C3_MESSAGE_SUM = "{document} {field} says {says}, but its lines add up to {line_sum}."
 C4_MESSAGE = "{document} {field} {says} fails the ISO 6346 check digit."
 
 #: Total field -> the ``Line`` property it sums (SPEC 7.3).
@@ -196,7 +202,7 @@ def _finding(
 def check_stale(reader: Reader, shipment_ref: str | None = None) -> list[Finding]:
     """C1: a current value whose norm equals a superseded upstream value (SPEC 7.6)."""
     best: dict[str, dict] = {}
-    for row in reader.read(C1_STALE, {"prefix": _prefix(shipment_ref)}):
+    for row in reader.read(C1_STALE, {"prefix": _prefix(shipment_ref), "current": True}):
         rank = (len(row["edges"]), row["source"])
         held = best.get(row["about"])
         if held is None or rank < (len(held["edges"]), held["source"]):
@@ -230,7 +236,8 @@ def check_stale(reader: Reader, shipment_ref: str | None = None) -> list[Finding
 def check_conflicts(reader: Reader, shipment_ref: str | None = None) -> list[Finding]:
     """C2: a copy differs from its upstream, or two source documents differ (SPEC 7.6)."""
     findings: dict[str, Finding] = {}
-    for row in reader.read(C2_CONFLICT, {"prefix": _prefix(shipment_ref)}):
+    params = {"prefix": _prefix(shipment_ref), "current": True, "source": m.ROLE_SOURCE}
+    for row in reader.read(C2_CONFLICT, params):
         if not row["edges"] and _TYPE_ORDER[row["document"]] < _TYPE_ORDER[row["other_document"]]:
             continue  # source pair: report about the later document only
         message = C2_MESSAGE.format(
@@ -249,7 +256,7 @@ def check_conflicts(reader: Reader, shipment_ref: str | None = None) -> list[Fin
             message,
             row["about"],
             (row["other"],),
-            (row["about"], row["other"]),
+            tuple(row["nodes"]),
             tuple(row["edges"]),
         )
         findings.setdefault(finding.key, finding)
@@ -269,7 +276,8 @@ def _sum_norm(field: str, total: Decimal) -> str:
 
 def check_totals(reader: Reader, shipment_ref: str | None = None) -> list[Finding]:
     """C3: line sums differ from the stated total or from the upstream lines (SPEC 7.6)."""
-    rows = reader.read(C3_TOTALS, {"prefix": _prefix(shipment_ref), "fields": list(LINE_PROPERTY)})
+    params = {"prefix": _prefix(shipment_ref), "fields": list(LINE_PROPERTY), "current": True}
+    rows = reader.read(C3_TOTALS, params)
     lines_of = {(_ref_of(row["about"]), row["document"]): row["lines"] for row in rows}
     findings = []
     for row in rows:
@@ -279,7 +287,7 @@ def check_totals(reader: Reader, shipment_ref: str | None = None) -> list[Findin
         line_sum = sum((_amount(line, prop) or Decimal(0) for line in lines), Decimal(0))
         differing: list[dict] = []
         upstream_lines: list[dict] = []
-        upstream_name = "upstream document"
+        upstream_name = ""
         upstream = lineage.upstream_of(doc_type, field)
         if lineage.is_aggregate(doc_type, field) and upstream is not None:
             upstream_name = DOCUMENT_NAMES[upstream[0]]
@@ -296,13 +304,13 @@ def check_totals(reader: Reader, shipment_ref: str | None = None) -> list[Findin
             continue
         nos = sorted({line["no"] for line in differing + upstream_lines})
         sum_norm = _sum_norm(field, line_sum)
-        message = C3_MESSAGE.format(
+        message = (C3_MESSAGE_LINES if nos else C3_MESSAGE_SUM).format(
             document=DOCUMENT_NAMES[doc_type],
             field=FIELD_NAMES[field],
             says=row["says"],
             line_sum=_render(doc_type, field, sum_norm) or sum_norm,
             upstream=upstream_name,
-            line_nos=", ".join(str(no) for no in nos) if nos else "none",
+            line_nos=", ".join(str(no) for no in nos),
         )
         shown = differing + upstream_lines if nos else lines
         findings.append(
@@ -329,7 +337,13 @@ def _doc_type_of(value_key: str) -> str:
 def check_container_numbers(reader: Reader, shipment_ref: str | None = None) -> list[Finding]:
     """C4: the container seal notice's ``container_no`` fails ISO 6346 (SPEC 7.6)."""
     groups: dict[str, list[dict]] = {}
-    for row in reader.read(C4_CONTAINER, {"prefix": _prefix(shipment_ref)}):
+    params = {
+        "prefix": _prefix(shipment_ref),
+        "current": True,
+        "document": m.DOC_CONTAINER_SEAL_NOTICE,
+        "field": _CONTAINER_NO,
+    }
+    for row in reader.read(C4_CONTAINER, params):
         groups.setdefault(row["about"], []).append(row)
     findings = []
     for about, rows in groups.items():
@@ -346,14 +360,14 @@ def check_container_numbers(reader: Reader, shipment_ref: str | None = None) -> 
         doc_type = m.DOC_CONTAINER_SEAL_NOTICE
         message = C4_MESSAGE.format(
             document=DOCUMENT_NAMES[doc_type],
-            field=FIELD_NAMES["container_no"],
+            field=FIELD_NAMES[_CONTAINER_NO],
             says=first["says"],
         )
         findings.append(
             _finding(
                 m.CHECK_C4,
                 doc_type,
-                "container_no",
+                _CONTAINER_NO,
                 first["says"],
                 None,
                 message,
@@ -381,16 +395,22 @@ def run_checks(reader: Reader, shipment_ref: str | None = None) -> list[Finding]
 
 # --- Persisting findings (SPEC 7.3; FR-15) ---------------------------------------------------
 
-DELETE_OPEN_FINDINGS = (
-    "MATCH (f:Finding {status: 'open'}) WHERE f.key STARTS WITH $prefix DETACH DELETE f"
+#: Open findings of the shipment that are no longer reported become resolved; they are kept, with
+#: their ``ABOUT`` and ``EVIDENCE`` links, as history (FR-15).
+RESOLVE_UNREPORTED_FINDINGS = (
+    "MATCH (f:Finding {status: $open}) WHERE f.key STARTS WITH $prefix AND NOT f.key IN $keys "
+    "SET f.status = $resolved"
 )
 
 MERGE_FINDINGS = (
     "UNWIND $findings AS x "
     "MERGE (f:Finding {key: x.key}) "
     "SET f.check = x.check, f.severity = x.severity, f.message = x.message, "
-    "f.status = 'open', f.expected = x.expected"
+    "f.status = $open, f.expected = x.expected"
 )
+
+#: A reported finding's evidence is replaced with the current evidence.
+UNLINK_EVIDENCE = "MATCH (f:Finding)-[r:EVIDENCE]->(:Value) WHERE f.key IN $keys DELETE r"
 
 LINK_ABOUT = (
     "UNWIND $links AS x "
@@ -406,8 +426,19 @@ LINK_EVIDENCE = (
 
 
 def persist_statements(findings: Sequence[Finding], shipment_ref: str) -> list[tuple[str, dict]]:
-    """Statements replacing the shipment's open ``Finding`` nodes with ``findings`` (FR-15)."""
-    statements: list[tuple[str, dict]] = [(DELETE_OPEN_FINDINGS, {"prefix": f"{shipment_ref}/"})]
+    """Statements resolving unreported open findings and merging ``findings`` open (FR-15)."""
+    keys = [f.key for f in findings]
+    statements: list[tuple[str, dict]] = [
+        (
+            RESOLVE_UNREPORTED_FINDINGS,
+            {
+                "prefix": f"{shipment_ref}/",
+                "keys": keys,
+                "open": m.FINDING_OPEN,
+                "resolved": m.FINDING_RESOLVED,
+            },
+        )
+    ]
     if not findings:
         return statements
     nodes = [
@@ -422,13 +453,14 @@ def persist_statements(findings: Sequence[Finding], shipment_ref: str) -> list[t
     ]
     about = [{"finding": f.key, "value": f.about_key} for f in findings]
     evidence = [{"finding": f.key, "value": k} for f in findings for k in f.evidence_keys]
-    statements.append((MERGE_FINDINGS, {"findings": nodes}))
+    statements.append((MERGE_FINDINGS, {"findings": nodes, "open": m.FINDING_OPEN}))
     statements.append((LINK_ABOUT, {"links": about}))
+    statements.append((UNLINK_EVIDENCE, {"keys": keys}))
     if evidence:
         statements.append((LINK_EVIDENCE, {"links": evidence}))
     return statements
 
 
 def persist_findings(store: GraphStore, findings: Sequence[Finding], shipment_ref: str) -> None:
-    """Replace the shipment's open ``Finding`` nodes in one transaction (SPEC 7.3; FR-15)."""
+    """Write the shipment's findings in one transaction, keeping resolved ones (FR-15)."""
     store.write_tx(persist_statements(findings, shipment_ref))

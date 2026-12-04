@@ -1,10 +1,13 @@
+import dataclasses
 import json
+import re
 import time
 from pathlib import Path
 
 import pytest
 
 from shipset import checks, labels
+from shipset.change import apply_corrections, receive_change
 from shipset.ingest import ingest_fixtures, ingest_shipment
 from shipset.parse import parse_shipment
 from shipset.store import GraphStore
@@ -165,11 +168,38 @@ def test_c3_path_shows_the_total_and_the_differing_lines(built):
         "SHP-003/packing_list/line/2@1",
         "SHP-003/loading_tally/line/2@1",
     )
-    assert "17,579.50 KGS" in finding.message and "Loading Tally: 2." in finding.message
+    assert finding.message == (
+        "Packing List gross weight says 17,561.00 KGS and its lines add up to 17,579.50 KGS; "
+        "lines that differ from the Loading Tally: 2."
+    )
+
+
+def test_c3_total_that_differs_from_matching_lines_names_only_the_sum(store):
+    ingest_shipment(store, parse_shipment(SHIPMENTS / "SHP-001"))
+    store.write_tx(
+        [
+            (
+                "MATCH (v:Value {key: $key}) SET v.raw = $raw, v.norm = $norm",
+                {
+                    "key": "SHP-001/loading_tally/gross_weight_kg@1",
+                    "raw": "4999.00",
+                    "norm": "4999.00",
+                },
+            )
+        ]
+    )
+    (finding,) = [f for f in checks.run_checks(store, "SHP-001") if f.check == "C3"]
+    assert finding.about_key == "SHP-001/loading_tally/gross_weight_kg@1"
+    assert (
+        finding.message
+        == "Loading Tally gross weight says 4999.00, but its lines add up to 4975.00."
+    )
 
 
 def test_finding_key_is_ref_check_and_about_key_without_ref(built):
-    for f in checks.run_checks(built):
+    findings = checks.run_checks(built)
+    assert findings
+    for f in findings:
         assert f.key == f"{f.shipment_ref}/{f.check}/{f.about_key.split('/', 1)[1]}"
 
 
@@ -191,6 +221,21 @@ def test_c4_evidence_is_every_issued_copy_of_the_container_number(built):
 def test_queries_name_one_statement_per_check():
     assert list(checks.QUERIES) == ["C1", "C2", "C3", "C4"]
     assert checks.QUERIES["C1"] == checks.C1_STALE
+
+
+_LITERAL = re.compile(r"'[^']*'|\"[^\"]*\"|\btrue\b|\bfalse\b", re.IGNORECASE)
+
+
+def test_cypher_statements_take_every_value_as_a_parameter():
+    statements = {
+        name: text
+        for name, text in vars(checks).items()
+        if name.isupper() and isinstance(text, str) and re.search(r"\b(MATCH|MERGE)\b", text)
+    }
+    assert {"C1_STALE", "C4_CONTAINER", "MERGE_FINDINGS"} <= set(statements)
+    assert {name: _LITERAL.findall(text) for name, text in statements.items()} == {
+        name: [] for name in statements
+    }
 
 
 FINDING_NODES = (
@@ -240,25 +285,53 @@ def test_persist_findings_twice_leaves_one_node_per_finding(built):
     assert all(len(r["about"]) == 1 for r in rows)
 
 
-def test_persist_findings_replaces_open_findings_and_keeps_resolved_ones(changed):
-    store, change = changed
-    ref = change["shipment"]
-    findings = checks.run_checks(store, ref)
-    checks.persist_findings(store, findings, ref)
-    resolved, still_open = findings[0], findings[1:]
-    store.write_tx(
-        [("MATCH (f:Finding {key: $key}) SET f.status = 'resolved'", {"key": resolved.key})]
+def test_persist_findings_resolves_findings_no_longer_reported_and_keeps_them(store):
+    ingest_shipment(store, parse_shipment(SHIPMENTS / "SHP-005"))
+    conflict, container = checks.run_checks(store, "SHP-005")
+    checks.persist_findings(store, [conflict, container], "SHP-005")
+    checks.persist_findings(store, [container], "SHP-005")
+    rows = {r["props"]["key"]: r for r in _persisted(store, "SHP-005")}
+    assert {k: r["props"]["status"] for k, r in rows.items()} == {
+        "SHP-005/C2/draft_bl/voyage@1": "resolved",
+        "SHP-005/C4/container_seal_notice/container_no@1": "open",
+    }
+    kept = rows["SHP-005/C2/draft_bl/voyage@1"]
+    assert kept["about"] == ["SHP-005/draft_bl/voyage@1"]
+    assert kept["evidence"] == ["SHP-005/shipping_instruction/voyage@1"]
+    assert kept["props"]["message"] == conflict.message
+
+
+def test_persist_findings_merges_on_key_and_sets_current_properties_open(store):
+    ingest_shipment(store, parse_shipment(SHIPMENTS / "SHP-005"))
+    conflict, _ = checks.run_checks(store, "SHP-005")
+    checks.persist_findings(store, [conflict], "SHP-005")
+    checks.persist_findings(store, [], "SHP-005")
+    again = dataclasses.replace(
+        conflict,
+        message="Draft B/L voyage number differs.",
+        expected=None,
+        evidence_keys=("SHP-005/booking_confirmation/voyage@1",),
     )
-    checks.persist_findings(store, still_open[:1], ref)
-    rows = {r["props"]["key"]: r["props"]["status"] for r in _persisted(store, ref)}
-    assert rows == {resolved.key: "resolved", still_open[0].key: "open"}
+    checks.persist_findings(store, [again], "SHP-005")
+    (row,) = _persisted(store, "SHP-005")
+    assert row["props"] == {
+        "key": "SHP-005/C2/draft_bl/voyage@1",
+        "check": "C2",
+        "severity": "error",
+        "message": "Draft B/L voyage number differs.",
+        "status": "open",
+    }
+    assert row["about"] == ["SHP-005/draft_bl/voyage@1"]
+    assert row["evidence"] == ["SHP-005/booking_confirmation/voyage@1"]
 
 
-def test_persist_statements_leave_other_shipments_alone(built):
-    checks.persist_findings(built, checks.run_checks(built, "SHP-005"), "SHP-005")
-    checks.persist_findings(built, [], "SHP-003")
-    assert _persisted(built, "SHP-003") == []
-    assert len(_persisted(built, "SHP-005")) == 2
+def test_persist_statements_leave_other_shipments_alone(store):
+    for ref in ("SHP-003", "SHP-005"):
+        ingest_shipment(store, parse_shipment(SHIPMENTS / ref))
+        checks.persist_findings(store, checks.run_checks(store, ref), ref)
+    checks.persist_findings(store, [], "SHP-003")
+    assert {r["props"]["status"] for r in _persisted(store, "SHP-003")} == {"resolved"}
+    assert [r["props"]["status"] for r in _persisted(store, "SHP-005")] == ["open", "open"]
 
 
 def test_change_makes_c1_report_exactly_the_stale_set(changed):
@@ -273,7 +346,9 @@ def test_change_makes_c1_report_exactly_the_stale_set(changed):
 def test_c1_expected_is_the_new_source_value_in_the_stale_documents_format(changed):
     store, change = changed
     new = {c["field"]: c["new"] for c in change["changed_fields"]}
-    for f in checks.run_checks(store, change["shipment"]):
+    findings = checks.run_checks(store, change["shipment"])
+    assert findings
+    for f in findings:
         fmt = labels.format_of(f.document_type, f.field)
         assert f.expected == labels.render_value(fmt, new[f.field])
         assert f.evidence_keys == (f"{change['shipment']}/{change['document_type']}/{f.field}@2",)
@@ -305,6 +380,40 @@ class _ReadOnly:
 
 def test_run_checks_needs_only_a_read_method(built):
     assert checks.run_checks(_ReadOnly(built), "SHP-003") == checks.run_checks(built, "SHP-003")
+
+
+def _change_shp005_voyage(store, *, correct=True):
+    """SHP-005 booking voyage V104E -> V999E, then (by default) its corrections (SPEC 7.7)."""
+    ingest_shipment(store, parse_shipment(SHIPMENTS / "SHP-005"))
+    text = (SHIPMENTS / "SHP-005" / "booking_confirmation.txt").read_text(encoding="utf-8")
+    assert "Voyage: V104E" in text
+    receive_change(store, "SHP-005", text.replace("Voyage: V104E", "Voyage: V999E"))
+    if correct:
+        apply_corrections(store, "SHP-005")
+
+
+def test_a_stale_value_that_also_conflicts_is_reported_by_c1_only(store):
+    _change_shp005_voyage(store, correct=False)
+    stale = "SHP-005/shipping_instruction/voyage@1"
+    assert stale in {f.about_key for f in checks.check_conflicts(store, "SHP-005")}
+    assert [f.check for f in checks.run_checks(store, "SHP-005") if f.about_key == stale] == ["C1"]
+
+
+def test_conflict_with_a_corrected_upstream_value_is_still_reported(store):
+    _change_shp005_voyage(store)
+    findings = checks.run_checks(store, "SHP-005")
+    assert sorted((f.check, f.document_type, f.field) for f in findings) == [
+        ("C2", "draft_bl", "voyage"),
+        ("C4", "container_seal_notice", "container_no"),
+    ]
+    (conflict,) = [f for f in findings if f.check == "C2"]
+    assert (conflict.about_key, conflict.says, conflict.expected) == (
+        "SHP-005/draft_bl/voyage@1",
+        "V140E",
+        "V999E",
+    )
+    assert conflict.evidence_keys == ("SHP-005/shipping_instruction/voyage@2",)
+    _assert_paths_exist(store, [conflict])
 
 
 def test_two_source_documents_that_differ_give_one_finding_about_the_later_one(store):
