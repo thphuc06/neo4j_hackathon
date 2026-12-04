@@ -276,6 +276,24 @@ def render_ask(result: dict) -> str:
     return "\n".join(lines)
 
 
+def _print_ask_event(event: dict) -> None:
+    if event["type"] == "plan":
+        text = " ".join(event["text"].split())
+        print(f"Turn {event['turn']} plan: {text}", flush=True)
+    elif event["type"] == "step_end":
+        arguments = event["arguments"]
+        if event["tool"] == "run_cypher":
+            main = " ".join(event.get("purpose", arguments.get("cypher", "")).split())
+        else:
+            main = ", ".join(f"{name}={json.dumps(value)}" for name, value in arguments.items())
+        detail = f" ({main})" if main else ""
+        print(
+            f"Turn {event['turn']} {event['tool']}{detail}: {event['status']}, "
+            f"{event['row_count']} rows, {event['ms']} ms",
+            flush=True,
+        )
+
+
 def cmd_ask(args: argparse.Namespace) -> int:
     """Ask a question with the optional Ask engine (FR-17); exit 2 with one line if unavailable."""
     from shipset import ask
@@ -290,9 +308,10 @@ def cmd_ask(args: argparse.Namespace) -> int:
         print(f"error: {target} not found; run `python -m shipset build` first", file=sys.stderr)
         return 2
     store = GraphStore(str(target), read_only=True)
-    engine = ask.AskEngine(store, target)
+    engine = ask.AskEngine(store, target, mode=args.mode)
+    on_event = _print_ask_event if args.mode == "agent" and not args.json else None
     try:
-        result = engine.ask(args.question, args.ref)
+        result = engine.ask(args.question, args.ref, on_event=on_event)
     except ask.AskUnavailable as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
@@ -337,6 +356,7 @@ def build_parser() -> argparse.ArgumentParser:
     ask_parser = sub.add_parser("ask", help="ask Claude a read-only question (optional extra)")
     ask_parser.add_argument("question")
     ask_parser.add_argument("--ref", metavar="REF", help="shipment open on the page, e.g. SHP-001")
+    ask_parser.add_argument("--mode", choices=("agent", "router"), default="agent")
     ask_parser.add_argument("--json", action="store_true", help="print the Ask JSON")
     ask_parser.add_argument("--store", metavar="PATH", help="store to read (default data/store)")
     ask_parser.set_defaults(func=cmd_ask)

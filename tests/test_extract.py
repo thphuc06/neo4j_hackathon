@@ -112,7 +112,7 @@ def test_fixture_email_gives_the_expected_proposals(graph, case):
     client = FakeClient(response(case["model_response"]))
     result = extract_change(graph, case["ref"], email(case["file"]), client=client)
     assert projection(result) == case["expected"]
-    assert result["model"] == "claude-haiku-5-5"
+    assert result["model"] == "claude-sonnet-5-5"
     assert result["usage"] == {
         "input_tokens": 120,
         "output_tokens": 45,
@@ -152,7 +152,8 @@ def test_the_call_asks_for_structured_output_with_low_effort(graph):
     extract_change(graph, case["ref"], text, client=client)
     (call,) = client.calls
     refs = [f"SHP-00{n}" for n in range(1, 7)]
-    assert call["model"] == "claude-haiku-5-5"
+    assert call["model"] == "claude-sonnet-5-5"
+    assert call["thinking"] == {"type": "between_tools"}
     assert call["output_config"] == {
         "format": {"type": "json_schema", "schema": extract.build_schema(refs)},
         "effort": "low",
@@ -598,7 +599,7 @@ def test_status_without_the_extra(monkeypatch):
     assert state == {
         "available": False,
         "reason": "no_extra",
-        "model": "claude-haiku-5-5",
+        "model": "claude-sonnet-5-5",
         "provider": "Anthropic",
     }
 
@@ -627,7 +628,7 @@ def test_status_model_follows_the_environment(monkeypatch):
     monkeypatch.setenv("SHIPSET_ASK_MODEL", "claude-other-2")
     assert extract.status()["model"] == "claude-other-2"
     monkeypatch.setenv("SHIPSET_ASK_MODEL", "  ")
-    assert extract.status()["model"] == "claude-haiku-5-5"
+    assert extract.status()["model"] == "claude-sonnet-5-5"
 
 
 @pytest.mark.parametrize("missing", ["no_extra", "no_key"])

@@ -127,6 +127,7 @@ class FakeClient:
 
 
 def engine_for(store, client, **kw):
+    kw.setdefault("mode", "router")
     return ask.AskEngine(store, store.path, client=client, **kw)
 
 
@@ -199,7 +200,7 @@ def test_status_reasons(monkeypatch):
     assert state == {
         "available": False,
         "reason": "no_extra",
-        "model": "claude-haiku-5-5",
+        "model": "claude-sonnet-5-5",
         "provider": "Anthropic",
     }
     monkeypatch.setattr(ask, "_missing_extra", lambda: False)
@@ -226,10 +227,10 @@ def test_status_without_the_relate_binary_is_still_available(monkeypatch):
 
 
 def test_status_model_follows_the_environment(monkeypatch):
-    monkeypatch.setenv(ask.MODEL_ENV, "claude-sonnet-5-5")
-    assert ask.status()["model"] == "claude-sonnet-5-5"
-    monkeypatch.setenv(ask.MODEL_ENV, "  ")
+    monkeypatch.setenv(ask.MODEL_ENV, "claude-haiku-5-5")
     assert ask.status()["model"] == "claude-haiku-5-5"
+    monkeypatch.setenv(ask.MODEL_ENV, "  ")
+    assert ask.status()["model"] == "claude-sonnet-5-5"
 
 
 def test_status_reports_no_extra_when_a_package_cannot_be_imported(monkeypatch):
@@ -617,7 +618,7 @@ def test_template_route_runs_the_tool_then_one_cited_answer(changed):
         "output_tokens": 90,
         "cache_read_input_tokens": 0,
     }
-    assert result["model"] == "claude-haiku-5-5"
+    assert result["model"] == "claude-sonnet-5-5"
     assert isinstance(result["elapsed_ms"], int) and result["elapsed_ms"] >= 0
     assert json.loads(json.dumps(result)) == result
     assert len(client.calls) == 2
@@ -627,7 +628,7 @@ def test_the_router_request_matches_the_verified_shape(changed):
     client = FakeClient(*explain_script())
     engine_for(changed, client).ask("Why is the draft B/L seal number wrong?", "SHP-001")
     call = client.calls[0]
-    assert call["model"] == "claude-haiku-5-5"
+    assert call["model"] == "claude-sonnet-5-5"
     assert call["tool_choice"] == {"type": "auto"}
     assert call["output_config"] == {"effort": "low"}
     assert [t["name"] for t in call["tools"]][-2:] == ["text_to_cypher", "cannot_answer"]
@@ -1016,6 +1017,7 @@ def test_one_repair_after_a_database_error(pristine):
     assert len(client.calls) == 4  # router, two attempts, answer
 
 
+@needs_extra
 def test_a_fallback_answer_that_pastes_result_lines_is_asked_for_again(pristine):
     pasted = "Four.\ndocument_key: SHP-004/packing_list\nline_items: 4"
     engine, client, _ = fallback_engine(
@@ -1036,6 +1038,7 @@ def test_a_fallback_answer_that_pastes_result_lines_is_asked_for_again(pristine)
     assert ask.COPIED_RETRY not in client.calls[2]["messages"][0]["content"][-1]["text"]
 
 
+@needs_extra
 def test_the_answer_retry_never_takes_the_fallback_past_five_calls(pristine):
     def handler(query):
         if "nonsense" in query:
@@ -1596,10 +1599,18 @@ class StubEngine:
 
     def __init__(self, store, path, **kw):
         self.store, self.path, self.asked, self.closed = store, path, [], False
+        self.mode = kw["mode"]
         StubEngine.created.append(self)
 
-    def ask(self, question, ref=None):
+    def ask(self, question, ref=None, *, on_event=None):
         self.asked.append((question, ref))
+        if on_event:
+            on_event({"type": "plan", "turn": 1, "text": "I’ll look up the seal."})
+            on_event({
+                "type": "step_end", "turn": 1, "tool": "explain_finding",
+                "arguments": {"finding_key": SEAL_FINDING}, "status": "ok", "row_count": 1,
+                "ms": 15,
+            })
         return canned_result(question=question, ref=ref)
 
     def close(self):
@@ -1620,7 +1631,10 @@ def test_cli_prints_the_answer_and_closes_the_engine(cli_ready, capsys):
     assert main(["ask", "Why?", "--ref", "SHP-001"]) == 0
     out = capsys.readouterr().out
     assert "The draft B/L says X[1]" in out
+    assert out.index("Turn 1 plan") < out.index("Turn 1 explain_finding") < out.index("Route:")
+    assert "ok, 1 rows, 15 ms" in out
     (engine,) = StubEngine.created
+    assert engine.mode == "agent"
     assert engine.asked == [("Why?", "SHP-001")] and engine.closed
     assert Path(engine.path) == cli_ready
 
@@ -1634,10 +1648,18 @@ def test_cli_json_prints_the_ask_json(cli_ready, capsys):
     assert list(printed)[:3] == ["question", "ref", "status"]
 
 
+def test_cli_accepts_router_mode_without_agent_trace(cli_ready, capsys):
+    from shipset.cli import main
+
+    assert main(["ask", "Why?", "--mode", "router"]) == 0
+    assert StubEngine.created[0].mode == "router"
+    assert capsys.readouterr().out.startswith("Route:")
+
+
 def test_cli_exit_codes(cli_ready, capsys, monkeypatch, tmp_path):
     from shipset.cli import main
 
-    def failing(self, question, ref=None):
+    def failing(self, question, ref=None, *, on_event=None):
         return canned_result(status="error", answer={"text": "boom", "segments": []})
 
     monkeypatch.setattr(StubEngine, "ask", failing)
@@ -1645,7 +1667,7 @@ def test_cli_exit_codes(cli_ready, capsys, monkeypatch, tmp_path):
     assert main(["ask", "Why?", "--store", str(tmp_path / "missing")]) == 2
     assert len(capsys.readouterr().err.splitlines()) == 1
 
-    def unavailable(self, question, ref=None):
+    def unavailable(self, question, ref=None, *, on_event=None):
         raise ask.AskUnavailable("no_key")
 
     monkeypatch.setattr(StubEngine, "ask", unavailable)

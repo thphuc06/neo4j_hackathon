@@ -241,3 +241,26 @@ Owner's decision: Ask becomes an agent (the model plans and calls tools; code ke
 - Streaming (`client.messages.stream`): the first event came after 1.1–1.6 s; block starts were `text`, then `tool_use`.
 - The answer used Markdown (bold, bullet lists) and two connective sentences without a citation; the agent system prompt asks for plain sentences.
 - Cost of the probe: about 3,600 input, 700 output and 3,600 cache-read tokens, under US$0.02.
+
+## 12. Live review of WP 7I: agent mode on Sonnet 5.5 (2026-12-04)
+
+A copy of `data/store` with the SHP-001 seal change applied; one `AskEngine` (default agent mode, `claude-sonnet-5-5`, effort low, `thinking: between_tools`). Times are wall-clock per question; "first step" is when the first `plan`/`step_start` event arrived.
+
+| Question (ref) | Mode | What the agent did | Status | First step ms | Total ms | Tokens in / out / cache read |
+|---|---|---|---|---|---|---|
+| Why is the draft B/L seal number wrong? (SHP-001) | agent | turn 1: `explain_finding(SHP-001/C1/draft_bl/seal_no@1)` | answered; names CHG-0001, the clerk, the copy chain | 8907 (cold) | 15044 | 1448 / 317 / 0 |
+| Which shipments are blocked, and what has to be re-issued for each? | agent | turn 1: `readiness(all)`; turn 2: `reissue_list` for SHP-001, SHP-003, SHP-005 in parallel | answered; three blocked, every document and value | 1586 | 8993 | 4653 / 771 / 30098 |
+| Which documents copy the seal number of SHP-001, and which of them are stale? (SHP-001) | agent | `copies_of(SHP-001, container_seal_notice, seal_no)` | answered; five stale copies, source revision 2 | 2435 | 6123 | 1681 / 397 / 19802 |
+| How many line items does SHP-004's packing list have, and how many cartons in total? | agent | `run_cypher` with `count` and `sum` | answered; 4 lines, 1140 cartons | 3424 | 6204 | 587 / 254 / 19802 |
+| Which shipments have a commercial invoice gross weight above 5000 kg? | agent | `run_cypher` | answered; SHP-002 to SHP-006 with weights, SHP-001 below at 4975 kg | 2674 | 5770 | 2948 / 501 / 19802 |
+| What is the freight rate to Rotterdam? | agent | `cannot_answer` | out_of_scope | 2901 | 2902 | 104 / 98 / 9506 |
+| Why is the draft B/L seal number wrong? (SHP-001) | router | `explain_finding` | answered | 2387 | 4682 | 2000 / 440 / 0 |
+
+- Planning was the model's own: a sequential step (readiness of all) followed by a parallel turn (three re-issue lists), with a one-sentence plan before each turn.
+- A repeat of the first question, warm: 6614 ms; three of four sentences cited (source revision 2, the copy chain, the stale copy); the last sentence ("needs to be re-issued") carried no citation and is shown greyed in the UI.
+- The agent drops only the finding-key block (not a graph value) from tool results; every value, source and chain block reaches the model.
+- Sonnet 5.5 still writes `**bold**` labels and `- ` bullets for multi-shipment lists despite the prompt; SPEC §7.9 now has the card render that subset safely (7J).
+- Cold start: the first question of a fresh engine paid the cache write (first step 8.9 s, over NFR-12's 6 s); every later question read about 20k–30k cached tokens.
+- `relate serve` ran as one child and none was left after `close()`.
+
+Email extraction on Sonnet 5.5 (`python -m shipset.extract --store <copy> --all`, structured output with `thinking: between_tools`): 5 of 5 match `fixtures/emails/expected.json` (seal RS47882505; vessel MEKONG DAWN and voyage V185E; tally totals and line 1; nothing for the no-action email; RS30417766 with the SHP-005 mismatch noted). About 1,750–1,830 input and 74–251 output tokens per email.

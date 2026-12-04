@@ -31,7 +31,7 @@ from shipset.normalize import normalize
 from shipset.store import GraphStore
 
 PROVIDER = "Anthropic"
-DEFAULT_MODEL = "claude-haiku-5-5"
+DEFAULT_MODEL = "claude-sonnet-5-5"
 MODEL_ENV = "SHIPSET_ASK_MODEL"
 KEY_ENV = "ANTHROPIC_API_KEY"
 API_BASE_URL = "https://api.anthropic.com"
@@ -184,8 +184,16 @@ class ExtractUnavailable(ExtractError):
 
 
 def configured_model() -> str:
-    """The model name: ``SHIPSET_ASK_MODEL`` when set, otherwise ``claude-haiku-5-5``."""
+    """The model name: ``SHIPSET_ASK_MODEL`` when set, otherwise ``claude-sonnet-5-5``."""
     return os.environ.get(MODEL_ENV, "").strip() or DEFAULT_MODEL
+
+
+def _thinking_for(model: str) -> dict | None:
+    if model.startswith("claude-sonnet-5-5"):
+        return {"type": "between_tools"}
+    if model.startswith("claude-haiku-5-5"):
+        return {"type": "disabled"}
+    return None
 
 
 def status() -> dict:
@@ -275,6 +283,8 @@ def _clean_email(text: str) -> str:
 
 
 def _call_model(client: Any, model: str, refs: list[str], email: str) -> Any:
+    thinking = _thinking_for(model)
+    options = {"thinking": thinking} if thinking is not None else {}
     try:
         return client.messages.create(
             model=model,
@@ -285,6 +295,7 @@ def _call_model(client: Any, model: str, refs: list[str], email: str) -> Any:
                 "format": {"type": "json_schema", "schema": build_schema(refs)},
                 "effort": "low",
             },
+            **options,
         )
     except ExtractError:
         raise

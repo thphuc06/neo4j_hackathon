@@ -447,14 +447,14 @@ Answer card: a "not cited" tag marks only a whole sentence with no citation; a c
 SPEC §7.10.2 and §7.10.3. New `ask_agent.py` with `agent_tools(store)` and `run_agent(...)`; `AskEngine(..., mode="agent")` default, `mode="router"` runs the existing v2 path unchanged; `ask(question, ref, *, on_event=None)` emits events in both modes. `thinking_for(model)`; default model `claude-sonnet-5-5` in `ask.py` and `extract.py`, both using `thinking_for`. Reuse, do not copy: `validate_cypher`, `inject_limit`, `_unrecognized`, `empty_feedback`, `schema_from_store`, `example_texts`, `build_search_results`, `segments_of`, `copies_result_lines`, `_Usage`, `_create`, the `Reader`, `search.search_values`, `ask_tools.run_tool`/`tool_definitions`. CLI: `--mode agent|router`, prints steps as events arrive.
 
 Acceptance:
-- [ ] Fake-client tests: one-tool question in 2 model calls; a turn with several parallel `tool_use` blocks gets one user message with one `tool_result` each, in order; a dependent second turn; `run_cypher` error → `is_error` result → repaired call; `run_cypher` with zero rows carries the direction hint; `cannot_answer` → `out_of_scope`; a final answer with no tool call in the run → `out_of_scope`; all tools empty → `no_rows` with suggestions and the model's text not shown; budget of 6 model calls and 16 tool calls enforced; `max_tokens` → not shown; pasted result lines → one reminder turn; citations of unknown sources dropped
-- [ ] `tool_result` content is `search_result` blocks whose `source` values are node keys; assistant content is appended unchanged (a thinking block from the fake survives into the next request)
-- [ ] Events: the exact §7.10.3 sequence for a two-turn run, and for router mode
-- [ ] `thinking_for`: Sonnet 5.5 `between_tools`, Haiku 5.5 `disabled`, other models omitted; no request carries `tool_choice` other than auto
-- [ ] Router mode: every existing `tests/test_ask.py` test still passes with `mode="router"`
-- [ ] A fake `run_cypher` with `CREATE`, `CALL`, `;`, a comment or `LOAD CSV` never reaches the driver
-- [ ] No test calls the real API; `pytest -q` green with the extra absent; ruff clean
-- [ ] Live (reviewer): the §11 item 10 questions on Sonnet 5.5, results in `research/ask-and-insight.md`
+- [x] Fake-client tests: one-tool question in 2 model calls; a turn with several parallel `tool_use` blocks gets one user message with one `tool_result` each, in order; a dependent second turn; `run_cypher` error → `is_error` result → repaired call; `run_cypher` with zero rows carries the direction hint; `cannot_answer` → `out_of_scope`; a final answer with no tool call in the run → `out_of_scope`; all tools empty → `no_rows` with suggestions and the model's text not shown; budget of 6 model calls and 16 tool calls enforced; `max_tokens` → not shown; pasted result lines → one reminder turn; citations of unknown sources dropped
+- [x] `tool_result` content is `search_result` blocks whose `source` values are node keys; assistant content is appended unchanged (a thinking block from the fake survives into the next request)
+- [x] Events: the exact §7.10.3 sequence for a two-turn run, and for router mode
+- [x] `thinking_for`: Sonnet 5.5 `between_tools`, Haiku 5.5 `disabled`, other models omitted; no request carries `tool_choice` other than auto
+- [x] Router mode: every existing `tests/test_ask.py` test still passes with `mode="router"`
+- [x] A fake `run_cypher` with `CREATE`, `CALL`, `;`, a comment or `LOAD CSV` never reaches the driver
+- [x] No test calls the real API; `pytest -q` green with the extra absent; ruff clean
+- [x] Live (reviewer): the §11 item 10 questions on Sonnet 5.5, results in `research/ask-and-insight.md` (2026-12-04, §12: six agent questions and the router baseline, plus email extraction 5/5 on Sonnet 5.5)
 
 ### 7J Agent trace: API stream and web
 

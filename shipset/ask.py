@@ -1,4 +1,4 @@
-"""Optional Ask engine v2: a router, template tools, a checked text-to-Cypher fallback, citations.
+"""Optional Ask engine with agent and router modes, read-only tools and cited answers.
 
 SPEC 7.10, FR-17 and FR-19. The only module with the optional ``anthropic``, ``neo4j`` and
 ``neo4j-graphrag`` extra, and the only one that needs the user's own ``ANTHROPIC_API_KEY``. Nothing
@@ -6,7 +6,8 @@ else imports it at module level (SPEC 7.2); ``api.py`` and ``cli.py`` import it 
 that needs it. The extra is imported lazily too, so ``import shipset.ask`` and ``status()`` work
 without it and without a key.
 
-One question goes through three steps:
+In agent mode the model plans and calls tools until it can give a cited answer. Router mode
+uses three fixed steps:
 
 1. **Router.** One Messages call with strict tools: the eleven template tools of
    ``shipset.ask_tools``, ``text_to_cypher`` and ``cannot_answer``. Arguments are grounded by
@@ -20,7 +21,7 @@ One question goes through three steps:
 3. **Answer.** Only when there are rows: one ``search_result`` block per row, ``source`` = the
    row's node key, citations enabled. The response's citations become ``segments[].cites``.
 
-No rows means no model call, and an out-of-scope question gets a fixed sentence. The key is read
+No rows means a fixed answer, as does an out-of-scope question. The key is read
 from the environment only; it is never logged, returned, or passed to the Relate child process.
 """
 
@@ -39,14 +40,17 @@ import threading
 import time
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from shipset import ask_tools
 from shipset import models as m
 from shipset.checks import DOCUMENT_NAMES, FIELD_NAMES
 
+if TYPE_CHECKING:
+    from shipset.ask_agent import _Agent
+
 PROVIDER = "Anthropic"
-DEFAULT_MODEL = "claude-haiku-5-5"
+DEFAULT_MODEL = "claude-sonnet-5-5"
 MODEL_ENV = "SHIPSET_ASK_MODEL"
 KEY_ENV = "ANTHROPIC_API_KEY"
 API_BASE_URL = "https://api.anthropic.com"
@@ -66,7 +70,7 @@ GENERATE_MAX_TOKENS = 2048
 #: Room for the answer and for the thinking Haiku 5.5 may still do on a hard set of results
 #: (seen live: about 1,000 tokens of thinking with ``thinking`` disabled).
 ANSWER_MAX_TOKENS = 2048
-CLIENT_TIMEOUT_S = 30.0
+CLIENT_TIMEOUT_S = 60.0
 #: Generation attempts per question: the first and at most two repairs (SPEC NFR-13: five model
 #: calls at most on the fallback route, which are the router, three attempts and the answer).
 MAX_ATTEMPTS = 3
@@ -83,9 +87,6 @@ MAX_GROUP_KEYS = 8  # keys of one list cell that get a search result of their ow
 FEEDBACK_LIMIT = 600
 
 CACHE = {"type": "ephemeral"}
-#: Adaptive thinking is the model default and cost about a thousand output tokens (seconds) per
-#: call in the live check; routing, writing Cypher and quoting rows need none.
-THINKING = {"type": "disabled"}
 #: Where the static head of the generation prompt ends; the question and feedback follow it.
 PROMPT_MARKER = "\n=== QUESTION ===\n"
 
@@ -348,8 +349,17 @@ def inject_limit(query: str, limit: int = MAX_ROWS) -> str:
 
 
 def configured_model() -> str:
-    """The model name: ``SHIPSET_ASK_MODEL`` when set, otherwise ``claude-haiku-5-5``."""
+    """The model name: ``SHIPSET_ASK_MODEL`` when set, otherwise ``claude-sonnet-5-5``."""
     return os.environ.get(MODEL_ENV, "").strip() or DEFAULT_MODEL
+
+
+def thinking_for(model: str) -> dict | None:
+    """Return the model-specific thinking setting, if one has been verified."""
+    if model.startswith("claude-sonnet-5-5"):
+        return {"type": "between_tools"}
+    if model.startswith("claude-haiku-5-5"):
+        return {"type": "disabled"}
+    return None
 
 
 def _missing_extra() -> bool:
@@ -379,7 +389,7 @@ def status() -> dict:
     """Return ``{available, reason, model, provider}``; never the key (SPEC 7.5, 7.10).
 
     ``reason`` is ``no_extra``, ``no_key``, ``no_relate_binary`` or ``ok``. The Relate binary is
-    needed by the fallback route only, so ``no_relate_binary`` keeps ``available`` true.
+    needed for generated Cypher, so ``no_relate_binary`` keeps ``available`` true.
     """
     if _missing_extra():
         reason = REASON_NO_EXTRA
@@ -449,6 +459,9 @@ class _Usage:
 
 def _create(client: Any, usage: _Usage, **kwargs: Any) -> Any:
     """One Messages call, counted; a failure becomes ``ModelCallFailed`` with no request text."""
+    thinking = thinking_for(kwargs["model"])
+    if thinking is not None:
+        kwargs["thinking"] = thinking
     try:
         response = client.messages.create(**kwargs)
     except AskError:
@@ -483,7 +496,7 @@ ROUTER_SYSTEM = (
 ANSWER_SYSTEM = ANSWER_RULES + "\n" + GLOSSARY
 
 
-def _strict_tool(name: str, description: str, prop: str, help_text: str) -> dict:
+def _strict_tool(name: str, description: str, properties: dict) -> dict:
     return {
         "name": name,
         "description": description,
@@ -491,8 +504,8 @@ def _strict_tool(name: str, description: str, prop: str, help_text: str) -> dict
         "input_schema": {
             "type": "object",
             "additionalProperties": False,
-            "required": [prop],
-            "properties": {prop: {"type": "string", "description": help_text}},
+            "required": list(properties),
+            "properties": properties,
         },
     }
 
@@ -502,15 +515,15 @@ TEXT_TO_CYPHER_TOOL = _strict_tool(
     "Use when the user asks about the graph's data and no other tool covers it: counts, lists "
     "across shipments, vessels, parties, products, containers or line items. A read-only Cypher "
     "query is generated and checked against the database.",
-    "question",
-    "The user's question, restated on its own.",
+    {"question": {"type": "string", "description": "The user's question, restated on its own."}},
 )
 CANNOT_ANSWER_TOOL = _strict_tool(
     CANNOT_ANSWER,
     "Use when the question is not about the shipment documents in the graph, or needs facts the "
     "graph does not hold: freight rates, prices, legal advice, small talk, writing tasks.",
-    "reason",
-    "One short sentence on why the graph cannot answer.",
+    {"reason": {
+        "type": "string", "description": "One short sentence on why the graph cannot answer.",
+    }},
 )
 
 
@@ -1015,6 +1028,20 @@ def _unrecognized(summary: Any) -> list[str]:
     ]
 
 
+def _explain(driver: Any, cypher: str) -> None:
+    _, summary, _ = driver.execute_query("EXPLAIN " + cypher, routing_=_read_control())
+    if getattr(summary, "query_type", "r") != "r":
+        raise AskError(NOT_READ_ONLY)
+    unknown = _unrecognized(summary)
+    if unknown:
+        raise AskError(" ".join(dict.fromkeys(unknown)))
+
+
+def _query_rows(records: Any) -> list[dict]:
+    rows = [json.loads(json.dumps(record.data(), default=str)) for record in records]
+    return [row for row in rows if not _blank_row(row)]
+
+
 # --- The model that writes Cypher ------------------------------------------------------------
 
 
@@ -1054,7 +1081,6 @@ class QueryModel:
             model=self.model,
             max_tokens=GENERATE_MAX_TOKENS,
             system=GENERATOR_SYSTEM,
-            thinking=THINKING,
             output_config={"effort": "low"},
             messages=[{"role": "user", "content": content}],
         )
@@ -1250,25 +1276,76 @@ def _fixed_answer(text: str) -> dict:
     return {"text": text, "segments": [{"text": text, "cites": []}]}
 
 
+def _emit(on_event: Any, event_type: str, **fields: Any) -> None:
+    if on_event is not None:
+        try:
+            on_event({"type": event_type, **fields})
+        except Exception:
+            pass
+
+
+def _tool_step(info: dict, result: dict, status: str, started: float, error: str = "") -> dict:
+    step = {**info, "kind": "tool"}
+    if result.get("cypher"):
+        step["cypher"] = result["cypher"]
+    rows = result["rows"]
+    step.update(
+        status=status,
+        rows=rows[:MAX_ROWS],
+        row_count=len(rows),
+        node_keys=result["node_keys"],
+        path_keys=result["path_keys"],
+    )
+    if error:
+        step["error"] = error
+    step["ms"] = int(round((time.perf_counter() - started) * 1000))
+    return step
+
+
+@contextmanager
+def _router_step(on_event: Any, out: dict, tool: str, arguments: dict):
+    if on_event is None:
+        yield
+        return
+    info = {"n": 1, "turn": 1, "tool": tool, "arguments": arguments}
+    _emit(on_event, "step_start", **info)
+    started = time.perf_counter()
+    try:
+        yield
+    except Exception as exc:
+        error = (
+            str(exc) if isinstance(exc, AskError) else ASK_FAILED.format(kind=type(exc).__name__)
+        )
+        _emit(on_event, "step_end", **_tool_step(info, out, "error", started, error))
+        raise
+    else:
+        status = {"error": "error", "no_rows": "empty"}.get(out["status"], "ok")
+        error = out["answer"]["text"] if status == "error" else ""
+        _emit(on_event, "step_end", **_tool_step(info, out, status, started, error))
+
+
 class AskEngine:
     """Answers questions about the graph (SPEC 7.5, 7.10); one per app, shared by its threads.
 
     ``store`` is a ``GraphStore`` (read through only); ``store_path`` is where Relate serves it
     from. ``client`` is injectable (tests pass a fake with ``messages.create``); a real Anthropic
     client is built from the environment key only when it is ``None`` and a question arrives.
-    The Bolt reader starts on the first fallback question and is guarded by a lock.
+    The Bolt reader starts on the first generated query and is guarded by a lock.
     """
 
     def __init__(
-        self, store: Any, store_path: Any, *, client: Any = None, model: str | None = None
+        self, store: Any, store_path: Any, *, client: Any = None, model: str | None = None,
+        mode: str = "agent",
     ) -> None:
         self.store = store
         self.store_path = str(store_path)
         self.model = model or configured_model()
+        self.mode = mode
         self._client = client
         self._lock = threading.RLock()
         self._reader: Any = None
         self._schema: str | None = None
+        self._agent: _Agent | None = None
         self._closed = False
 
     # -- lifecycle --------------------------------------------------------------------------
@@ -1315,7 +1392,7 @@ class AskEngine:
             return self._ensure_reader()
 
     def restart_reader(self) -> None:
-        """Stop the Bolt reader now; the next fallback question starts a new one.
+        """Stop the Bolt reader now; the next generated query starts a new one.
 
         Call it before the store is rebuilt or after ``/api/reset`` so the reader never serves
         the deleted store; calling it twice, or before a reader exists, is harmless.
@@ -1335,23 +1412,28 @@ class AskEngine:
 
     # -- one question -----------------------------------------------------------------------
 
-    def ask(self, question: str, ref: str | None = None) -> dict:
-        """Route, run and answer one question; returns Ask JSON (SPEC 7.10).
+    def ask(
+        self, question: str, ref: str | None = None, *, mode: str | None = None,
+        on_event: Any = None,
+    ) -> dict:
+        """Answer one question as Ask JSON, optionally reporting trace events as they happen."""
+        with self._lock:
+            return self._ask(question, ref, self.mode if mode is None else mode, on_event)
 
-        Raises ``AskUnavailable`` when no client can be built (extra missing or no key).
-        """
+    def _ask(self, question: str, ref: str | None, mode: str, on_event: Any) -> dict:
         started = time.perf_counter()
         question = (question or "").strip()
         usage = _Usage()
+        agent_mode = mode == "agent"
         out: dict[str, Any] = {
             "question": question,
             "ref": ref,
             "status": "error",
-            "route": "refused",
+            "route": "agent" if agent_mode else "refused",
             "tool": None,
             "arguments": {},
-            "cypher": "",
-            "params": {},
+            "cypher": None if agent_mode else "",
+            "params": None if agent_mode else {},
             "rows": [],
             "node_keys": [],
             "path_keys": [],
@@ -1360,7 +1442,11 @@ class AskEngine:
             "model": None,
             "usage": None,
             "elapsed_ms": 0,
+            "mode": mode,
         }
+        if agent_mode:
+            out["steps"] = []
+        _emit(on_event, "start", question=question, ref=ref, mode=mode, model=self.model)
         try:
             if not question:
                 self._fail(out, EMPTY_QUESTION)
@@ -1368,8 +1454,19 @@ class AskEngine:
                 self._fail(out, QUESTION_TOO_LONG.format(limit=MAX_QUESTION_CHARS))
             else:
                 client = self._get_client()
-                self._run(client, usage, out, question, ref)
-        except AskUnavailable:
+                if agent_mode:
+                    from shipset.ask_agent import _Agent
+
+                    if self._agent is None:
+                        self._agent = _Agent(self.store)
+                    out.update(self._agent.run_agent(
+                        client=client, model=self.model, reader=self._fresh_reader,
+                        question=question, ref=ref, usage=usage, on_event=on_event,
+                    ))
+                else:
+                    self._run(client, usage, out, question, ref, on_event)
+        except AskUnavailable as exc:
+            _emit(on_event, "error", error="ask_unavailable", detail=exc.reason)
             raise
         except AskError as exc:
             self._fail(out, str(exc))
@@ -1378,7 +1475,9 @@ class AskEngine:
         out["model"] = self.model if usage.calls else None
         out["usage"] = usage.as_dict()
         out["elapsed_ms"] = int(round((time.perf_counter() - started) * 1000))
-        return self._ordered(out)
+        out = self._ordered(out)
+        _emit(on_event, "answer", **out)
+        return out
 
     @staticmethod
     def _ordered(out: dict) -> dict:
@@ -1391,7 +1490,10 @@ class AskEngine:
         out["status"] = "error"
         out["answer"] = _fixed_answer(sentence)
 
-    def _run(self, client: Any, usage: _Usage, out: dict, question: str, ref: str | None) -> None:
+    def _run(
+        self, client: Any, usage: _Usage, out: dict, question: str, ref: str | None,
+        on_event: Any,
+    ) -> None:
         response = _create(
             client,
             usage,
@@ -1400,19 +1502,22 @@ class AskEngine:
             system=[{"type": "text", "text": ROUTER_SYSTEM, "cache_control": CACHE}],
             tools=router_tools(self.store),
             tool_choice={"type": "auto"},
-            thinking=THINKING,
             output_config={"effort": "low"},
             messages=[{"role": "user", "content": _router_user(question, ref)}],
         )
         chosen = _first_tool_use(response)
         known = {tool.name for tool in ask_tools.TOOLS}
         if chosen is None or chosen[0] not in known | {TEXT_TO_CYPHER}:
-            reason = chosen[1].get("reason", "") if chosen and chosen[0] == CANNOT_ANSWER else ""
-            self._refuse(out, ref, {"reason": reason} if reason else {})
+            if chosen and chosen[0] == CANNOT_ANSWER:
+                with _router_step(on_event, out, *chosen):
+                    reason = chosen[1].get("reason", "")
+                    self._refuse(out, ref, {"reason": reason} if reason else {})
+            else:
+                self._refuse(out, ref, {})
         elif chosen[0] == TEXT_TO_CYPHER:
-            self._fallback(client, usage, out, question, ref, chosen[1])
+            self._fallback(client, usage, out, question, ref, chosen[1], on_event)
         else:
-            self._template(client, usage, out, question, ref, chosen[0], chosen[1])
+            self._template(client, usage, out, question, ref, chosen[0], chosen[1], on_event)
 
     # -- routes -----------------------------------------------------------------------------
 
@@ -1434,25 +1539,19 @@ class AskEngine:
         ref: str | None,
         name: str,
         arguments: dict,
+        on_event: Any,
     ) -> None:
-        result = ask_tools.run_tool(self.store, name, arguments)
-        out.update(
-            {
-                key: result[key]
-                for key in (
-                    "status",
-                    "route",
-                    "tool",
-                    "arguments",
-                    "cypher",
-                    "params",
-                    "rows",
-                    "node_keys",
-                    "path_keys",
-                    "answer",
-                )
-            }
-        )
+        with _router_step(on_event, out, name, arguments):
+            result = ask_tools.run_tool(self.store, name, arguments)
+            out.update(
+                {
+                    key: result[key]
+                    for key in (
+                        "status", "route", "tool", "arguments", "cypher", "params", "rows",
+                        "node_keys", "path_keys", "answer",
+                    )
+                }
+            )
         out["ref"] = result["ref"] or ref
         if result.get("preview"):
             out["preview"] = True
@@ -1514,7 +1613,6 @@ class AskEngine:
                 model=self.model,
                 max_tokens=ANSWER_MAX_TOKENS,
                 system=[{"type": "text", "text": ANSWER_SYSTEM, "cache_control": CACHE}],
-                thinking=THINKING,
                 output_config={"effort": "low"},
                 messages=[
                     {
@@ -1544,8 +1642,36 @@ class AskEngine:
         question: str,
         ref: str | None,
         arguments: dict,
+        on_event: Any,
     ) -> None:
         out.update(route="text2cypher", tool=None, arguments=arguments)
+        with _router_step(on_event, out, TEXT_TO_CYPHER, arguments):
+            self._fallback_rows(client, usage, out, question, ref)
+        if out["status"] != "answered":
+            return
+
+        rows = out["rows"]
+        try:
+            out["answer"] = self._answer(
+                client,
+                usage,
+                question,
+                ref,
+                "generated Cypher (text-to-Cypher fallback)",
+                out["cypher"],
+                rows,
+                [row_primary_key(r) for r in rows],
+                # NFR-13: router + attempts + answers stay within five calls.
+                calls=min(ANSWER_CALLS, 1 + MAX_ATTEMPTS - len(out["attempts"])),
+            )
+        except ModelCallFailed as exc:
+            out["status"] = "error"
+            out["answer"] = _fixed_answer(ANSWER_FAILED_ROWS.format(count=len(rows)))
+            out["notice"] = str(exc)
+
+    def _fallback_rows(
+        self, client: Any, usage: _Usage, out: dict, question: str, ref: str | None,
+    ) -> None:
         try:
             from neo4j_graphrag.retrievers import Text2CypherRetriever
         except Exception:
@@ -1561,17 +1687,7 @@ class AskEngine:
                 self._schema = schema_from_store(self.store)
             schema = self._schema
 
-        def preflight(cypher: str) -> None:
-            _, summary, _ = reader.driver.execute_query(
-                "EXPLAIN " + cypher, routing_=_read_control()
-            )
-            if getattr(summary, "query_type", "r") != "r":
-                raise AskError(NOT_READ_ONLY)
-            unknown = _unrecognized(summary)
-            if unknown:
-                raise AskError(" ".join(dict.fromkeys(unknown)))
-
-        writer = QueryModel(client, self.model, usage, preflight)
+        writer = QueryModel(client, self.model, usage, lambda query: _explain(reader.driver, query))
         retriever = Text2CypherRetriever(
             driver=reader.driver,
             llm=writer,
@@ -1596,24 +1712,6 @@ class AskEngine:
         if outcome == "ok":
             out["status"] = "answered"
             out["node_keys"] = row_node_keys(rows)
-            keys = [row_primary_key(r) for r in rows]
-            try:
-                out["answer"] = self._answer(
-                    client,
-                    usage,
-                    question,
-                    ref,
-                    "generated Cypher (text-to-Cypher fallback)",
-                    out["cypher"],
-                    rows,
-                    keys,
-                    # NFR-13: router + attempts + answers stay within five calls.
-                    calls=min(ANSWER_CALLS, 1 + MAX_ATTEMPTS - len(attempts)),
-                )
-            except ModelCallFailed as exc:
-                out["status"] = "error"
-                out["answer"] = _fixed_answer(ANSWER_FAILED_ROWS.format(count=len(rows)))
-                out["notice"] = str(exc)
         elif outcome == "empty":
             out["status"] = "no_rows"
             out["answer"] = _fixed_answer(NO_ROWS)
@@ -1635,11 +1733,7 @@ class AskEngine:
             raise
         except Exception as exc:
             return "error", _database_message(exc), []
-        rows = []
-        for record in found.records[:MAX_ROWS]:
-            row = json.loads(json.dumps(record.data(), default=str))
-            if not _blank_row(row):
-                rows.append(row)
+        rows = _query_rows(found.records[:MAX_ROWS])
         if not rows:
             return "empty", empty_feedback(self.store, writer.attempt), []
         return "ok", "", rows
