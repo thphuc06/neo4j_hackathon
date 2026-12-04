@@ -34,7 +34,7 @@ def test_rebuild_refuses_any_other_path(tmp_path):
 
 
 def test_unimplemented_commands_exit_2(capsys):
-    for cmd in ("generate", "check", "evaluate", "diff"):
+    for cmd in ("check", "evaluate", "diff"):
         assert main([cmd]) == 2
     assert "not implemented yet (see docs/PLAN.md)" in capsys.readouterr().err
 

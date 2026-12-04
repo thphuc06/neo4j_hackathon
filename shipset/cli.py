@@ -8,16 +8,20 @@ import shutil
 import stat
 import sys
 import threading
+import time
 import webbrowser
 from collections.abc import Sequence
 from pathlib import Path
 
+from shipset.generate import generate_fixtures
+from shipset.ingest import ingest_fixtures
 from shipset.store import GraphStore, engine_version_warning
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 NOT_IMPLEMENTED_MESSAGE = "not implemented yet (see docs/PLAN.md)"
 HOST = "127.0.0.1"  # loopback only (NFR-6)
 DEFAULT_PORT = 8000
+COUNT_NODES = "MATCH (n) RETURN count(n) AS n"
 
 
 def store_path(root: Path = REPO_ROOT) -> Path:
@@ -60,14 +64,45 @@ def rebuild_store(root: Path = REPO_ROOT, target: Path | None = None) -> Path:
     return target
 
 
+def fixtures_path(root: Path = REPO_ROOT) -> Path:
+    """The fixture folder under ``root``: ``<root>/fixtures``."""
+    return root / "fixtures"
+
+
 def cmd_build(args: argparse.Namespace) -> int:
-    """Rebuild ``data/store`` (schema only for now; fixtures arrive in Phase 1)."""
+    """Recreate ``data/store`` and ingest ``fixtures/shipments`` (FR-2); never regenerates."""
+    root = REPO_ROOT
+    fixtures = fixtures_path(root)
+    shipments = fixtures / "shipments"
+    if not shipments.is_dir() or not any(p.is_dir() for p in shipments.iterdir()):
+        print(
+            f"error: no fixtures in {shipments}; run `python -m shipset generate` first",
+            file=sys.stderr,
+        )
+        return 1
+    started = time.perf_counter()
     try:
-        target = rebuild_store()
-    except ValueError as exc:
+        target = rebuild_store(root)
+        store = GraphStore(str(target))
+        try:
+            count = ingest_fixtures(store, fixtures)
+            store.flush()
+            nodes = store.read(COUNT_NODES)[0]["n"]
+        finally:
+            store.close()
+    except (ValueError, OSError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
-    print(f"built {target.relative_to(REPO_ROOT)} (schema only; nothing ingested yet)")
+    seconds = time.perf_counter() - started
+    where = target.relative_to(root).as_posix()
+    print(f"built {where}: {count} shipments, {nodes} nodes in {seconds:.2f} s")
+    return 0
+
+
+def cmd_generate(args: argparse.Namespace) -> int:
+    """Write fixtures and ground truth from seed 42 into ``fixtures/`` (FR-1)."""
+    paths = generate_fixtures(fixtures_path(REPO_ROOT))
+    print(f"wrote {len(paths)} files to fixtures")
     return 0
 
 
@@ -106,7 +141,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
 
     sub.add_parser("generate", help="write fixtures and ground truth (seed 42)").set_defaults(
-        func=_not_implemented
+        func=cmd_generate
     )
     sub.add_parser("build", help="delete and recreate data/store from fixtures").set_defaults(
         func=cmd_build
