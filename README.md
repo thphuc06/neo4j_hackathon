@@ -39,11 +39,21 @@ Explore the store directly:
 
 Rebuild the store from fixtures: `python -m shipset build`
 
-Optional, with your own coding agent:
+## Read-only MCP
 
-    relate serve --database data/store --mcp stdio --read-only
+From the checkout root, configure your coding agent to launch Relate over local stdio.
 
-TODO: three example questions for the MCP agent (FR-14). `serve` currently needs `python -m shipset build` first.
+```sh
+relate serve -d data/store --mcp stdio --read-only
+```
+
+Try asking your agent:
+
+- What documents are in SHP-001, and which are sources?
+- Where did the seal number on the SHP-001 draft bill of lading come from?
+- Which open findings need attention on SHP-003, and what does each document say?
+
+See the [MCP guide](docs/mcp.md) for the `.mcp.json` example, Cypher and verified results.
 
 ## Text-search comparison
 
