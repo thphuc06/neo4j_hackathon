@@ -314,7 +314,8 @@ The public Gate 4 clone passed a full fresh-clone run; the local 5A candidate pa
 Python 3.9–3.13 and Git Bash. Linux and macOS were not physically verified. The standard build
 took 0.28 and 0.29 seconds in two runs; all eight store files matched the committed pristine store.
 The optional 4E scale package was cut; the separate 200-shipment probe recorded checks under five
-seconds. Final verification of the pushed public clone remains pending.
+seconds. A fresh public clone of `d6ffe82` passed runtime-only pre-build query and serve,
+two deterministic builds, check, evaluation, pytest and Ruff, with a clean checkout afterwards.
 
 ---
 
