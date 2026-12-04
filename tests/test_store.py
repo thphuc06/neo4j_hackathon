@@ -243,6 +243,26 @@ def test_transaction_refuses_reentry_through_the_store(store):
     assert count(store, "Shipment") == 0  # rolled back, and the store is still usable
 
 
+def test_close_inside_a_transaction_raises_and_changes_nothing(tmp_path):
+    path = str(tmp_path / "store")
+    s = GraphStore(path)
+    try:
+        s.apply_schema()
+
+        def work(tx):
+            tx.execute("CREATE (:Shipment {key: 'SHP-001'})", {})
+            s.close()
+
+        with pytest.raises(RuntimeError, match="inside its own transaction"):
+            s.transaction(work)
+        assert count(s, "Shipment") == 0  # rolled back; the store is still open and usable
+        s.write_tx([("CREATE (:Shipment {key: 'SHP-002'})", {})])
+    finally:
+        s.close()
+    with GraphStore(path) as again:  # the writer lock was released by the real close
+        assert count(again, "Shipment") == 1
+
+
 def test_transaction_on_read_only_store_raises(tmp_path):
     path = str(tmp_path / "store")
     with GraphStore(path) as writer:

@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
+from relate.exceptions import ProgrammingError
 
 from shipset import change
 from shipset.change import apply_corrections, receive_change
@@ -58,7 +59,7 @@ def test_seal_change_creates_a_change_and_supersedes_the_seal(built):
         {
             "at": "2026-12-05T09:30:00Z",
             "actor": "clerk",
-            "summary": rows[0]["summary"],
+            "summary": "Container and Seal Notice for SHP-001 changed the seal number",
             "doc": "SHP-001/container_seal_notice",
             "version": 2,
             "new": "SHP-001/container_seal_notice/seal_no@2",
@@ -70,7 +71,7 @@ def test_seal_change_creates_a_change_and_supersedes_the_seal(built):
             "old_current": False,
         }
     ]
-    assert "seal_no" in rows[0]["summary"]
+    assert result.summary == rows[0]["summary"]
 
 
 def test_tally_change_supersedes_totals_and_line_1(built):
@@ -135,17 +136,73 @@ def test_unchanged_document_is_a_noop_that_writes_nothing(built, tmp_path):
     result = receive_change(built, "SHP-001", original)
     assert result.noop is True
     assert result.change_key is None and result.fields == () and result.lines == ()
-    assert "nothing was written" in result.message
+    assert result.summary is None and result.new_findings == ()
+    assert result.message == (
+        "The Container and Seal Notice received for SHP-001 matches the stored one, "
+        "so nothing was written."
+    )
     built.flush()
     assert (tmp_path / "store" / "graph.json").read_bytes() == before
 
 
+def test_change_result_lists_the_new_findings_apart_from_those_already_open(built):
+    original = (FIXTURES / "shipments" / "SHP-005" / "container_seal_notice.txt").read_text(
+        encoding="utf-8"
+    )
+    before = {f.key for f in run_checks(built, "SHP-005")}
+    assert before == {
+        "SHP-005/C2/draft_bl/voyage@1",
+        "SHP-005/C4/container_seal_notice/container_no@1",
+    }
+    text = original.replace("Seal Number: RS73557780", "Seal Number: RS11223344")
+    result = receive_change(built, "SHP-005", text, now=fixed_clock)
+    assert result.summary == "Container and Seal Notice for SHP-005 changed the seal number"
+    assert {f.key for f in result.findings} == before | {f.key for f in result.new_findings}
+    assert sorted(f.key for f in result.new_findings) == [
+        f"SHP-005/C1/{doc}/seal_no@1"
+        for doc in ("commercial_invoice", "draft_bl", "health_certificate", "packing_list")
+    ] + ["SHP-005/C1/shipping_instruction/seal_no@1"]
+
+
 def test_issued_or_missing_document_is_refused(built):
     issued = (FIXTURES / "shipments" / "SHP-001" / "draft_bl.txt").read_text(encoding="utf-8")
-    with pytest.raises(ValueError, match="source"):
+    with pytest.raises(ValueError) as refused:
         receive_change(built, "SHP-001", issued)
-    with pytest.raises(ValueError, match="SHP-999"):
+    assert str(refused.value) == (
+        "The Draft B/L is not a source document, so it cannot be received as a change."
+    )
+    with pytest.raises(ValueError) as missing:
         receive_change(built, "SHP-999", change_text("SHP-001", "container_seal_notice"))
+    assert str(missing.value) == "SHP-999 has no Container and Seal Notice."
+    assert built.read("MATCH (c:Change) RETURN count(c) AS n") == [{"n": 0}]
+
+
+def test_a_replacement_that_adds_or_removes_lines_is_refused(built):
+    text = change_text("SHP-004", "loading_tally")
+    shorter = "\n".join(line for line in text.splitlines() if not line.startswith("4 | "))
+    with pytest.raises(ValueError) as refused:
+        receive_change(built, "SHP-004", shorter)
+    assert str(refused.value) == (
+        "The Loading Tally received for SHP-004 has lines 1, 2 and 3 but the stored one has "
+        "lines 1, 2, 3 and 4; lines cannot be added or removed."
+    )
+
+
+def test_a_field_without_a_current_value_is_refused(built):
+    built.write_tx(
+        [
+            (
+                "MATCH (v:Value {key: 'SHP-001/container_seal_notice/seal_no@1'}) "
+                "SET v.current = false",
+                {},
+            )
+        ]
+    )
+    with pytest.raises(ValueError) as refused:
+        receive_change(built, "SHP-001", change_text("SHP-001", "container_seal_notice"))
+    assert str(refused.value) == (
+        "The Container and Seal Notice of SHP-001 has no seal number to replace."
+    )
 
 
 def graph_json(store) -> bytes:
@@ -157,7 +214,7 @@ def test_failing_statement_in_receive_change_leaves_graph_json_identical(built, 
     before = graph_json(built)
     # values and lines are already written when the version bump fails
     monkeypatch.setattr(change, "BUMP_VERSION", "THIS IS NOT CYPHER")
-    with pytest.raises(Exception):  # noqa: B017 - the exact error is Relate's
+    with pytest.raises(ProgrammingError):
         receive_change(built, "SHP-004", change_text("SHP-004", "loading_tally"))
     assert graph_json(built) == before
     assert built.read("MATCH (c:Change) RETURN count(c) AS n") == [{"n": 0}]
@@ -314,6 +371,80 @@ def test_shp004_packing_list_lines_follow_the_tally(built):
     assert version == [{"v": 2}]  # once, though three totals and a line were corrected
 
 
+def test_line_only_change_corrects_the_lines_and_resolves_the_totals_findings(built):
+    # Ten cartons move from line 2 to line 1 of the tally; its totals stay the same.
+    original = (FIXTURES / "shipments" / "SHP-004" / "loading_tally.txt").read_text(
+        encoding="utf-8"
+    )
+    text = original.replace(
+        "1 | Frozen Snakehead Fillets | 120 | 1200.00 | 1290.00",
+        "1 | Frozen Snakehead Fillets | 130 | 1300.00 | 1390.00",
+    ).replace(
+        "2 | Frozen Tuna Loins | 460 | 6900.00 | 7406.00",
+        "2 | Frozen Tuna Loins | 450 | 6800.00 | 7306.00",
+    )
+    assert text != original
+    received = receive_change(built, "SHP-004", text, now=fixed_clock)
+    assert received.fields == ()
+    assert received.lines == (("loading_tally", 1), ("loading_tally", 2))
+    assert sorted((f.check, f.document_type, f.field) for f in received.findings) == [
+        ("C3", "packing_list", "gross_weight_kg"),
+        ("C3", "packing_list", "net_weight_kg"),
+        ("C3", "packing_list", "total_cartons"),
+    ]
+
+    result = apply_corrections(built, "SHP-004", now=fixed_clock)
+    assert result.fields == ()
+    assert result.lines == (("packing_list", 1), ("packing_list", 2))
+    assert result.findings == ()
+    # resolved: every finding open before and not open after, though no value was superseded
+    assert sorted(f.key for f in result.resolved) == sorted(f.key for f in received.findings)
+    summary = built.read("MATCH (c:Change {key: 'CHG-0002'}) RETURN c.summary AS s")
+    assert summary == [{"s": "Corrections for CHG-0001"}]
+
+
+def test_a_conflict_in_the_middle_of_a_chain_is_skipped_and_stays_reported(built):
+    # The shipping instruction's voyage was typed wrong before the booking voyage changed.
+    built.write_tx(
+        [
+            (
+                "MATCH (v:Value {key: 'SHP-002/shipping_instruction/voyage@1'}) "
+                "SET v.raw = 'V999X', v.norm = 'V999X'",
+                {},
+            )
+        ]
+    )
+    receive_scenario(built, next(s for s in SCENARIOS if s["shipment"] == "SHP-002"))
+    result = apply_corrections(built, "SHP-002", now=fixed_clock)
+
+    assert result.noop is False and result.change_key == "CHG-0002"
+    assert sorted(f[:2] for f in result.fields) == [
+        ("commercial_invoice", "vessel"),
+        ("commercial_invoice", "voyage"),
+        ("draft_bl", "vessel"),
+        ("health_certificate", "vessel"),
+        ("shipping_instruction", "vessel"),
+    ]
+    assert result.skipped == (
+        (
+            "draft_bl",
+            "voyage",
+            "The voyage number of the Draft B/L was not corrected because the Shipping "
+            "Instruction it copies says V999X, not V185E.",
+        ),
+    )
+    reported = {(f.check, f.document_type, f.field) for f in result.findings}
+    assert reported == {("C1", "draft_bl", "voyage"), ("C2", "shipping_instruction", "voyage")}
+    assert {r["key"] for r in open_finding_nodes(built, "SHP-002")} == {
+        f.key for f in result.findings
+    }
+    assert all(f.key not in {g.key for g in result.findings} for f in result.resolved)
+
+    again = apply_corrections(built, "SHP-002", now=fixed_clock)
+    assert again.noop is True and again.change_key is None
+    assert again.skipped == result.skipped
+
+
 def test_corrections_twice_the_second_is_a_noop(built):
     receive_scenario(built, SCENARIOS[0])
     apply_corrections(built, "SHP-001")
@@ -324,14 +455,29 @@ def test_corrections_twice_the_second_is_a_noop(built):
     assert graph_json(built) == before
 
 
+@pytest.mark.parametrize("ref", ["SHP-003", "SHP-005"])
+def test_corrections_without_a_change_are_a_noop_that_writes_nothing(built, ref):
+    # SHP-003 has a planted packing-list line that differs from the tally, SHP-005 a planted
+    # conflict and an invalid container number: none of them was made stale by a change.
+    before = graph_json(built)
+    result = apply_corrections(built, ref, now=fixed_clock)
+    assert result.noop is True and result.change_key is None
+    assert result.fields == () and result.lines == () and result.resolved == ()
+    assert result.message == f"{ref} has no stale value or line, so nothing was corrected."
+    assert graph_json(built) == before
+    assert built.read("MATCH (c:Change) RETURN count(c) AS n") == [{"n": 0}]
+
+
 def test_failing_statement_in_apply_corrections_leaves_graph_json_identical(built, monkeypatch):
     receive_scenario(built, next(s for s in SCENARIOS if s["shipment"] == "SHP-004"))
     before = graph_json(built)
     # values are corrected and lines are about to be, when the line statement fails
     monkeypatch.setattr(change, "SUPERSEDE_LINES", "THIS IS NOT CYPHER")
-    with pytest.raises(Exception):  # noqa: B017 - the exact error is Relate's
+    with pytest.raises(ProgrammingError):
         apply_corrections(built, "SHP-004")
     assert graph_json(built) == before
+    changes = built.read("MATCH (c:Change) RETURN c.key AS key")
+    assert changes == [{"key": "CHG-0001"}]  # the correction Change was rolled back too
 
 
 def test_change_to_one_shipment_leaves_the_others_untouched(built):
@@ -383,3 +529,201 @@ def test_party_change_moves_the_names_link_of_each_new_revision(built):
         {"doc": doc, "party": "HERON POINT AGENCY COMPANY LIMITED"}
         for doc in ("booking_confirmation", "draft_bl", "shipping_instruction")
     ]
+
+
+# -- messages: every template, pinned through the flows that use it ------------------------------
+
+
+def fixture_text(ref: str, doc_type: str) -> str:
+    return (FIXTURES / "shipments" / ref / f"{doc_type}.txt").read_text(encoding="utf-8")
+
+
+def change_summaries(store):
+    rows = store.read("MATCH (c:Change) RETURN c.key AS key, c.summary AS summary ORDER BY key")
+    return [(r["key"], r["summary"]) for r in rows]
+
+
+MESSAGE_FLOWS = [
+    (
+        "SHP-001",
+        "changes/SHP-001.container_seal_notice.txt",
+        "Container and Seal Notice for SHP-001 changed the seal number",
+        "Container and Seal Notice for SHP-001 changed the seal number; "
+        "5 values in other documents are now stale.",
+        "Corrected 5 values in 5 documents of SHP-001; no findings remain open.",
+    ),
+    (
+        "SHP-002",
+        "changes/SHP-002.booking_confirmation.txt",
+        "Booking Confirmation for SHP-002 changed the vessel and the voyage number",
+        "Booking Confirmation for SHP-002 changed the vessel and the voyage number; "
+        "7 values in other documents are now stale.",
+        "Corrected 7 values in 4 documents of SHP-002; no findings remain open.",
+    ),
+    (
+        "SHP-004",
+        "changes/SHP-004.loading_tally.txt",
+        "Loading Tally for SHP-004 changed the total cartons, the net weight, the gross weight "
+        "and line 1",
+        "Loading Tally for SHP-004 changed the total cartons, the net weight, the gross weight "
+        "and line 1; 12 values and 1 line in other documents are now stale.",
+        "Corrected 12 values and 1 line in 5 documents of SHP-004; no findings remain open.",
+    ),
+]
+
+
+@pytest.mark.parametrize(
+    "ref, file, summary, received_message, corrected_message",
+    MESSAGE_FLOWS,
+    ids=[flow[0] for flow in MESSAGE_FLOWS],
+)
+def test_scenario_messages(built, ref, file, summary, received_message, corrected_message):
+    received = receive_change(built, ref, (FIXTURES / file).read_text(encoding="utf-8"))
+    assert received.summary == summary
+    assert received.message == received_message
+    corrected = apply_corrections(built, ref)
+    assert corrected.message == corrected_message
+    assert change_summaries(built) == [
+        ("CHG-0001", summary),
+        ("CHG-0002", "Corrections for CHG-0001"),
+    ]
+
+
+def test_one_stale_value_in_one_document_uses_the_singular(built):
+    text = fixture_text("SHP-001", "booking_confirmation").replace(
+        "ETD: 19 DEC 2026", "ETD: 23 DEC 2026"
+    )
+    received = receive_change(built, "SHP-001", text)
+    assert received.message == (
+        "Booking Confirmation for SHP-001 changed the ETD; "
+        "1 value in another document is now stale."
+    )
+    corrected = apply_corrections(built, "SHP-001")
+    assert corrected.fields == (("commercial_invoice", "etd", "Dec 19, 2026", "Dec 23, 2026"),)
+    assert corrected.message == (
+        "Corrected 1 value in 1 document of SHP-001; no findings remain open."
+    )
+
+
+def test_line_only_change_messages_use_line_numbers(built):
+    text = (
+        fixture_text("SHP-004", "loading_tally")
+        .replace(
+            "1 | Frozen Snakehead Fillets | 120 | 1200.00 | 1290.00",
+            "1 | Frozen Snakehead Fillets | 130 | 1300.00 | 1390.00",
+        )
+        .replace(
+            "2 | Frozen Tuna Loins | 460 | 6900.00 | 7406.00",
+            "2 | Frozen Tuna Loins | 450 | 6800.00 | 7306.00",
+        )
+    )
+    received = receive_change(built, "SHP-004", text)
+    assert received.message == (
+        "Loading Tally for SHP-004 changed lines 1 and 2; "
+        "2 lines in another document are now stale."
+    )
+    corrected = apply_corrections(built, "SHP-004")
+    assert corrected.message == (
+        "Corrected 2 lines in 1 document of SHP-004; no findings remain open."
+    )
+
+
+def test_one_finding_left_open_uses_the_singular(built):
+    # A valid container number for SHP-005 clears C4 there; the planted C2 stays.
+    text = fixture_text("SHP-005", "container_seal_notice").replace(
+        "Container Number: ZJCU 692409-2", "Container Number: ZJCU 692409-1"
+    )
+    received = receive_change(built, "SHP-005", text)
+    assert "SHP-005/C4/container_seal_notice/container_no@1" not in {
+        f.key for f in received.findings
+    }
+    assert received.message == (
+        "Container and Seal Notice for SHP-005 changed the container number; "
+        "5 values in other documents are now stale."
+    )
+    corrected = apply_corrections(built, "SHP-005")
+    assert corrected.message == (
+        "Corrected 5 values in 5 documents of SHP-005; 1 finding remains open."
+    )
+    assert [f.key for f in corrected.findings] == ["SHP-005/C2/draft_bl/voyage@1"]
+
+
+def test_skipped_values_messages(built):
+    built.write_tx(
+        [
+            (
+                "MATCH (v:Value) WHERE v.key IN $keys SET v.raw = $raw, v.norm = $raw",
+                {
+                    "keys": [
+                        "SHP-002/shipping_instruction/vessel@1",
+                        "SHP-002/shipping_instruction/voyage@1",
+                    ],
+                    "raw": "V999X",
+                },
+            )
+        ]
+    )
+    receive_change(built, "SHP-002", change_text("SHP-002", "booking_confirmation"))
+    corrected = apply_corrections(built, "SHP-002")
+    assert sorted(f[:2] for f in corrected.fields) == [
+        ("commercial_invoice", "vessel"),
+        ("commercial_invoice", "voyage"),
+    ]
+    assert corrected.message == (
+        "Corrected 2 values in 1 document of SHP-002 and skipped 3 values; 5 findings remain open."
+    )
+    assert [s[2] for s in corrected.skipped] == [
+        "The vessel of the Draft B/L was not corrected because the Shipping Instruction it "
+        "copies says V999X, not MEKONG DAWN.",
+        "The voyage number of the Draft B/L was not corrected because the Shipping "
+        "Instruction it copies says V999X, not V185E.",
+        "The vessel of the Health Certificate was not corrected because the Shipping "
+        "Instruction it copies says V999X, not MEKONG DAWN.",
+    ]
+    again = apply_corrections(built, "SHP-002")
+    assert again.noop is True
+    assert again.message == (
+        "Nothing was corrected in SHP-002 because its 3 stale values copy values that "
+        "disagree with the source; 5 findings remain open."
+    )
+
+
+def test_two_pending_changes_to_the_same_field_are_corrected_together(built):
+    first = change_text("SHP-001", "container_seal_notice")
+    second = first.replace("Seal Number: RS47882505", "Seal Number: RS90031177")
+    one = receive_change(built, "SHP-001", first, now=fixed_clock)
+    two = receive_change(built, "SHP-001", second, now=fixed_clock)
+    assert (one.change_key, two.change_key) == ("CHG-0001", "CHG-0002")
+    assert two.fields == (("container_seal_notice", "seal_no", "RS47882505", "RS90031177"),)
+    # still stale against the original seal; the findings now point at the newest revision
+    assert two.new_findings == ()
+    stale = [f for f in two.findings if f.check == "C1"]
+    assert len(stale) == 5
+    assert {f.evidence_keys for f in stale} == {("SHP-001/container_seal_notice/seal_no@3",)}
+    assert two.message == (
+        "Container and Seal Notice for SHP-001 changed the seal number; "
+        "5 values in other documents are now stale."
+    )
+
+    corrected = apply_corrections(built, "SHP-001", now=fixed_clock)
+    assert corrected.change_key == "CHG-0003"
+    assert {f[3] for f in corrected.fields} == {"RS90031177"}
+    assert corrected.findings == ()
+    assert change_summaries(built)[-1] == ("CHG-0003", "Corrections for CHG-0001 and CHG-0002")
+    seals = built.read(
+        "MATCH (d:Document)-[:STATES]->(v:Value {field: 'seal_no', current: true}) "
+        "WHERE d.key STARTS WITH 'SHP-001/' RETURN DISTINCT v.norm AS norm"
+    )
+    assert seals == [{"norm": "RS90031177"}]
+
+
+def test_a_withdrawn_change_leaves_nothing_stale(built):
+    original = fixture_text("SHP-001", "container_seal_notice")
+    receive_change(built, "SHP-001", change_text("SHP-001", "container_seal_notice"))
+    back = receive_change(built, "SHP-001", original)
+    assert back.change_key == "CHG-0002"
+    assert back.message == (
+        "Container and Seal Notice for SHP-001 changed the seal number; "
+        "no value in another document is stale."
+    )
+    assert apply_corrections(built, "SHP-001").noop is True

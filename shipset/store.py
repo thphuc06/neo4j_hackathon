@@ -27,6 +27,9 @@ EXPECTED_RELATE = "1.5.0"
 
 T = TypeVar("T")
 
+#: Raised when the store is called from its own worker thread (from inside a transaction).
+REENTRY_ERROR = "GraphStore called from inside its own transaction; use the tx object instead"
+
 
 def engine_version() -> str | None:
     """Return ``relate.__version__`` if the package exposes it, otherwise ``None``."""
@@ -126,9 +129,7 @@ class GraphStore:
             raise RuntimeError("GraphStore is closed")
         if threading.get_ident() == self._worker_ident:
             # Waiting on the single worker from the worker itself would never return.
-            raise RuntimeError(
-                "GraphStore called from inside its own transaction; use the tx object instead"
-            )
+            raise RuntimeError(REENTRY_ERROR)
         return self._executor.submit(fn, *args).result()
 
     def _rows(self, cypher: str, params: dict | None) -> list[dict]:
@@ -176,25 +177,12 @@ class GraphStore:
 
     def write_tx(self, statements: list[tuple[str, dict]]) -> None:
         """Run all statements in one transaction, then flush. All-or-nothing."""
-        if self.read_only:
-            raise RuntimeError("GraphStore was opened read-only")
 
-        def work() -> None:
-            conn = self._conn
-            conn.autocommit = False
-            try:
-                try:
-                    for cypher, params in statements:
-                        conn.execute(cypher, params or {})
-                    conn.commit()
-                except BaseException:
-                    conn.rollback()
-                    raise
-            finally:
-                conn.autocommit = True
-            conn.flush()
+        def work(tx: Transaction) -> None:
+            for cypher, params in statements:
+                tx.execute(cypher, params)
 
-        self._call(work)
+        self.transaction(work)
 
     def transaction(self, fn: Callable[[Transaction], T]) -> T:
         """Run ``fn(tx)`` in one transaction on the worker thread: commit, or roll back and raise.
@@ -246,6 +234,9 @@ class GraphStore:
         """Flush (when writable), close the connection and stop the worker thread."""
         if self._closed:
             return
+        if threading.get_ident() == self._worker_ident:
+            # Before any state changes: closing from the worker would leave the lock held.
+            raise RuntimeError(REENTRY_ERROR)
 
         def work() -> None:
             try:

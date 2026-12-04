@@ -49,6 +49,15 @@ READ_CURRENT_LINES = (
     "ORDER BY no"
 )
 
+#: Every earlier revision of a document's current lines, by line no (the line analogue of C1).
+READ_LINE_HISTORY = (
+    "MATCH (d:Document {key: $document})-[:HAS_LINE]->(l:Line {current: true})"
+    "-[:SUPERSEDES*1..5]->(old:Line) "
+    "RETURN l.no AS no, old.rev AS rev, old.cartons AS cartons, old.net_kg AS net_kg, "
+    "old.gross_kg AS gross_kg "
+    "ORDER BY no, rev"
+)
+
 READ_CHANGE_KEYS = "MATCH (c:Change) RETURN c.key AS key"
 
 CREATE_CHANGE = "CREATE (:Change {key: $key, at: $at, summary: $summary, actor: $actor})"
@@ -104,7 +113,7 @@ READ_VALUE = (
 
 READ_CURRENT_VALUE = (
     "MATCH (d:Document {key: $document})-[:STATES]->(v:Value {field: $field, current: true}) "
-    "RETURN v.key AS key, v.norm AS norm"
+    "RETURN v.key AS key, v.raw AS raw, v.norm AS norm"
 )
 
 #: The corrected revision of a stale value, copied from the current upstream value.
@@ -123,9 +132,14 @@ READ_INTRODUCED_BY = (
     "MATCH (c:Change)-[:INTRODUCED]->(x) WHERE x.key IN $keys RETURN DISTINCT c.key AS key"
 )
 
-RESOLVE_FINDINGS = (
-    "MATCH (f:Finding {status: $open})-[:ABOUT]->(v:Value) WHERE v.key IN $keys "
-    "SET f.status = $resolved"
+#: Changes that introduced a revision newer than the upstream value a stale value still copies.
+READ_SUPERSEDING_CHANGES = (
+    "UNWIND $keys AS about "
+    "MATCH (v:Value {key: about})-[:DERIVED_FROM*1..5]->(old:Value)"
+    "<-[:SUPERSEDES*1..5]-(x:Value) "
+    "WHERE old.norm = v.norm "
+    "MATCH (c:Change)-[:INTRODUCED]->(x) "
+    "RETURN DISTINCT c.key AS key"
 )
 
 #: (document, field) pairs and line numbers of one shipment that do not have exactly one current
@@ -146,22 +160,52 @@ READ_CURRENT_LINE_VIOLATIONS = (
 )
 
 # --- Templates -------------------------------------------------------------------------------
+# Every user-facing sentence is one of these, filled with ``.format``. A pair holds the
+# singular and the plural template; ``_count`` chooses one.
 
-CHANGE_SUMMARY = "Received {document} for {shipment}: {what} changed"
-CHANGE_MESSAGE = (
-    "{change} supersedes {fields} value(s) and {lines} line(s) of the {document} of "
-    "{shipment}; {stale} downstream value(s) are now stale."
-)
+CHANGE_SUMMARY = "{document} for {shipment} changed {what}"
+CHANGE_MESSAGE = "{document} for {shipment} changed {what}; {stale}."
 CHANGE_NOOP_MESSAGE = (
-    "The {document} of {shipment} has no changed value or line, so nothing was written."
+    "The {document} received for {shipment} matches the stored one, so nothing was written."
 )
+STALE_NONE = "no value in another document is stale"
+STALE = ("{items} in {where} is now stale", "{items} in {where} are now stale")
+STALE_WHERE = ("another document", "other documents")
+
 CORRECTION_SUMMARY = "Corrections for {changes}"
-NO_RECORDED_CHANGE = "no recorded change"
-CORRECTION_MESSAGE = (
-    "{change} corrects {fields} value(s) and {lines} line(s) in {documents} document(s) of "
-    "{shipment}; {open} finding(s) remain open."
+CORRECTION_MESSAGE = "Corrected {items} in {documents} of {shipment}; {open}."
+CORRECTION_SKIPPED_MESSAGE = (
+    "Corrected {items} in {documents} of {shipment} and skipped {skipped}; {open}."
 )
 CORRECTION_NOOP_MESSAGE = "{shipment} has no stale value or line, so nothing was corrected."
+CORRECTION_BLOCKED_MESSAGE = (
+    "Nothing was corrected in {shipment} because its only stale value copies a value that "
+    "disagrees with the source; {open}.",
+    "Nothing was corrected in {shipment} because its {count} stale values copy values that "
+    "disagree with the source; {open}.",
+)
+SKIPPED_SENTENCE = (
+    "The {field} of the {document} was not corrected because the {upstream_document} it "
+    "copies says {upstream_says}, not {source_says}."
+)
+OPEN_NONE = "no findings remain open"
+OPEN = ("{count} finding remains open", "{count} findings remain open")
+
+NO_DOCUMENT = "{shipment} has no {document}."
+NOT_SOURCE = "The {document} is not a source document, so it cannot be received as a change."
+NO_CURRENT_VALUE = "The {document} of {shipment} has no {field} to replace."
+LINES_DIFFER = (
+    "The {document} received for {shipment} has {received} but the stored one has {stored}; "
+    "lines cannot be added or removed."
+)
+
+FIELD_PHRASE = "the {field}"
+LINE_NUMBERS = ("line {numbers}", "lines {numbers}")
+NO_LINES = "no lines"
+VALUES = ("{count} value", "{count} values")
+LINES = ("{count} line", "{count} lines")
+DOCUMENTS = ("{count} document", "{count} documents")
+LIST_TAIL = "{head} and {last}"
 
 #: Keys of a SUPERSEDE_LINES row (plan rows carry extra bookkeeping).
 _LINE_ROW_KEYS = frozenset(
@@ -191,9 +235,11 @@ class ChangeResult:
     shipment_ref: str
     document_type: str
     change_key: str | None  # None when nothing changed
+    summary: str | None  # the Change node's summary; None when nothing changed
     fields: tuple[tuple[str, str, str, str], ...]  # (document_type, field, old_raw, new_raw)
     lines: tuple[tuple[str, int], ...]  # (document_type, line no)
     findings: tuple[Finding, ...]  # every finding of the shipment after the change
+    new_findings: tuple[Finding, ...]  # findings open after the change that were not before
     noop: bool
     message: str
 
@@ -206,13 +252,45 @@ class CorrectionResult:
     change_key: str | None  # None when nothing was stale
     fields: tuple[tuple[str, str, str, str], ...]  # (document_type, field, old_raw, new_raw)
     lines: tuple[tuple[str, int], ...]  # (document_type, line no)
-    resolved: tuple[Finding, ...]  # findings about the values these corrections superseded
+    skipped: tuple[tuple[str, str, str], ...]  # (document_type, field, sentence): left stale
+    resolved: tuple[Finding, ...]  # every finding open before the corrections and not after
     findings: tuple[Finding, ...]  # every finding of the shipment after the corrections
     noop: bool
     message: str
 
 
 # --- Helpers ---------------------------------------------------------------------------------
+
+
+def _count(pair: tuple[str, str], count: int) -> str:
+    """The singular or the plural template of ``pair``, filled with ``count``."""
+    return pair[0 if count == 1 else 1].format(count=count)
+
+
+def _join(items: Sequence[str]) -> str:
+    """``a``, ``a and b``, ``a, b and c``."""
+    if len(items) < 2:
+        return "".join(items)
+    return LIST_TAIL.format(head=", ".join(items[:-1]), last=items[-1])
+
+
+def _line_numbers(numbers: Sequence[int]) -> str:
+    """``line 1``, ``lines 1 and 2``, or ``no lines``."""
+    if not numbers:
+        return NO_LINES
+    pair = LINE_NUMBERS[0 if len(numbers) == 1 else 1]
+    return pair.format(numbers=_join([str(n) for n in sorted(numbers)]))
+
+
+def _items(values: int, lines: int) -> str:
+    """``5 values``, ``1 line``, ``12 values and 1 line``."""
+    parts = [_count(VALUES, values)] if values else []
+    parts += [_count(LINES, lines)] if lines else []
+    return _join(parts)
+
+
+def _open_phrase(count: int) -> str:
+    return OPEN_NONE if count == 0 else _count(OPEN, count)
 
 
 def _utc_now() -> datetime:
@@ -279,17 +357,22 @@ def _plan_change(reader: Any, document: ParsedDocument) -> _ChangePlan:
     ref, doc_type = document.shipment_ref, document.type
     doc_key = document_key(ref, doc_type)
     found = reader.read(READ_DOCUMENT, {"shipment": ref, "document": doc_key})
+    name = checks.DOCUMENT_NAMES[doc_type]
     if not found:
-        raise ValueError(f"{ref} has no {doc_type} document")
+        raise ValueError(NO_DOCUMENT.format(shipment=ref, document=name))
     if found[0]["role"] != m.ROLE_SOURCE or document.role != m.ROLE_SOURCE:
-        raise ValueError(f"{doc_type} is not a source document; only source documents change")
+        raise ValueError(NOT_SOURCE.format(document=name))
 
     current = {row["field"]: row for row in reader.read(READ_CURRENT_VALUES, {"document": doc_key})}
     values = []
     for field, raw in document.fields.items():
         old = current.get(field)
         if old is None:
-            raise ValueError(f"{doc_key} has no current {field!r} value to supersede")
+            raise ValueError(
+                NO_CURRENT_VALUE.format(
+                    document=name, shipment=ref, field=checks.FIELD_NAMES.get(field, field)
+                )
+            )
         norm = normalize(field, raw)
         if norm == old["norm"]:
             continue
@@ -309,8 +392,12 @@ def _plan_change(reader: Any, document: ParsedDocument) -> _ChangePlan:
     stored = {row["no"]: row for row in reader.read(READ_CURRENT_LINES, {"document": doc_key})}
     if {line.no for line in document.lines} != set(stored):
         raise ValueError(
-            f"{doc_key}: the replacement has lines {sorted(x.no for x in document.lines)}, "
-            f"the store has {sorted(stored)}; adding or removing lines is not supported"
+            LINES_DIFFER.format(
+                document=name,
+                shipment=ref,
+                received=_line_numbers([x.no for x in document.lines]),
+                stored=_line_numbers(list(stored)),
+            )
         )
     lines = []
     for line in sorted(document.lines, key=lambda x: x.no):
@@ -365,18 +452,24 @@ def _line_statements(
     ]
 
 
-def _change_message(
-    document: ParsedDocument, change_key: str, plan: _ChangePlan, findings: Sequence[Finding]
-) -> str:
-    stale = sum(1 for f in findings if f.check == m.CHECK_C1)
-    return CHANGE_MESSAGE.format(
-        change=change_key,
-        fields=len(plan.values),
-        lines=len(plan.lines),
-        document=document.type,
-        shipment=document.shipment_ref,
-        stale=stale,
-    )
+def _what_changed(plan: _ChangePlan) -> str:
+    """``the seal number``, ``the vessel and the voyage number``, ``... and line 1``."""
+    parts = [FIELD_PHRASE.format(field=checks.FIELD_NAMES[v["field"]]) for v in plan.values]
+    if plan.lines:
+        parts.append(_line_numbers([line["no"] for line in plan.lines]))
+    return _join(parts)
+
+
+def _stale_phrase(findings: Sequence[Finding], stale_lines: Sequence[tuple[str, tuple]]) -> str:
+    """How many values and lines in how many other documents the change made stale."""
+    values = [f for f in findings if f.check == m.CHECK_C1]
+    lines = sum(len(rows) for _, rows in stale_lines)
+    if not values and not lines:
+        return STALE_NONE
+    documents = {f.document_type for f in values} | {doc_type for doc_type, _ in stale_lines}
+    pair = STALE[0 if len(values) + lines == 1 else 1]
+    where = STALE_WHERE[0 if len(documents) == 1 else 1]
+    return pair.format(items=_items(len(values), lines), where=where)
 
 
 def receive_change(
@@ -397,20 +490,23 @@ def receive_change(
             shipment_ref=shipment_ref,
             document_type=document.type,
             change_key=None,
+            summary=None,
             fields=(),
             lines=(),
             findings=tuple(checks.run_checks(store, shipment_ref)),
+            new_findings=(),
             noop=True,
-            message=CHANGE_NOOP_MESSAGE.format(document=document.type, shipment=shipment_ref),
+            message=CHANGE_NOOP_MESSAGE.format(
+                document=checks.DOCUMENT_NAMES[document.type], shipment=shipment_ref
+            ),
         )
 
     def work(tx: Any) -> ChangeResult:
         plan = _plan_change(tx, document)  # again, inside the transaction
+        before = {f.key for f in checks.run_checks(tx, shipment_ref)}
         change_key = _next_change_key(tx)
-        what = [v["field"] for v in plan.values] + [f"line {line['no']}" for line in plan.lines]
-        summary = CHANGE_SUMMARY.format(
-            document=document.type, shipment=shipment_ref, what=", ".join(what)
-        )
+        name, what = checks.DOCUMENT_NAMES[document.type], _what_changed(plan)
+        summary = CHANGE_SUMMARY.format(document=name, shipment=shipment_ref, what=what)
         tx.execute(
             CREATE_CHANGE,
             {"key": change_key, "at": _timestamp(clock), "summary": summary, "actor": actor},
@@ -422,15 +518,23 @@ def receive_change(
             tx.execute(cypher, params)
         _assert_one_current(tx, shipment_ref)
         findings = _persist(tx, shipment_ref)
+        stale_lines, _ = _stale_lines(tx, shipment_ref)
         return ChangeResult(
             shipment_ref=shipment_ref,
             document_type=document.type,
             change_key=change_key,
+            summary=summary,
             fields=tuple((document.type, v["field"], v["old_raw"], v["raw"]) for v in plan.values),
             lines=tuple((document.type, line["no"]) for line in plan.lines),
             findings=tuple(findings),
+            new_findings=tuple(f for f in findings if f.key not in before),
             noop=False,
-            message=_change_message(document, change_key, plan, findings),
+            message=CHANGE_MESSAGE.format(
+                document=name,
+                shipment=shipment_ref,
+                what=what,
+                stale=_stale_phrase(findings, stale_lines),
+            ),
         )
 
     return store.transaction(work)
@@ -456,8 +560,10 @@ _LINE_UPSTREAM: dict[str, str] = {
 
 @dataclass(frozen=True)
 class _CorrectionPlan:
-    stale: tuple[Finding, ...]  # C1 findings, one per stale value, upstream first
+    stale: tuple[Finding, ...]  # C1 findings to correct, one per stale value, upstream first
+    skipped: tuple[tuple[str, str, str], ...]  # (document type, field, sentence)
     lines: tuple[tuple[str, tuple[dict, ...]], ...]  # (document type, SUPERSEDE_LINES rows)
+    line_sources: tuple[str, ...]  # upstream line revisions the stale lines have not followed
     before: tuple[Finding, ...]  # every finding before the corrections
 
 
@@ -480,31 +586,91 @@ def _corrected_line(ref: str, doc_type: str, mine: dict, theirs: dict) -> dict:
         "gross_kg_raw": labels.render_value(formats["gross_kg"], theirs["gross_kg"]),
         "product": product_key(description),
         "product_name": product_name(description),
-        "upstream_key": theirs["key"],
     }
 
 
-def _stale_lines(reader: Any, ref: str) -> list[tuple[str, tuple[dict, ...]]]:
-    """Current lines of aggregate documents that differ from the upstream line with their no."""
-    found = []
+def _same_measures(a: dict, b: dict) -> bool:
+    return all(a[k] == b[k] for k in LINE_MEASURES)
+
+
+def _stale_lines(reader: Any, ref: str) -> tuple[list[tuple[str, tuple[dict, ...]]], list[str]]:
+    """Lines of aggregate documents made stale by a change, and the upstream revisions since.
+
+    A line is stale when the upstream line with its ``no`` now differs from it but supersedes
+    an earlier revision with the same measures (the line analogue of C1). The second list holds
+    the keys of the upstream revisions newer than the one the stale line still matches.
+    """
+    found, sources = [], []
     for doc_type, upstream in _LINE_UPSTREAM.items():
+        upstream_key = document_key(ref, upstream)
         ours = reader.read(READ_CURRENT_LINES, {"document": document_key(ref, doc_type)})
         theirs = {
-            row["no"]: row
-            for row in reader.read(READ_CURRENT_LINES, {"document": document_key(ref, upstream)})
+            row["no"]: row for row in reader.read(READ_CURRENT_LINES, {"document": upstream_key})
         }
-        rows = tuple(
-            _corrected_line(ref, doc_type, mine, theirs[mine["no"]])
-            for mine in ours
-            if mine["no"] in theirs and any(mine[k] != theirs[mine["no"]][k] for k in LINE_MEASURES)
-        )
+        history: dict[int, list[dict]] = {}
+        for row in reader.read(READ_LINE_HISTORY, {"document": upstream_key}):
+            history.setdefault(row["no"], []).append(row)
+        rows = []
+        for mine in ours:
+            current = theirs.get(mine["no"])
+            if current is None or _same_measures(mine, current):
+                continue
+            matched = [
+                old["rev"] for old in history.get(mine["no"], []) if _same_measures(mine, old)
+            ]
+            if not matched:
+                continue  # differs, but no change explains it: a C3 finding, not a stale line
+            rows.append(_corrected_line(ref, doc_type, mine, current))
+            sources.extend(
+                line_key(ref, upstream, mine["no"], rev)
+                for rev in range(max(matched) + 1, current["rev"] + 1)
+            )
         if rows:
-            found.append((doc_type, rows))
-    return found
+            found.append((doc_type, tuple(rows)))
+    return found, sources
+
+
+def _split_stale(
+    reader: Any, ref: str, stale: Sequence[Finding]
+) -> tuple[list[Finding], list[tuple[str, str, str]]]:
+    """Split stale values (upstream first) into those to correct and those to skip.
+
+    A value is corrected only when the value it copies will carry the new source norm: either
+    it does already, or it is corrected first in the same plan. Otherwise the upstream value
+    conflicts with the source, copying it would not help, and the finding stays open.
+    """
+    planned: dict[tuple[str, str], tuple[str, str]] = {}  # (doc type, field) -> (norm, raw)
+    correct, skipped = [], []
+    for finding in stale:
+        source = _one(reader.read(READ_VALUE, {"key": finding.evidence_keys[0]}), "source value")
+        upstream_type, upstream_field = lineage.LINEAGE[(finding.document_type, finding.field)]
+        held = planned.get((upstream_type, upstream_field))
+        if held is None:
+            row = _one(
+                reader.read(
+                    READ_CURRENT_VALUE,
+                    {"document": document_key(ref, upstream_type), "field": upstream_field},
+                ),
+                f"current {upstream_type}.{upstream_field}",
+            )
+            held = (row["norm"], row["raw"])
+        if held[0] == source["norm"]:
+            correct.append(finding)
+            planned[(finding.document_type, finding.field)] = (source["norm"], source["raw"])
+            continue
+        sentence = SKIPPED_SENTENCE.format(
+            field=checks.FIELD_NAMES[finding.field],
+            document=checks.DOCUMENT_NAMES[finding.document_type],
+            upstream_document=checks.DOCUMENT_NAMES[upstream_type],
+            upstream_says=held[1],
+            source_says=source["raw"],
+        )
+        skipped.append((finding.document_type, finding.field, sentence))
+    return correct, skipped
 
 
 def _plan_corrections(reader: Any, ref: str) -> _CorrectionPlan:
-    """The stale values (C1, upstream first) and stale lines of one shipment."""
+    """The stale values (C1, upstream first) to correct or skip, and the stale lines."""
     before = checks.run_checks(reader, ref)
     by_about: dict[str, Finding] = {}
     for finding in before:
@@ -514,7 +680,11 @@ def _plan_corrections(reader: Any, ref: str) -> _CorrectionPlan:
         by_about.values(),
         key=lambda f: (_depth(f.document_type, f.field), f.document_type, f.field),
     )
-    return _CorrectionPlan(tuple(stale), tuple(_stale_lines(reader, ref)), tuple(before))
+    correct, skipped = _split_stale(reader, ref, stale)
+    lines, line_sources = _stale_lines(reader, ref)
+    return _CorrectionPlan(
+        tuple(correct), tuple(skipped), tuple(lines), tuple(line_sources), tuple(before)
+    )
 
 
 def _one(rows: list[dict], what: str) -> dict:
@@ -567,6 +737,36 @@ def _correct_value(tx: Any, ref: str, change_key: str, finding: Finding) -> dict
     return row
 
 
+def _blocked_message(shipment_ref: str, plan: _CorrectionPlan) -> str:
+    """The message of a no-op: nothing stale, or every stale value skipped."""
+    if not plan.skipped:
+        return CORRECTION_NOOP_MESSAGE.format(shipment=shipment_ref)
+    count = len(plan.skipped)
+    return CORRECTION_BLOCKED_MESSAGE[0 if count == 1 else 1].format(
+        shipment=shipment_ref, count=count, open=_open_phrase(len(plan.before))
+    )
+
+
+def _correction_message(
+    shipment_ref: str,
+    values: int,
+    lines: int,
+    documents: int,
+    plan: _CorrectionPlan,
+    findings: Sequence[Finding],
+) -> str:
+    """``Corrected 5 values in 5 documents of SHP-001; no findings remain open.``"""
+    fill = {
+        "items": _items(values, lines),
+        "documents": _count(DOCUMENTS, documents),
+        "shipment": shipment_ref,
+        "open": _open_phrase(len(findings)),
+    }
+    if plan.skipped:
+        return CORRECTION_SKIPPED_MESSAGE.format(skipped=_count(VALUES, len(plan.skipped)), **fill)
+    return CORRECTION_MESSAGE.format(**fill)
+
+
 def apply_corrections(
     store: GraphStore,
     shipment_ref: str,
@@ -583,21 +783,23 @@ def apply_corrections(
             change_key=None,
             fields=(),
             lines=(),
+            skipped=preview.skipped,
             resolved=(),
             findings=tuple(preview.before),
             noop=True,
-            message=CORRECTION_NOOP_MESSAGE.format(shipment=shipment_ref),
+            message=_blocked_message(shipment_ref, preview),
         )
 
     def work(tx: Any) -> CorrectionResult:
         plan = _plan_corrections(tx, shipment_ref)
         change_key = _next_change_key(tx)
-        upstream_lines = [row["upstream_key"] for _, rows in plan.lines for row in rows]
-        evidence = [f.evidence_keys[0] for f in plan.stale if f.evidence_keys]
-        sources = sorted(
-            {r["key"] for r in tx.read(READ_INTRODUCED_BY, {"keys": evidence + upstream_lines})}
-        )
-        summary = CORRECTION_SUMMARY.format(changes=", ".join(sources) or NO_RECORDED_CHANGE)
+        about = [f.about_key for f in plan.stale]
+        rows = tx.read(READ_SUPERSEDING_CHANGES, {"keys": about})
+        rows += tx.read(READ_INTRODUCED_BY, {"keys": list(plan.line_sources)})
+        sources = sorted({r["key"] for r in rows})
+        if not sources:
+            raise RuntimeError(f"{shipment_ref}: stale values or lines without a recorded change")
+        summary = CORRECTION_SUMMARY.format(changes=_join(sources))
         tx.execute(
             CREATE_CHANGE,
             {"key": change_key, "at": _timestamp(clock), "summary": summary, "actor": actor},
@@ -614,14 +816,11 @@ def apply_corrections(
             line_nos.extend((doc_type, row["no"]) for row in rows)
         for doc_key in sorted(touched):
             tx.execute(BUMP_VERSION, {"document": doc_key})
-        superseded = sorted(row["old"] for row in corrected)
-        tx.execute(
-            RESOLVE_FINDINGS,
-            {"keys": superseded, "open": m.FINDING_OPEN, "resolved": m.FINDING_RESOLVED},
-        )
         _assert_one_current(tx, shipment_ref)
+        # persist_statements marks open findings that are gone as resolved and keeps them
         findings = _persist(tx, shipment_ref)
-        resolved = tuple(f for f in plan.before if f.about_key in set(superseded))
+        still_open = {f.key for f in findings}
+        resolved = tuple(f for f in plan.before if f.key not in still_open)
         return CorrectionResult(
             shipment_ref=shipment_ref,
             change_key=change_key,
@@ -630,16 +829,12 @@ def apply_corrections(
                 for row in corrected
             ),
             lines=tuple(line_nos),
+            skipped=plan.skipped,
             resolved=resolved,
             findings=tuple(findings),
             noop=False,
-            message=CORRECTION_MESSAGE.format(
-                change=change_key,
-                fields=len(corrected),
-                lines=len(line_nos),
-                documents=len(touched),
-                shipment=shipment_ref,
-                open=len(findings),
+            message=_correction_message(
+                shipment_ref, len(corrected), len(line_nos), len(touched), plan, findings
             ),
         )
 
