@@ -171,3 +171,82 @@ def test_store_directory_has_committable_markers(tmp_path):
     GraphStore(str(path)).close()
     names = {p.name for p in Path(path).iterdir()}
     assert {".relate.lock", ".relate.writer", "wal", "graph.json"} <= names
+
+
+# -- GraphStore.transaction ---------------------------------------------------------------------
+
+
+def test_transaction_commits_and_returns_the_result(tmp_path):
+    path = tmp_path / "store"
+    with GraphStore(str(path)) as s:
+        s.apply_schema()
+
+        def work(tx):
+            tx.execute("CREATE (:Shipment {key: $k, ref: $k})", {"k": "SHP-001"})
+            return "done"
+
+        assert s.transaction(work) == "done"
+        assert count(s, "Shipment") == 1
+        # flushed: graph.json already holds the commit
+        assert "SHP-001" in (path / "graph.json").read_text(encoding="utf-8")
+        # autocommit is back on: a plain write_tx still works
+        s.write_tx([("CREATE (:Shipment {key: 'SHP-002'})", {})])
+        assert count(s, "Shipment") == 2
+
+
+def test_transaction_rollback_leaves_graph_json_byte_identical(tmp_path):
+    path = tmp_path / "store"
+    with GraphStore(str(path)) as s:
+        s.apply_schema()
+        s.write_tx([("CREATE (:Shipment {key: 'SHP-001', ref: 'SHP-001'})", {})])
+        before = (path / "graph.json").read_bytes()
+
+        def work(tx):
+            tx.execute("CREATE (:Shipment {key: 'SHP-002'})", {})
+            tx.execute("MATCH (s:Shipment {key: 'SHP-001'}) SET s.ref = 'changed'", {})
+            raise ValueError("boom")
+
+        with pytest.raises(ValueError, match="boom"):
+            s.transaction(work)
+        s.flush()
+        assert (path / "graph.json").read_bytes() == before
+        assert count(s, "Shipment") == 1
+        s.write_tx([("CREATE (:Shipment {key: 'SHP-003'})", {})])  # autocommit restored
+        assert count(s, "Shipment") == 2
+
+
+def test_transaction_reads_its_own_writes(store):
+    def work(tx):
+        tx.execute("CREATE (:Shipment {key: $k})", {"k": "SHP-001"})
+        return tx.read("MATCH (s:Shipment) RETURN s, s.key AS key", {})
+
+    rows = store.transaction(work)
+    assert rows[0]["key"] == "SHP-001"
+    assert rows[0]["s"]["labels"] == ["Shipment"]  # same conversion as GraphStore.read
+    json.dumps(rows)
+
+
+def test_transaction_refuses_reentry_through_the_store(store):
+    def via_read(tx):
+        tx.execute("CREATE (:Shipment {key: 'SHP-001'})", {})
+        store.read("MATCH (n) RETURN n", {})
+
+    def via_write_tx(tx):
+        store.write_tx([("CREATE (:Shipment {key: 'SHP-002'})", {})])
+
+    with pytest.raises(RuntimeError):
+        store.transaction(via_read)
+    with pytest.raises(RuntimeError):
+        store.transaction(via_write_tx)
+    with pytest.raises(RuntimeError):
+        store.transaction(lambda tx: store.transaction(lambda inner: None))
+    assert count(store, "Shipment") == 0  # rolled back, and the store is still usable
+
+
+def test_transaction_on_read_only_store_raises(tmp_path):
+    path = str(tmp_path / "store")
+    with GraphStore(path) as writer:
+        writer.apply_schema()
+        with GraphStore(path, read_only=True) as reader:
+            with pytest.raises(RuntimeError):
+                reader.transaction(lambda tx: None)

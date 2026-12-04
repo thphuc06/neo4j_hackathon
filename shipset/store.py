@@ -13,6 +13,7 @@ Facts this module relies on (SPEC section 3, verified on Relate 1.5.0):
 from __future__ import annotations
 
 import os
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, Callable, TypeVar
@@ -66,11 +67,35 @@ def _plain(value: Any) -> Any:
     return value
 
 
+class Transaction:
+    """Handle passed to the function of ``GraphStore.transaction``; valid only inside it."""
+
+    def __init__(self, store: GraphStore):
+        self._store = store
+        self._open = True
+
+    def _check(self) -> None:
+        if not self._open:
+            raise RuntimeError("transaction is finished")
+        if threading.get_ident() != self._store._worker_ident:
+            raise RuntimeError("transaction used outside the store's worker thread")
+
+    def read(self, cypher: str, params: dict | None = None) -> list[dict]:
+        """Run a query inside the transaction; rows as in ``GraphStore.read``, own writes seen."""
+        self._check()
+        return self._store._rows(cypher, params)
+
+    def execute(self, cypher: str, params: dict | None = None) -> None:
+        """Run a write statement inside the transaction."""
+        self._check()
+        self._store._conn.execute(cypher, params or {})
+
+
 class GraphStore:
     """A Relate directory store behind one worker thread.
 
-    Opens the store inside the worker thread. ``read``, ``graph``, ``write_tx``,
-    ``apply_schema``, ``flush`` and ``close`` may be called from any thread.
+    Opens the store inside the worker thread. ``read``, ``graph``, ``write_tx``, ``transaction``,
+    ``apply_schema``, ``flush`` and ``close`` may be called from any thread except the worker.
     """
 
     def __init__(self, path: str, *, read_only: bool = False):
@@ -79,6 +104,7 @@ class GraphStore:
         self.path = str(path)
         self.read_only = read_only
         self._closed = False
+        self._worker_ident: int | None = None
         self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="shipset-store")
         try:
             self._conn = self._call(self._open)
@@ -89,6 +115,7 @@ class GraphStore:
     # -- plumbing -----------------------------------------------------------------------------
 
     def _open(self) -> Any:
+        self._worker_ident = threading.get_ident()
         if not self.read_only:
             Path(self.path).parent.mkdir(parents=True, exist_ok=True)
         return relate.connect(self.path, read_only=self.read_only)
@@ -97,18 +124,24 @@ class GraphStore:
         """Run ``fn`` on the worker thread and return its result (or raise its exception)."""
         if self._closed:
             raise RuntimeError("GraphStore is closed")
+        if threading.get_ident() == self._worker_ident:
+            # Waiting on the single worker from the worker itself would never return.
+            raise RuntimeError(
+                "GraphStore called from inside its own transaction; use the tx object instead"
+            )
         return self._executor.submit(fn, *args).result()
+
+    def _rows(self, cypher: str, params: dict | None) -> list[dict]:
+        """Run ``cypher`` on the connection (worker thread only) and return plain rows."""
+        cursor = self._conn.execute(cypher, params or {})
+        return [{k: _plain(v) for k, v in dict(row).items()} for row in cursor.fetchall()]
 
     # -- public interface (SPEC 7.5) ----------------------------------------------------------
 
     def read(self, cypher: str, params: dict | None = None) -> list[dict]:
         """Run a read query and return rows as plain dicts (graph values become dicts)."""
 
-        def work() -> list[dict]:
-            cursor = self._conn.execute(cypher, params or {})
-            return [{k: _plain(v) for k, v in dict(row).items()} for row in cursor.fetchall()]
-
-        return self._call(work)
+        return self._call(self._rows, cypher, params)
 
     def graph(self, cypher: str, params: dict | None = None) -> dict:
         """Run a query and return its nodes and relationships as ``{"nodes", "edges"}``."""
@@ -162,6 +195,34 @@ class GraphStore:
             conn.flush()
 
         self._call(work)
+
+    def transaction(self, fn: Callable[[Transaction], T]) -> T:
+        """Run ``fn(tx)`` in one transaction on the worker thread: commit, or roll back and raise.
+
+        ``tx.read`` sees the transaction's own writes. Inside ``fn`` use ``tx`` only: calling
+        this store again from there raises ``RuntimeError``. Flushes after the commit.
+        """
+        if self.read_only:
+            raise RuntimeError("GraphStore was opened read-only")
+
+        def work() -> T:
+            conn = self._conn
+            tx = Transaction(self)
+            conn.autocommit = False
+            try:
+                try:
+                    result = fn(tx)
+                    conn.commit()
+                except BaseException:
+                    conn.rollback()
+                    raise
+            finally:
+                tx._open = False
+                conn.autocommit = True
+            conn.flush()
+            return result
+
+        return self._call(work)
 
     def apply_schema(self) -> None:
         """Create the constraints and indexes of ``shipset.schema`` (idempotent)."""
