@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shipset"
+version = "0.1.0"
+description = "When one booking detail changes, see which export documents are now wrong, why, and what each should say."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "thphuc06" }]
+dependencies = [
+    "relate-db==1.5.0",
+    "fastapi~=0.165.1",
+    "uvicorn~=0.55.0",
+]
+
+[project.scripts]
+shipset = "shipset.cli:main"
+
+[tool.setuptools]
+packages = ["shipset"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+extend-exclude = ["research", "web/vendor", "data", ".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["UP007", "UP045"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"

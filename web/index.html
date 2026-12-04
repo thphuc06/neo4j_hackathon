@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shipset</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>Shipset</h1>
+    <span class="tagline">When one booking detail changes, see which export documents are now wrong.</span>
+    <span id="engine" class="engine" title="Relate engine version"></span>
+  </header>
+
+  <main class="layout">
+    <aside class="panel left" aria-label="Shipments and findings">
+      <section>
+        <label for="shipment-select" class="section-title">Shipment</label>
+        <select id="shipment-select" disabled>
+          <option>Loading...</option>
+        </select>
+      </section>
+      <section class="grow">
+        <h2 class="section-title">Findings</h2>
+        <ul id="findings" class="findings"></ul>
+        <p id="findings-note" class="muted"></p>
+      </section>
+    </aside>
+
+    <section class="center" aria-label="Graph">
+      <div id="cy"></div>
+      <div id="empty" class="empty" hidden>
+        <h2 id="empty-title"></h2>
+        <p id="empty-text"></p>
+      </div>
+    </section>
+
+    <aside class="panel right" aria-label="Details">
+      <h2 class="section-title">Details</h2>
+      <div id="detail" class="detail">
+        <p class="muted">Click a node or edge in the graph to see its properties.</p>
+      </div>
+    </aside>
+  </main>
+
+  <script src="vendor/cytoscape.min.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

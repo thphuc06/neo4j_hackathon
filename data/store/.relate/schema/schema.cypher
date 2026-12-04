@@ -1,0 +1,11 @@
+CREATE RANGE INDEX `value_field` FOR (n:`Value`) ON (n.`field`);
+CREATE FULLTEXT INDEX `value_raw` FOR (n:`Value`) ON EACH [n.`raw`] OPTIONS {indexConfig: {`fulltext.analyzer`: 'standard-no-stop-words',`fulltext.eventually_consistent`: false}};
+CREATE CONSTRAINT `change_key` FOR (n:`Change`) REQUIRE (n.`key`) IS UNIQUE;
+CREATE CONSTRAINT `container_key` FOR (n:`Container`) REQUIRE (n.`key`) IS UNIQUE;
+CREATE CONSTRAINT `document_key` FOR (n:`Document`) REQUIRE (n.`key`) IS UNIQUE;
+CREATE CONSTRAINT `finding_key` FOR (n:`Finding`) REQUIRE (n.`key`) IS UNIQUE;
+CREATE CONSTRAINT `line_key` FOR (n:`Line`) REQUIRE (n.`key`) IS UNIQUE;
+CREATE CONSTRAINT `party_key` FOR (n:`Party`) REQUIRE (n.`key`) IS UNIQUE;
+CREATE CONSTRAINT `product_key` FOR (n:`Product`) REQUIRE (n.`key`) IS UNIQUE;
+CREATE CONSTRAINT `shipment_key` FOR (n:`Shipment`) REQUIRE (n.`key`) IS UNIQUE;
+CREATE CONSTRAINT `value_key` FOR (n:`Value`) REQUIRE (n.`key`) IS UNIQUE;
