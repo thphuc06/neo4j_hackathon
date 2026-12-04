@@ -294,6 +294,9 @@ class GraphStore:
     def apply_schema(self) -> None: ...
     def flush(self) -> None: ...
     def close(self) -> None: ...
+    def transaction(
+        self, fn: Callable[[Transaction], T]
+    ) -> T: ...  # fn(tx) with tx.read / tx.execute, one transaction, then flush
 ```
 
 Graph JSON shape (API and `GraphStore.graph`):
@@ -349,9 +352,18 @@ Either transaction fails as a whole. A failure leaves the store as it was.
 | `GET /api/search?q=` | Full-text hits on `Value.raw`: document, field, raw |
 | `POST /api/reset` | Rebuild the store from fixtures (demo reset) |
 | `GET /api/queries` | The named Cypher statements the UI runs, for display |
+| `GET /api/shipments/{ref}/scenario` | The scenario change document for this shipment from `fixtures/changes/` (`{type, text}`), or 404 when it has none |
 | `GET /` | The web page |
 
 Server binds `127.0.0.1` only.
+
+Response shapes (decided 2026-12-04 for Phase 3, so the API and the page can be built in parallel):
+
+- **Finding JSON**: every field of the `Finding` dataclass (tuples as lists) plus `check_name` (`models.CHECK_NAMES`) and `cypher` (the check's statement from `checks.QUERIES`). Findings come from `checks.run_checks`, sorted as it sorts them.
+- **Graph JSON** (`/graph`): current values, the `DERIVED_FROM` edges between them, plus every node and edge on the path of an open finding of that shipment (so a C1 path through a superseded value, or a C3 path through lines, can always be highlighted). Every `path_node_keys` entry of an open finding is a node `key` in the response and every `path_edge_ids` entry an edge `id`. `?history=1` adds all superseded values and `SUPERSEDES` edges.
+- **Change JSON** (`POST …/changes`): `{shipment_ref, document_type, change_key, summary, message, noop, fields: [{document_type, field, old, new}], lines: [{document_type, no}], new_findings: [Finding], findings: [Finding]}`.
+- **Correction JSON** (`POST …/corrections`): `{shipment_ref, change_key, message, noop, fields: [...], lines: [...], skipped: [{document_type, field, message}], resolved: [Finding], findings: [Finding]}`.
+- **Errors**: `{error, detail}`; 404 unknown shipment or route, 400 for a document that does not parse, has the wrong type for `type`, or is not a source document of that shipment; 500 otherwise.
 
 ### 7.9 Web page
 
