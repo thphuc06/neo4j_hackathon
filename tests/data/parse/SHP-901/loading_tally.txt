@@ -1,0 +1,11 @@
+LOADING TALLY SHEET
+
+Tally Clerk: Tran Van Minh
+
+Item | Product | Cartons | Net kg | Gross kg
+1 | Frozen Pangasius Fillets | 1000 | 10000.00 | 10850.00
+2 | Frozen Breaded Shrimp | 850 | 8500.00 | 9265.50
+
+Total Cartons: 1850
+Total Net (kg): 18500.00
+Total Gross (kg): 20115.50
