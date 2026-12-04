@@ -70,3 +70,26 @@ Details worth keeping:
   transaction's own uncommitted writes: plain `MATCH`, a `SET` value, a new relationship in a
   variable-length pattern, and `cursor.graph()`. `rollback()` then discards all of them. So a
   change can read, decide and write in one transaction.
+
+## 2026-12-04 Phase 2 (checks and change engine)
+
+Tried in a scratch store before use; all behaved as in Neo4j:
+
+- `elementId(r)`, also in `WHERE elementId(r) IN $ids`.
+- `[r IN relationships(p) | elementId(r)]` and `[n IN nodes(p) | n.key]` on a path that changes
+  direction (`(new)-[:SUPERSEDES*1..5]->(old)<-[:DERIVED_FROM*1..5]-(v)`); nodes come back in
+  pattern order.
+- `UNION ALL`; `collect({key: l.key, ...})` map literals after `WITH ... ORDER BY`;
+  `t.field IN $fields`; `$ref IS NULL OR s.key = $ref`; `DETACH DELETE`; `properties(f)`,
+  `keys(f)`; `ORDER BY k DESC LIMIT 1`; `SET d.version = d.version + 1`.
+- `SET f.x = null` (from an `UNWIND` map) removes the property.
+- One statement mixing `MATCH`, `UNWIND $rows`, `SET`, `MERGE ... ON CREATE SET` and a `CREATE`
+  with several patterns works inside one transaction.
+
+Details worth keeping:
+
+- An `OPTIONAL MATCH p = ...` that finds nothing gives `null` for a list comprehension over
+  `nodes(p)`, not `[]`.
+- `GraphStore.transaction(fn)` (WP 2B) runs read-decide-write in one transaction on the worker
+  thread. Calling `store.read` or `store.write_tx` from inside `fn` would deadlock the single
+  worker, so it raises `RuntimeError` instead.

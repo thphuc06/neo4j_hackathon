@@ -142,9 +142,9 @@ Owner decision of Dec 4: `Line` nodes are versioned like `Value` nodes (SPEC §7
 - Ground truth: `changes.json` gains `changed_lines` and `stale_lines` per change, computed from the generator model and `lineage.AGGREGATE`.
 
 Acceptance:
-- [ ] Exactly one current `Line` per document and line `no` (integrity query in `docs/queries.cypher`)
-- [ ] `changes.json` lists, for SHP-004, the changed tally line and the packing-list line that becomes stale
-- [ ] Committed store rebuilt and equal to a fresh build
+- [x] Exactly one current `Line` per document and line `no` (integrity query in `docs/queries.cypher`)
+- [x] `changes.json` lists, for SHP-004, the changed tally line and the packing-list line that becomes stale
+- [x] Committed store rebuilt and equal to a fresh build
 
 ### WP 2A: checks
 
@@ -154,10 +154,10 @@ Acceptance:
 - `persist_findings(store, findings)`: replace the shipment's open `Finding` nodes in one transaction (FR-15).
 
 Acceptance:
-- [ ] Planted errors in SHP-003 and SHP-005 are all found with the right check id, document and field
-- [ ] SHP-001, 002, 004, 006 give zero findings
-- [ ] Every finding's path starts or ends at its `about_key` and contains only existing nodes
-- [ ] All checks for one shipment run in under 100 ms
+- [x] Planted errors in SHP-003 and SHP-005 are all found with the right check id, document and field
+- [x] SHP-001, 002, 004, 006 give zero findings
+- [x] Every finding's path starts or ends at its `about_key` and contains only existing nodes
+- [x] All checks for one shipment run in under 100 ms
 
 ### WP 2B: change engine
 
@@ -167,12 +167,12 @@ Acceptance:
 - `rollback` on any error; store unchanged.
 
 Acceptance:
-- [ ] The three scenario changes each produce exactly the stale set in `fixtures/expected/changes.json` (via 2A's C1, or a local copy of the C1 query if 2A is not merged yet)
-- [ ] After `apply_corrections`, zero open findings and exactly one current value per document and field, and one current line per document and line `no`
-- [ ] SHP-004: after corrections the packing list's current lines equal the tally's current lines (normalised), and the replaced lines remain reachable by `SUPERSEDES`
-- [ ] Superseded values remain, reachable by `SUPERSEDES`
-- [ ] Fault injection: a statement that fails mid-transaction leaves `graph.json` byte-identical
-- [ ] Applying the same change twice changes nothing the second time
+- [x] The three scenario changes each produce exactly the stale set in `fixtures/expected/changes.json` (via 2A's C1, or a local copy of the C1 query if 2A is not merged yet)
+- [x] After `apply_corrections`, zero open findings and exactly one current value per document and field, and one current line per document and line `no`
+- [x] SHP-004: after corrections the packing list's current lines equal the tally's current lines (normalised), and the replaced lines remain reachable by `SUPERSEDES`
+- [x] Superseded values remain, reachable by `SUPERSEDES`
+- [x] Fault injection: a statement that fails mid-transaction leaves `graph.json` byte-identical
+- [x] Applying the same change twice changes nothing the second time
 
 ### WP 2C: evaluate and CLI
 
