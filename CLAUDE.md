@@ -6,7 +6,7 @@ Shipset is an entry for the Relate by Neo4j Hackathon. Read `docs/SPEC.md` befor
 
 - Edit only the files your work package owns. Report anything you need changed elsewhere.
 - Data contracts in `docs/SPEC.md` §7.5 are fixed. Change the SPEC first, with the owner's agreement.
-- No LLM, embedding model, API key or network call in the application.
+- No LLM, embedding model, API key or network call in the application. The only exception is the optional `shipset/ask.py` (SPEC FR-17): no other module may import it or depend on a key.
 - All data is synthetic. Never add a real company name, document or person.
 - Do not commit or push unless the owner asks.
 - Use the project venv: `.venv\Scripts\python`.

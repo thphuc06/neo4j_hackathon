@@ -221,6 +221,25 @@ Independent packages; cut from the bottom if time is short.
 | 4D MCP guide | `docs/mcp.md`, README section | Should | Commands tested: `relate serve -d data/store --mcp stdio --read-only`; a `.mcp.json` example; three questions with the Cypher an agent would run; verified with one real agent session |
 | 4E Scale test | `tests/test_scale.py` (marked slow) | Could | 200 shipments: build and all checks under the NFR-4 limits |
 
+| 4F `shipset ask` (optional, needs a key) | `shipset/ask.py`, `cli.py` (`ask`), `requirements-ask.txt`, `.env.example`, `tests/test_ask.py`, README section | Could; start only when 4A–4D are done or cut | See below |
+
+### WP 4F: `shipset ask`
+
+Requirement and constraints: SPEC FR-17. Budget 4 hours; stop and cut at 5.
+
+1. **Compatibility check (1 hour, decides go or no-go).** In a scratch folder: `relate serve -d <copy of store> --bolt 7687 --read-only --auth none`, connect with the `neo4j` Python driver, run one query, then run `neo4j-graphrag`'s text-to-Cypher retriever against it. Record the result in `docs/relate-notes.md`. If the driver or the library fails against Relate, use the fallback in FR-17 or cut the package.
+2. **Implement** `ask(question) -> AskResult(cypher, rows, answer)`: schema from the store, question to Cypher, run read-only, answer from the rows only.
+3. **CLI** `python -m shipset ask "..."` prints Cypher, rows, then the answer.
+
+Acceptance:
+- [ ] Without the extra installed or without a key: exit code 2 and a one-line hint; `pytest -q` still green with the extra absent
+- [ ] With a key: three README questions return a correct answer with the Cypher shown (for example "Which documents of SHP-003 disagree on net weight?")
+- [ ] A question the graph cannot answer returns "no rows", not an invented answer
+- [ ] Tests use a fake model; no test calls a real API
+- [ ] The key appears in no log, no file in the repo and not in `data/store/`
+- [ ] README states provider, model and where to enter the key; `.env.example` present; `.env` git-ignored
+- [ ] Demonstrated in the video, or removed from the README
+
 **Gate 4:** 4A done; each other package either done or explicitly cut and removed from the README.
 
 ---
@@ -276,6 +295,7 @@ anything you could not verify, and any Relate behaviour worth adding to docs/rel
 | FR-9 | 4C |
 | FR-10 | 4B |
 | FR-14 | 4D |
+| FR-17 | 4F |
 | NFR-1, NFR-2 | 5A |
 | NFR-3, NFR-7 | 1D |
 | NFR-4 | 2A, 3A, 4E |

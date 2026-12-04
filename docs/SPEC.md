@@ -29,7 +29,7 @@ Status: agreed baseline, 2026-12-04. Owner decisions are final unless this file 
 **Out of scope**
 
 - Scanned documents, PDF, OCR, Excel input.
-- Any LLM or embedding model inside the application.
+- Any LLM or embedding model in the core application. The one exception is the optional `shipset ask` command (FR-17), which is off unless the user supplies a key and is never required by any other feature.
 - Letter-of-credit terms, customs tariff logic, real carrier integrations.
 - Multi-user accounts, authentication, deployment to a server.
 - Real company data of any kind.
@@ -72,7 +72,7 @@ Everything in this table was run on Windows 11 with Relate 1.5.0 and Python 3.13
 | Lint/format | ruff | current | MIT | — |
 | CLI for judges | `relate` binary | 1.5.0 | Apache-2.0 | Explore the committed store |
 
-Not used, and why: Neo4j NVL (licence restricts it to Neo4j's commercial products, https://neo4j.com/docs/reference/license/nvl/); the browser WASM build (cannot open a directory store, https://relatedb.ai/docs/reference/api/wasm.md); any LLM (see `research/ideas.md`).
+Not used, and why: Neo4j NVL (licence restricts it to Neo4j's commercial products, https://neo4j.com/docs/reference/license/nvl/); the browser WASM build (cannot open a directory store, https://relatedb.ai/docs/reference/api/wasm.md); any LLM in the core (see `research/ideas.md`); the optional `ask` command (FR-17) is the only place a model is called.
 
 ## 5. References
 
@@ -375,6 +375,17 @@ Three regions: shipment picker and findings list (left), graph (centre), detail 
 | FR-14 | README documents MCP use: `relate serve -d data/store --mcp stdio --read-only` with three example questions | Should |
 | FR-15 | Findings are persisted as `Finding` nodes so an agent can query them | Should |
 | FR-16 | `POST /api/reset` restores the demo state | Must |
+| FR-17 | Optional `python -m shipset ask "<question>"`: natural-language question answered from the store with an LLM, using the `neo4j-graphrag` library against `relate serve`. Prints the generated Cypher, the rows and the answer. Read-only. Needs the user's own key | Could |
+
+### FR-17 constraints
+
+- **Optional extra.** Installed with `pip install -r requirements-ask.txt`; nothing else imports it. Without the extra or without a key, `ask` exits 2 with one line saying what to install and which variable to set. Every other command and the web page work unchanged.
+- **Key handling.** Read from an environment variable only; `.env.example` documents the name; `.env` is git-ignored; the key is never logged or written to the store.
+- **Provider and model** are stated in the README with where to enter the key, as the contest rules require (https://relate.devpost.com/rules). Provider choice is made in the work package, after the compatibility check.
+- **Read-only.** `ask` starts or connects to `relate serve -d data/store --bolt <port> --read-only` on loopback and can never write.
+- **Grounded output.** The answer is shown together with the Cypher and the rows it came from. If the generated Cypher fails or returns nothing, say so; do not answer from the model alone.
+- **Unverified premise.** That `neo4j-graphrag` runs against `relate serve` unmodified comes from the v1.4.0 release notes (https://github.com/relatedb/relate/releases) and has not been run here. The work package starts with a one-hour compatibility check; if it fails, the fallback is a small text-to-Cypher call over the schema from `get_schema`, or the feature is cut.
+- **Video.** If `ask` ships, it must be shown working in the demo video (contest rule for keyed features). If it is not in the video, remove it from the README.
 
 ## 9. Non-functional requirements
 
