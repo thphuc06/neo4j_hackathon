@@ -4,45 +4,90 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shipset</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="topbar">
+    <div class="brand" aria-hidden="true"><i></i><i></i><i></i></div>
     <h1>Shipset</h1>
-    <span class="tagline">When one booking detail changes, see which export documents are now wrong.</span>
+    <span class="tagline">Export document review</span>
     <span id="engine" class="engine" title="Relate engine version"></span>
+    <button id="reset-demo" class="secondary" type="button">Reset demo</button>
   </header>
 
   <main class="layout">
     <aside class="panel left" aria-label="Shipments and findings">
-      <section>
-        <label for="shipment-select" class="section-title">Shipment</label>
-        <select id="shipment-select" disabled>
-          <option>Loading...</option>
-        </select>
+      <section class="shipment-picker">
+        <h2 class="section-title">Shipment</h2>
+        <button id="shipment-select" type="button" aria-expanded="false"
+          aria-controls="shipment-options" disabled>
+          <span id="shipment-name">Loading…</span><span class="chevron" aria-hidden="true"></span>
+        </button>
+        <ul id="shipment-options" hidden></ul>
+        <p id="shipment-info" class="muted"></p>
       </section>
-      <section class="grow">
-        <h2 class="section-title">Findings</h2>
+      <section class="finding-panel" aria-label="Open findings">
+        <div class="section-header">
+          <h2 class="section-title">Open findings</h2>
+          <span id="finding-count" class="count" hidden></span>
+        </div>
+        <p id="findings-note" class="muted" role="status"></p>
         <ul id="findings" class="findings"></ul>
-        <p id="findings-note" class="muted"></p>
       </section>
+      <div class="actions">
+        <button id="receive-change" class="primary" type="button" disabled>Receive change</button>
+        <button id="apply-corrections" class="secondary" type="button" disabled>Apply corrections</button>
+        <p id="action-status" class="action-status" role="status" hidden></p>
+      </div>
     </aside>
 
-    <section class="center" aria-label="Graph">
-      <div id="cy"></div>
-      <div id="empty" class="empty" hidden>
-        <h2 id="empty-title"></h2>
-        <p id="empty-text"></p>
+    <section class="center" aria-labelledby="graph-title">
+      <header class="graph-header">
+        <h2 id="graph-title">Document lineage</h2>
+        <div class="legend" aria-label="Graph legend">
+          <span><i class="issued-marker"></i>Issued document</span>
+          <span><i class="source-marker"></i>Source document</span>
+          <span><i class="arrow-marker" aria-hidden="true">→</i>Copied from</span>
+        </div>
+      </header>
+      <div class="graph-view">
+        <div id="cy" aria-label="Interactive graph of documents and their values"></div>
+        <div id="empty" class="empty" hidden>
+          <h3 id="empty-title"></h3>
+          <p id="empty-text"></p>
+        </div>
       </div>
+      <footer class="graph-footer">
+        <p id="graph-note">Select a value or a connection to inspect it.</p>
+        <button id="fit-graph" class="secondary" type="button" disabled>Fit graph</button>
+      </footer>
     </section>
 
-    <aside class="panel right" aria-label="Details">
-      <h2 class="section-title">Details</h2>
-      <div id="detail" class="detail">
-        <p class="muted">Click a node or edge in the graph to see its properties.</p>
+    <aside class="panel right" aria-labelledby="detail-title">
+      <h2 id="detail-title" class="section-title">Evidence</h2>
+      <div id="detail" class="detail" aria-live="polite">
+        <h3>Inspect a document or value</h3>
+        <p class="muted">Select a finding to see its values, lineage path, and Cypher query.</p>
       </div>
     </aside>
   </main>
+
+  <dialog id="change-dialog" aria-labelledby="change-title">
+    <form id="change-form">
+      <h2 id="change-title">Receive change</h2>
+      <p id="change-shipment" class="muted"></p>
+      <label for="change-type">Source document</label>
+      <select id="change-type" required></select>
+      <label for="change-text">Replacement document</label>
+      <textarea id="change-text" rows="10" spellcheck="false" required></textarea>
+      <p id="change-error" class="action-status error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button id="cancel-change" class="secondary" type="button">Cancel</button>
+        <button id="submit-change" class="primary" type="submit">Submit change</button>
+      </div>
+    </form>
+  </dialog>
 
   <script src="vendor/cytoscape.min.js"></script>
   <script type="module" src="app.js"></script>
