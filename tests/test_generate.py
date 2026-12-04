@@ -458,6 +458,38 @@ def test_stale_sets_are_the_lineage_downstream_of_the_changed_fields(fixtures_di
         assert [(s["document_type"], s["field"]) for s in c["stale"]] == expected
 
 
+def _change(fixtures_dir, ref):
+    changes = _load(fixtures_dir / "expected" / "changes.json")["changes"]
+    return next(c for c in changes if c["shipment"] == ref)
+
+
+@pytest.mark.parametrize("ref", ["SHP-001", "SHP-002"])
+def test_a_change_without_line_edits_lists_no_changed_or_stale_lines(fixtures_dir, ref):
+    c = _change(fixtures_dir, ref)
+    assert (c["changed_lines"], c["stale_lines"]) == ([], [])
+
+
+def test_shp004_lists_the_changed_tally_line_in_the_tallys_own_format(fixtures_dir):
+    # SPEC 6.4: the SHP-004 tally change adds 40 cartons to line 1 (see the change file).
+    assert _change(fixtures_dir, "SHP-004")["changed_lines"] == [
+        {
+            "document_type": "loading_tally",
+            "no": 1,
+            "old": {"cartons": 120, "net_kg": "1200.00", "gross_kg": "1290.00"},
+            "new": {"cartons": 160, "net_kg": "1600.00", "gross_kg": "1720.00"},
+        }
+    ]
+    text = (fixtures_dir / "changes" / "SHP-004.loading_tally.txt").read_text("utf-8")
+    assert "\n1 | Frozen Snakehead Fillets | 160 | 1600.00 | 1720.00\n" in text
+
+
+def test_shp004_lists_the_packing_list_line_that_becomes_stale(fixtures_dir):
+    # SPEC 7.7: packing-list totals aggregate the tally lines (lineage.AGGREGATE).
+    assert _change(fixtures_dir, "SHP-004")["stale_lines"] == [
+        {"document_type": "packing_list", "no": 1}
+    ]
+
+
 # --- Files -----------------------------------------------------------------------------------
 
 

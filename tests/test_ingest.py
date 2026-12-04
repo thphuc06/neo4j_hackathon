@@ -71,14 +71,18 @@ def test_shp003_has_eight_lines_with_product_and_container(store):
     assert count == [{"n": 8}]
     rows = store.read(
         "MATCH (:Document {key: 'SHP-003/packing_list'})-[:HAS_LINE]->"
-        "(l:Line {key: 'SHP-003/packing_list/line/2'}) "
+        "(l:Line {key: 'SHP-003/packing_list/line/2@1'}) "
         "MATCH (l)-[:OF]->(p:Product) MATCH (l)-[:PACKED_IN]->(c:Container) "
-        "RETURN l.description AS description, l.cartons AS cartons, l.net_kg AS net_kg, "
+        "RETURN l.no AS no, l.rev AS rev, l.current AS current, "
+        "l.description AS description, l.cartons AS cartons, l.net_kg AS net_kg, "
         "l.gross_kg AS gross_kg, l.net_kg_raw AS net_kg_raw, l.gross_kg_raw AS gross_kg_raw, "
         "p.key AS product, p.name AS product_name, c.key AS container, c.number AS number"
     )
     assert rows == [
         {
+            "no": 2,
+            "rev": 1,
+            "current": True,
             "description": "FROZEN PANGASIUS FILLETS",
             "cartons": 420,
             "net_kg": "4200.00",
@@ -108,6 +112,31 @@ def test_tally_and_packing_list_share_products_and_container(store):
         "MATCH (l:Line)-[:PACKED_IN]->(c:Container) RETURN c.key AS key, count(l) AS lines"
     )
     assert containers == [{"key": "ZPAU0431377", "lines": 8}]
+
+
+def test_line_key_names_the_document_line_and_revision():
+    # SPEC 7.3: Line key ``SHP-001/packing_list/line/1@1``.
+    assert ingest.line_key("SHP-001", "packing_list", 1) == "SHP-001/packing_list/line/1@1"
+    assert ingest.line_key("SHP-004", "loading_tally", 3, rev=2) == (
+        "SHP-004/loading_tally/line/3@2"
+    )
+
+
+def test_every_line_is_revision_1_and_current(store):
+    # SPEC 7.3: Lines are versioned like Values (PLAN WP 2.0).
+    ingest_shipment(store, parse_shipment(SHIPMENTS / "SHP-003"))
+    rows = store.read(
+        "MATCH (d:Document)-[:HAS_LINE]->(l:Line) "
+        "RETURN d.type AS type, l.key AS key, l.no AS no, l.rev AS rev, l.current AS current "
+        "ORDER BY type, no"
+    )
+    assert len(rows) == 8
+    assert [(r["type"], r["no"]) for r in rows] == [
+        (t, n) for t in ("loading_tally", "packing_list") for n in range(1, 5)
+    ]
+    for r in rows:
+        assert r["key"] == f"SHP-003/{r['type']}/line/{r['no']}@1"
+        assert (r["rev"], r["current"]) == (1, True)
 
 
 def test_documents_name_their_parties_by_normalised_name(store):
@@ -270,14 +299,36 @@ def built_store(tmp_path_factory):
 def test_queries_file_has_the_required_named_queries():
     queries = named_queries()
     assert len([n for n in queries if n.startswith("Q")]) >= 8  # FR-13
-    assert {"I1", "I2", "I3"} <= set(queries)
+    assert {"I1", "I2", "I3", "I4"} <= set(queries)
     for cypher in queries.values():
         assert '"' not in cypher and "$" not in cypher  # safe inside -c "..."
 
 
-@pytest.mark.parametrize("name", ["I1", "I2", "I3"])
+@pytest.mark.parametrize("name", ["I1", "I2", "I3", "I4"])
 def test_integrity_query_finds_no_exceptions(built_store, name):
     assert built_store.read(named_queries()[name]) == []
+
+
+def test_i4_reports_a_line_no_with_two_current_lines_or_none(store):
+    # SPEC 7.3: exactly one current Line per document and line no. Break it both ways.
+    ingest_shipment(store, parse_shipment(SHIPMENTS / "SHP-003"))
+    store.write_tx(
+        [
+            (
+                "MATCH (d:Document {key: $doc}) "
+                "CREATE (d)-[:HAS_LINE]->(:Line {key: $key, no: $no, rev: $rev, current: $cur})",
+                {"doc": "SHP-003/packing_list", "key": "x@2", "no": 1, "rev": 2, "cur": True},
+            ),
+            (
+                "MATCH (l:Line {key: $key}) SET l.current = $cur",
+                {"key": "SHP-003/loading_tally/line/3@1", "cur": False},
+            ),
+        ]
+    )
+    assert store.read(named_queries()["I4"]) == [
+        {"document": "SHP-003/loading_tally", "no": 3, "current": 0},
+        {"document": "SHP-003/packing_list", "no": 1, "current": 2},
+    ]
 
 
 def test_built_store_counts(built_store):

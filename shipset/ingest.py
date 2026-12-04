@@ -15,7 +15,8 @@ from shipset.store import GraphStore
 #: Creation order of documents within a shipment (SPEC 6.2 order; NFR-3).
 _TYPE_ORDER: dict[str, int] = {t: i for i, t in enumerate(m.DOCUMENT_TYPES)}
 
-#: ``Document.version`` and ``Value.rev`` written by ``build``; changes raise them (SPEC 7.3).
+#: ``Document.version``, ``Value.rev`` and ``Line.rev`` written by ``build``; changes raise them
+#: (SPEC 7.3).
 FIRST_VERSION = 1
 FIRST_REV = 1
 
@@ -40,8 +41,8 @@ CREATE_LINES = (
     "MATCH (d:Document {key: $document}) "
     "UNWIND $lines AS l "
     "MERGE (p:Product {key: l.product}) ON CREATE SET p.name = l.product_name "
-    "CREATE (d)-[:HAS_LINE]->(n:Line {key: l.key, description: l.description, "
-    "cartons: l.cartons, net_kg: l.net_kg, gross_kg: l.gross_kg, "
+    "CREATE (d)-[:HAS_LINE]->(n:Line {key: l.key, no: l.no, rev: $rev, current: $current, "
+    "description: l.description, cartons: l.cartons, net_kg: l.net_kg, gross_kg: l.gross_kg, "
     "net_kg_raw: l.net_kg_raw, gross_kg_raw: l.gross_kg_raw}) "
     "CREATE (n)-[:OF]->(p)"
 )
@@ -78,9 +79,9 @@ def value_key(shipment_ref: str, doc_type: str, field: str, rev: int = FIRST_REV
     return f"{document_key(shipment_ref, doc_type)}/{field}@{rev}"
 
 
-def line_key(shipment_ref: str, doc_type: str, no: int) -> str:
-    """``SHP-001/packing_list/line/1`` (SPEC 7.3)."""
-    return f"{document_key(shipment_ref, doc_type)}/line/{no}"
+def line_key(shipment_ref: str, doc_type: str, no: int, rev: int = FIRST_REV) -> str:
+    """``SHP-001/packing_list/line/1@1`` (SPEC 7.3)."""
+    return f"{document_key(shipment_ref, doc_type)}/line/{no}@{rev}"
 
 
 def product_name(description: str) -> str:
@@ -128,6 +129,7 @@ def document_statements(
     lines = [
         {
             "key": line_key(ref, doc_type, line.no),
+            "no": line.no,
             "description": line.description,
             "cartons": line.cartons,
             "net_kg": normalize("net_weight_kg", line.net_kg),
@@ -167,7 +169,12 @@ def document_statements(
     if parties:
         statements.append((CREATE_NAMES, {"document": doc_key, "parties": parties}))
     if lines:
-        statements.append((CREATE_LINES, {"document": doc_key, "lines": lines}))
+        statements.append(
+            (
+                CREATE_LINES,
+                {"document": doc_key, "lines": lines, "rev": FIRST_REV, "current": True},
+            )
+        )
         if container is not None:
             keys = [line["key"] for line in lines]
             statements.append((LINK_PACKED_IN, {"container": container, "lines": keys}))

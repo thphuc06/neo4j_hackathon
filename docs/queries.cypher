@@ -55,9 +55,10 @@ RETURN d.type AS document, d.role AS role, count(v) AS values, count(l) AS copie
 ORDER BY role DESC, document;
 
 // Q6: line totals per document
-// Sum of the line items of each SHP-003 document beside the totals it states. SHP-003 has a
-// planted totals error: one packing-list line gross weight does not add up to the stated total.
-MATCH (:Shipment {key: 'SHP-003'})-[:HAS_DOC]->(d:Document)-[:HAS_LINE]->(l:Line)
+// Sum of the current line items of each SHP-003 document beside the totals it states. SHP-003
+// has a planted totals error: one packing-list line gross weight does not add up to the stated
+// total.
+MATCH (:Shipment {key: 'SHP-003'})-[:HAS_DOC]->(d:Document)-[:HAS_LINE]->(l:Line {current: true})
 WITH d, count(l) AS lines, sum(l.cartons) AS line_cartons,
      round(sum(toFloat(l.net_kg)) * 100) / 100 AS line_net_kg,
      round(sum(toFloat(l.gross_kg)) * 100) / 100 AS line_gross_kg
@@ -87,8 +88,9 @@ RETURN s.key AS shipment,
 ORDER BY shipment;
 
 // Q9: products and the shipments that carry them
-// Products are shared nodes: one per normalised description, linked from every line.
-MATCH (s:Shipment)-[:HAS_DOC]->(:Document)-[:HAS_LINE]->(:Line)-[:OF]->(p:Product)
+// Products are shared nodes: one per normalised description, linked from every line revision.
+// Only current lines count here.
+MATCH (s:Shipment)-[:HAS_DOC]->(:Document)-[:HAS_LINE]->(:Line {current: true})-[:OF]->(p:Product)
 RETURN p.name AS product, count(DISTINCT s) AS shipments, collect(DISTINCT s.key) AS refs
 ORDER BY shipments DESC, product;
 
@@ -130,3 +132,11 @@ WITH n, count(r) AS outgoing
 WHERE outgoing >= 200
 RETURN labels(n)[0] AS label, n.key AS key, outgoing
 ORDER BY outgoing DESC;
+
+// I4: document lines without exactly one current line
+// SPEC 7.3: current = true on exactly one Line per document and line no.
+MATCH (d:Document)-[:HAS_LINE]->(l:Line)
+WITH d, l.no AS no, sum(CASE WHEN l.current THEN 1 ELSE 0 END) AS current
+WHERE current <> 1
+RETURN d.key AS document, no, current
+ORDER BY document, no;

@@ -398,6 +398,12 @@ class _Change:
     ref: str
     document: ParsedDocument  # the replacement source document
     changed_fields: tuple[tuple[str, str, str], ...]  # (field, old raw, new raw), by field
+    changed_lines: tuple[tuple[ParsedLine, ParsedLine], ...]  # (old, new), by line no
+    stale_lines: tuple[tuple[str, int], ...]  # (document_type, no), sorted
+
+
+#: Line attributes reported in ``changes.json`` (SPEC 7.7: lines are matched by ``no``).
+_LINE_VALUES = ("cartons", "net_kg", "gross_kg")
 
 
 def _changed(old: ParsedDocument, new: ParsedDocument) -> tuple[tuple[str, str, str], ...]:
@@ -406,6 +412,41 @@ def _changed(old: ParsedDocument, new: ParsedDocument) -> tuple[tuple[str, str, 
         for f in sorted(old.fields)
         if old.fields[f] != new.fields[f]
     )
+
+
+def _changed_lines(
+    old: ParsedDocument, new: ParsedDocument
+) -> tuple[tuple[ParsedLine, ParsedLine], ...]:
+    """Lines of ``new`` whose reported values differ from ``old``'s line with the same ``no``."""
+    before = {line.no: line for line in old.lines}
+    return tuple(
+        (before[line.no], line)
+        for line in sorted(new.lines, key=lambda line: line.no)
+        if line.no in before
+        and any(getattr(line, a) != getattr(before[line.no], a) for a in _LINE_VALUES)
+    )
+
+
+def _line_aggregators(doc_type: str) -> list[str]:
+    """Issued document types with a line table whose totals aggregate ``doc_type``'s lines."""
+    return sorted(
+        {
+            d
+            for d, f in lineage.AGGREGATE
+            if lineage.LINEAGE[(d, f)][0] == doc_type and labels.LAYOUTS[d].table is not None
+        }
+    )
+
+
+def _stale_lines(
+    doc_type: str, nos: list[int], docs: list[ParsedDocument]
+) -> tuple[tuple[str, int], ...]:
+    """``(document_type, no)`` of every downstream line made stale by changed lines ``nos``."""
+    stale = set()
+    for target in _line_aggregators(doc_type):
+        have = {line.no for line in docs[m.DOCUMENT_TYPES.index(target)].lines}
+        stale |= {(target, no) for no in nos if no in have}
+    return tuple(sorted(stale))
 
 
 def _changes(seed: int, model: dict[str, list[ParsedDocument]]) -> list[_Change]:
@@ -441,7 +482,9 @@ def _changes(seed: int, model: dict[str, list[ParsedDocument]]) -> list[_Change]
     for ref, doc_type, new_ship in out:
         old = model[ref][m.DOCUMENT_TYPES.index(doc_type)]
         new = _document(doc_type, new_ship)
-        changes.append(_Change(ref, new, _changed(old, new)))
+        lines = _changed_lines(old, new)
+        stale = _stale_lines(doc_type, [n.no for _, n in lines], model[ref])
+        changes.append(_Change(ref, new, _changed(old, new), lines, stale))
     return changes
 
 
@@ -466,6 +509,16 @@ def _expected_changes(seed: int, changes: list[_Change]) -> dict:
                     {"field": f, "old": old, "new": new} for f, old, new in c.changed_fields
                 ],
                 "stale": _stale(c.document.type, [f for f, _, _ in c.changed_fields]),
+                "changed_lines": [
+                    {
+                        "document_type": c.document.type,
+                        "no": new.no,
+                        "old": {a: getattr(old, a) for a in _LINE_VALUES},
+                        "new": {a: getattr(new, a) for a in _LINE_VALUES},
+                    }
+                    for old, new in c.changed_lines
+                ],
+                "stale_lines": [{"document_type": d, "no": no} for d, no in c.stale_lines],
             }
             for c in sorted(changes, key=lambda c: (c.ref, c.document.type))
         ],

@@ -8,6 +8,7 @@
           "old": "RS19252914"
         }
       ],
+      "changed_lines": [],
       "document_type": "container_seal_notice",
       "file": "changes/SHP-001.container_seal_notice.txt",
       "shipment": "SHP-001",
@@ -32,7 +33,8 @@
           "document_type": "shipping_instruction",
           "field": "seal_no"
         }
-      ]
+      ],
+      "stale_lines": []
     },
     {
       "changed_fields": [
@@ -47,6 +49,7 @@
           "old": "V685E"
         }
       ],
+      "changed_lines": [],
       "document_type": "booking_confirmation",
       "file": "changes/SHP-002.booking_confirmation.txt",
       "shipment": "SHP-002",
@@ -79,7 +82,8 @@
           "document_type": "shipping_instruction",
           "field": "voyage"
         }
-      ]
+      ],
+      "stale_lines": []
     },
     {
       "changed_fields": [
@@ -97,6 +101,22 @@
           "field": "total_cartons",
           "new": "1180",
           "old": "1140"
+        }
+      ],
+      "changed_lines": [
+        {
+          "document_type": "loading_tally",
+          "new": {
+            "cartons": 160,
+            "gross_kg": "1720.00",
+            "net_kg": "1600.00"
+          },
+          "no": 1,
+          "old": {
+            "cartons": 120,
+            "gross_kg": "1290.00",
+            "net_kg": "1200.00"
+          }
         }
       ],
       "document_type": "loading_tally",
@@ -150,6 +170,12 @@
         {
           "document_type": "shipping_instruction",
           "field": "total_cartons"
+        }
+      ],
+      "stale_lines": [
+        {
+          "document_type": "packing_list",
+          "no": 1
         }
       ]
     }
