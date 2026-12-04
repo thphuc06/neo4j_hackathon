@@ -93,3 +93,12 @@ Details worth keeping:
 - `GraphStore.transaction(fn)` (WP 2B) runs read-decide-write in one transaction on the worker
   thread. Calling `store.read` or `store.write_tx` from inside `fn` would deadlock the single
   worker, so it raises `RuntimeError` instead.
+- `[:SUPERSEDES*0..5]` (zero-length lower bound) works and binds the start node itself, so
+  `(u)<-[:SUPERSEDES*0..5]-(uc {current: true})` finds the current head of a revision chain.
+- Full-text (`value_raw`): `SEARCH` must follow a `MATCH (v:Value)`; a bare
+  `SEARCH v IN (...)` is a parse error. `LIMIT $limit` and `SCORE AS score` work. The analyzer
+  lowercases and splits on non-alphanumerics, with no stemming: `16,300.00 KGS` is the terms
+  `16`, `300`, `00`, `kgs`, so `16300` does not find it; `ZPAU 043137-7` is `zpau`, `043137`,
+  `7`. Unquoted `JADE HERON` means `JADE OR HERON`; `AND`/`OR` in capitals, `JAD*` and
+  `INDIGO~` work; a quoted multi-term phrase fails ("a literal term the analyzer reads as
+  several is a phrase, which is not supported").

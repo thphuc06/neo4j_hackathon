@@ -181,10 +181,12 @@ Acceptance:
 - `build` also runs the checks and persists the findings (FR-15), so the committed store holds the planted findings for an agent to query.
 
 Acceptance:
-- [ ] `evaluate` prints recall 100%, false positives 0, scenarios 3 of 3
-- [ ] `evaluate` leaves `data/store/` untouched (hash before and after)
+- [x] `evaluate` prints recall 100%, false positives 0, scenarios 3 of 3
+- [x] `evaluate` leaves `data/store/` untouched (hash before and after)
 
 **Gate 2:** `python -m shipset evaluate` passes. `data/store/` rebuilt and clean.
+
+Gate 2 passed on Dec 4: recall 4 of 4, 0 false positives, 3 of 3 scenarios exact, 0 open findings after corrections. The committed store holds the 4 planted findings. Corrections only touch values and lines made stale by a received change; a conflict below a corrected value stays reported as C2.
 
 ---
 
