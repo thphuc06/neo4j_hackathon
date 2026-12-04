@@ -1,14 +1,39 @@
-"""Full-text lookup for the comparison panel (SPEC 7.2, 10.2; FR-10)."""
+"""Full-text lookup for the comparison panel (SPEC 7.2, 10.2; FR-10).
+
+The ``value_raw`` index lowercases ``Value.raw`` and splits it into words of letters and digits,
+so ``16,300.00 KGS`` is found by ``16``, ``300``, ``00`` or ``kgs``, never by ``16300``. Words
+of a query are alternatives, and a quoted phrase is a syntax error (SPEC section 3): pass one
+word.
+"""
 
 from __future__ import annotations
 
-from shipset.store import GraphStore
+from typing import Protocol
+
+#: Default number of hits; ``SEARCH`` requires a ``LIMIT`` (CLAUDE.md).
+DEFAULT_LIMIT = 50
+
+SEARCH_VALUES = (
+    "MATCH (v:Value) "
+    "SEARCH v IN (FULLTEXT INDEX value_raw FOR $q LIMIT $limit) SCORE AS score "
+    "MATCH (d:Document)-[:STATES]->(v) "
+    "RETURN d.type AS document_type, v.field AS field, v.raw AS raw, v.key AS key, "
+    "v.current AS current "
+    "ORDER BY score DESC, key"
+)
 
 
-def search_values(store: GraphStore, term: str, limit: int = 25) -> list[dict]:
-    """Search ``Value.raw`` through the ``value_raw`` full-text index.
+class Reader(Protocol):
+    """Anything that runs a read query: a ``GraphStore`` or an open transaction."""
 
-    Returns rows with document, field and raw. Use single terms: quoted phrase queries are a
-    syntax error in Relate 1.5.0 (SPEC section 3).
-    """
-    raise NotImplementedError("SPEC 7.8 / 10.2: full-text search is not implemented yet")
+    def read(self, cypher: str, params: dict | None = None) -> list[dict]: ...
+
+
+def search_values(reader: Reader, term: str, limit: int = DEFAULT_LIMIT) -> list[dict]:
+    """Full-text hits on ``Value.raw`` for one term: document_type, field, raw, key, current."""
+    if limit < 1:
+        raise ValueError("limit must be at least 1")
+    term = term.strip()
+    if not term:
+        return []
+    return reader.read(SEARCH_VALUES, {"q": term, "limit": int(limit)})

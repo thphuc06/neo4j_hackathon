@@ -382,6 +382,24 @@ def test_build_finishes_in_under_ten_seconds(cli_build):
     assert seconds < BUILD_SECONDS_LIMIT, f"build took {seconds:.2f} s"  # NFR-4
 
 
+def test_build_persists_the_planted_findings(cli_build):
+    # FR-15: an agent can query the planted errors in the built store.
+    root, _ = cli_build
+    errors = json.loads((FIXTURES / "expected" / "errors.json").read_text(encoding="utf-8"))
+    with GraphStore(str(root / "data" / "store"), read_only=True) as s:
+        rows = s.read(
+            "MATCH (f:Finding)-[:ABOUT]->(v:Value)<-[:STATES]-(d:Document) "
+            "RETURN split(f.key, '/')[0] AS shipment, f.check AS check, d.type AS document_type, "
+            "v.field AS field, f.status AS status"
+        )
+    assert sorted((r["shipment"], r["check"], r["document_type"], r["field"]) for r in rows) == (
+        sorted(
+            (e["shipment"], e["check"], e["document_type"], e["field"]) for e in errors["errors"]
+        )
+    )
+    assert {r["status"] for r in rows} == {"open"}
+
+
 def test_committed_store_matches_a_fresh_build(cli_build):
     root, _ = cli_build
     fresh = (root / "data" / "store" / "graph.json").read_bytes()

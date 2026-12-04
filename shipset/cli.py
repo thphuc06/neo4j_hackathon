@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+import dataclasses
+import json
 import os
 import shutil
 import stat
@@ -13,8 +15,11 @@ import webbrowser
 from collections.abc import Sequence
 from pathlib import Path
 
+from shipset.checks import persist_findings, run_checks
+from shipset.evaluate import format_table, render_text, run_evaluation
 from shipset.generate import generate_fixtures
 from shipset.ingest import ingest_fixtures
+from shipset.models import SEVERITY_ERROR
 from shipset.store import GraphStore, engine_version_warning
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -22,6 +27,7 @@ NOT_IMPLEMENTED_MESSAGE = "not implemented yet (see docs/PLAN.md)"
 HOST = "127.0.0.1"  # loopback only (NFR-6)
 DEFAULT_PORT = 8000
 COUNT_NODES = "MATCH (n) RETURN count(n) AS n"
+READ_SHIPMENT_KEYS = "MATCH (s:Shipment) RETURN s.key AS key ORDER BY key"
 
 
 def store_path(root: Path = REPO_ROOT) -> Path:
@@ -69,6 +75,17 @@ def fixtures_path(root: Path = REPO_ROOT) -> Path:
     return root / "fixtures"
 
 
+def shipment_refs(store: GraphStore) -> list[str]:
+    """Every shipment ref in the store, sorted."""
+    return [row["key"] for row in store.read(READ_SHIPMENT_KEYS)]
+
+
+def persist_all_findings(store: GraphStore) -> None:
+    """Run the checks for each shipment and store them as ``Finding`` nodes (FR-15)."""
+    for ref in shipment_refs(store):
+        persist_findings(store, run_checks(store, ref), ref)
+
+
 def cmd_build(args: argparse.Namespace) -> int:
     """Recreate ``data/store`` and ingest ``fixtures/shipments`` (FR-2); never regenerates."""
     root = REPO_ROOT
@@ -86,6 +103,7 @@ def cmd_build(args: argparse.Namespace) -> int:
         store = GraphStore(str(target))
         try:
             count = ingest_fixtures(store, fixtures)
+            persist_all_findings(store)
             store.flush()
             nodes = store.read(COUNT_NODES)[0]["n"]
         finally:
@@ -97,6 +115,64 @@ def cmd_build(args: argparse.Namespace) -> int:
     where = target.relative_to(root).as_posix()
     print(f"built {where}: {count} shipments, {nodes} nodes in {seconds:.2f} s")
     return 0
+
+
+CHECK_HEADERS = ("shipment", "check", "severity", "document", "field", "message")
+NO_STORE_MESSAGE = "error: {where} not found; run `python -m shipset build` first"
+UNKNOWN_SHIPMENT_MESSAGE = "error: no shipment {ref} in {where}"
+NO_FINDINGS_MESSAGE = "{scope}: no findings"
+
+
+def _open_committed_store_read_only(root: Path) -> GraphStore | None:
+    """``data/store`` opened read-only, or ``None`` (with a message) when it is missing."""
+    target = store_path(root)
+    if not target.is_dir():
+        print(NO_STORE_MESSAGE.format(where=target.relative_to(root).as_posix()), file=sys.stderr)
+        return None
+    return GraphStore(str(target), read_only=True)
+
+
+def cmd_check(args: argparse.Namespace) -> int:
+    """Print the findings of C1 to C4; exit 1 when any has severity error (FR-11)."""
+    root = REPO_ROOT
+    store = _open_committed_store_read_only(root)
+    if store is None:
+        return 2
+    try:
+        ref = args.shipment
+        if ref is not None and ref not in shipment_refs(store):
+            where = store_path(root).relative_to(root).as_posix()
+            print(UNKNOWN_SHIPMENT_MESSAGE.format(ref=ref, where=where), file=sys.stderr)
+            return 2
+        findings = run_checks(store, ref)
+    finally:
+        store.close()
+    if args.json:
+        print(json.dumps([dataclasses.asdict(f) for f in findings], indent=2, sort_keys=True))
+    elif findings:
+        rows = [
+            (f.shipment_ref, f.check, f.severity, f.document_type, f.field, f.message)
+            for f in findings
+        ]
+        print(format_table(CHECK_HEADERS, rows))
+    else:
+        print(NO_FINDINGS_MESSAGE.format(scope=ref or "all shipments"))
+    return 1 if any(f.severity == SEVERITY_ERROR for f in findings) else 0
+
+
+def cmd_evaluate(args: argparse.Namespace) -> int:
+    """Print SPEC 10.1 and 10.2 from a temporary copy of ``data/store``; exit 1 on a miss."""
+    root = REPO_ROOT
+    target = store_path(root)
+    if not target.is_dir():
+        print(NO_STORE_MESSAGE.format(where=target.relative_to(root).as_posix()), file=sys.stderr)
+        return 2
+    report = run_evaluation(target, fixtures_path(root))
+    if args.json:
+        print(json.dumps(report, indent=2, sort_keys=True))
+    else:
+        print(render_text(report))
+    return 0 if report["passed"] else 1
 
 
 def cmd_generate(args: argparse.Namespace) -> int:
@@ -149,10 +225,10 @@ def build_parser() -> argparse.ArgumentParser:
     check = sub.add_parser("check", help="print findings; exit 1 when any error exists")
     check.add_argument("--shipment", metavar="REF")
     check.add_argument("--json", action="store_true")
-    check.set_defaults(func=_not_implemented)
-    sub.add_parser("evaluate", help="print the evaluation table").set_defaults(
-        func=_not_implemented
-    )
+    check.set_defaults(func=cmd_check)
+    evaluate = sub.add_parser("evaluate", help="print the evaluation tables (SPEC 10.1, 10.2)")
+    evaluate.add_argument("--json", action="store_true")
+    evaluate.set_defaults(func=cmd_evaluate)
     serve = sub.add_parser("serve", help=f"serve the web page on {HOST}")
     serve.add_argument("--port", type=int, default=DEFAULT_PORT)
     serve.add_argument("--no-browser", action="store_true", help="do not open a browser tab")
