@@ -1,0 +1,16 @@
+COMMERCIAL INVOICE
+
+Invoice No.: CI-SHP-005
+Seller: SEVEN TIDES FROZEN SEAFOOD CORP.
+Buyer: PEBBLEWICK FINE FOODS CORP.
+Vessel/Voyage: M/V BAMBOO COMET / V104E
+From: Ho Chi Minh City
+To: Singapore
+Sailing On Or About: Nov 18, 2026
+Container/Seal: ZJCU6924092 / RS73557780
+Description of Goods: FROZEN SQUID TUBES AND BLACK TIGER SHRIMP AND TUNA LOINS AND BREADED PANGASIUS
+Quantity: 1620 CARTONS
+Net Weight: 18080 kg
+Gross Weight: 19605 kg
+Incoterm: CFR
+Total Amount: USD 143,388.00

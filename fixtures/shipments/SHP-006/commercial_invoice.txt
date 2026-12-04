@@ -1,0 +1,16 @@
+COMMERCIAL INVOICE
+
+Invoice No.: CI-SHP-006
+Seller: SEVEN TIDES FROZEN SEAFOOD CORP.
+Buyer: SILVERFIN TRADING PTE. LTD.
+Vessel/Voyage: M/V CORAL LANTERN / V877E
+From: Ho Chi Minh City
+To: Hamburg
+Sailing On Or About: Nov 10, 2026
+Container/Seal: ZPAU0347559 / RS98552307
+Description of Goods: FROZEN BABY OCTOPUS AND SNAKEHEAD FILLETS AND TUNA LOINS AND BLACK TIGER SHRIMP
+Quantity: 1200 CARTONS
+Net Weight: 14120 kg
+Gross Weight: 15246 kg
+Incoterm: CFR
+Total Amount: USD 93,696.00

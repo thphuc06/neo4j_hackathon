@@ -1,0 +1,9 @@
+SALES CONTRACT
+
+Contract No.: SC-SHP-001
+Seller: Seven Tides Frozen Seafood Corporation
+Buyer: Kestrel Bay Imports Incorporated
+Commodity: Frozen Baby Octopus And Breaded Pangasius And Pangasius Fillets
+Incoterms 2020: FOB
+Currency: USD
+Contract Value: 18,822.00

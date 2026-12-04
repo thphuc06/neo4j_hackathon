@@ -1,0 +1,16 @@
+COMMERCIAL INVOICE
+
+Invoice No.: CI-SHP-003
+Seller: SEVEN TIDES FROZEN SEAFOOD CORP.
+Buyer: OAKMOOR COLD CHAIN CO., LTD.
+Vessel/Voyage: M/V JADE HERON / V671E
+From: Da Nang
+To: Singapore
+Sailing On Or About: Dec 07, 2026
+Container/Seal: ZPAU0431377 / RS96108914
+Description of Goods: FROZEN SQUID TUBES AND PANGASIUS FILLETS AND SNAKEHEAD FILLETS AND TUNA LOINS
+Quantity: 1380 CARTONS
+Net Weight: 16450 kg
+Gross Weight: 17561 kg
+Incoterm: FOB
+Total Amount: USD 104,484.00

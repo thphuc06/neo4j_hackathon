@@ -1,0 +1,12 @@
+LOADING TALLY SHEET
+
+Tally Clerk: Tran Minh Khoa
+
+Item | Product | Cartons | Net kg | Gross kg
+1 | Frozen Baby Octopus | 140 | 1680.00 | 1813.00
+2 | Frozen Breaded Pangasius | 120 | 720.00 | 786.00
+3 | Frozen Pangasius Fillets | 220 | 2200.00 | 2376.00
+
+Total Cartons: 480
+Total Net (kg): 4600.00
+Total Gross (kg): 4975.00

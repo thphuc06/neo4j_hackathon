@@ -1,0 +1,12 @@
+LOADING TALLY SHEET
+
+Tally Clerk: Le Thu Ha
+
+Item | Product | Cartons | Net kg | Gross kg
+1 | Frozen Black Tiger Shrimp | 520 | 6240.00 | 6864.00
+2 | Frozen Tuna Loins | 460 | 6900.00 | 7406.00
+3 | Frozen Snakehead Fillets | 300 | 3000.00 | 3225.00
+
+Total Cartons: 1280
+Total Net (kg): 16140.00
+Total Gross (kg): 17495.00

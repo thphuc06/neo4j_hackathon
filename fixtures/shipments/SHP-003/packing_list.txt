@@ -1,0 +1,15 @@
+PACKING LIST
+
+Packing List No.: PL-SHP-003
+Container No.: ZPAU 043137-7
+Seal No.: RS96108914
+
+No. | Description | Cartons | Net Weight (KG) | Gross Weight (KG)
+1 | FROZEN SQUID TUBES | 300 | 3,000.00 | 3,255.00
+2 | FROZEN PANGASIUS FILLETS | 420 | 4,200.00 | 4,554.50
+3 | FROZEN SNAKEHEAD FILLETS | 160 | 1,600.00 | 1,720.00
+4 | FROZEN TUNA LOINS | 500 | 7,500.00 | 8,050.00
+
+Total Cartons: 1,380 CTNS
+Total Net Weight: 16,300.00 KGS
+Total Gross Weight: 17,561.00 KGS

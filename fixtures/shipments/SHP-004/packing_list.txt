@@ -1,0 +1,15 @@
+PACKING LIST
+
+Packing List No.: PL-SHP-004
+Container No.: ZLMU 845929-2
+Seal No.: RS28200291
+
+No. | Description | Cartons | Net Weight (KG) | Gross Weight (KG)
+1 | FROZEN SNAKEHEAD FILLETS | 120 | 1,200.00 | 1,290.00
+2 | FROZEN TUNA LOINS | 460 | 6,900.00 | 7,406.00
+3 | FROZEN WHITELEG SHRIMP | 260 | 2,600.00 | 2,834.00
+4 | FROZEN BABY OCTOPUS | 300 | 3,600.00 | 3,885.00
+
+Total Cartons: 1,140 CTNS
+Total Net Weight: 14,300.00 KGS
+Total Gross Weight: 15,415.00 KGS

@@ -1,0 +1,15 @@
+DRAFT BILL OF LADING
+
+B/L No.: PACBL000003
+Booking Number: PAC26684590
+Shipper: SEVEN TIDES FROZEN SEAFOOD CORP.
+Consignee: OAKMOOR COLD CHAIN CO., LTD.
+Notify Party: MARIGOLD CLEARING SERVICES CO., LTD.
+Ocean Vessel: JADE HERON
+Voy. No.: V671E
+Port of Loading: Da Nang (VNDAD)
+Port of Discharge: Singapore (SGSIN)
+Container No./Seal No.: ZPAU 043137-7 / RS96108914
+Description of Packages and Goods: FROZEN SQUID TUBES AND PANGASIUS FILLETS AND SNAKEHEAD FILLETS AND TUNA LOINS
+Number of Packages: 1,380 CTNS
+Gross Weight: 17,561.00 KGS

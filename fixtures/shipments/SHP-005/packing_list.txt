@@ -1,0 +1,15 @@
+PACKING LIST
+
+Packing List No.: PL-SHP-005
+Container No.: ZJCU 692409-2
+Seal No.: RS73557780
+
+No. | Description | Cartons | Net Weight (KG) | Gross Weight (KG)
+1 | FROZEN SQUID TUBES | 380 | 3,800.00 | 4,123.00
+2 | FROZEN BLACK TIGER SHRIMP | 360 | 4,320.00 | 4,752.00
+3 | FROZEN TUNA LOINS | 520 | 7,800.00 | 8,372.00
+4 | FROZEN BREADED PANGASIUS | 360 | 2,160.00 | 2,358.00
+
+Total Cartons: 1,620 CTNS
+Total Net Weight: 18,080.00 KGS
+Total Gross Weight: 19,605.00 KGS

@@ -1,0 +1,16 @@
+COMMERCIAL INVOICE
+
+Invoice No.: CI-SHP-001
+Seller: SEVEN TIDES FROZEN SEAFOOD CORP.
+Buyer: KESTREL BAY IMPORTS INC.
+Vessel/Voyage: M/V JADE HERON / V863W
+From: Da Nang
+To: Singapore
+Sailing On Or About: Dec 19, 2026
+Container/Seal: ZLMU5602624 / RS19252914
+Description of Goods: FROZEN BABY OCTOPUS AND BREADED PANGASIUS AND PANGASIUS FILLETS
+Quantity: 480 CARTONS
+Net Weight: 4600 kg
+Gross Weight: 4975 kg
+Incoterm: FOB
+Total Amount: USD 18,822.00

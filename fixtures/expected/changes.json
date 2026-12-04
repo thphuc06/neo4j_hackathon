@@ -1,0 +1,158 @@
+{
+  "changes": [
+    {
+      "changed_fields": [
+        {
+          "field": "seal_no",
+          "new": "RS47882505",
+          "old": "RS19252914"
+        }
+      ],
+      "document_type": "container_seal_notice",
+      "file": "changes/SHP-001.container_seal_notice.txt",
+      "shipment": "SHP-001",
+      "stale": [
+        {
+          "document_type": "commercial_invoice",
+          "field": "seal_no"
+        },
+        {
+          "document_type": "draft_bl",
+          "field": "seal_no"
+        },
+        {
+          "document_type": "health_certificate",
+          "field": "seal_no"
+        },
+        {
+          "document_type": "packing_list",
+          "field": "seal_no"
+        },
+        {
+          "document_type": "shipping_instruction",
+          "field": "seal_no"
+        }
+      ]
+    },
+    {
+      "changed_fields": [
+        {
+          "field": "vessel",
+          "new": "MEKONG DAWN",
+          "old": "INDIGO EGRET"
+        },
+        {
+          "field": "voyage",
+          "new": "V185E",
+          "old": "V685E"
+        }
+      ],
+      "document_type": "booking_confirmation",
+      "file": "changes/SHP-002.booking_confirmation.txt",
+      "shipment": "SHP-002",
+      "stale": [
+        {
+          "document_type": "commercial_invoice",
+          "field": "vessel"
+        },
+        {
+          "document_type": "commercial_invoice",
+          "field": "voyage"
+        },
+        {
+          "document_type": "draft_bl",
+          "field": "vessel"
+        },
+        {
+          "document_type": "draft_bl",
+          "field": "voyage"
+        },
+        {
+          "document_type": "health_certificate",
+          "field": "vessel"
+        },
+        {
+          "document_type": "shipping_instruction",
+          "field": "vessel"
+        },
+        {
+          "document_type": "shipping_instruction",
+          "field": "voyage"
+        }
+      ]
+    },
+    {
+      "changed_fields": [
+        {
+          "field": "gross_weight_kg",
+          "new": "15845.00",
+          "old": "15415.00"
+        },
+        {
+          "field": "net_weight_kg",
+          "new": "14700.00",
+          "old": "14300.00"
+        },
+        {
+          "field": "total_cartons",
+          "new": "1180",
+          "old": "1140"
+        }
+      ],
+      "document_type": "loading_tally",
+      "file": "changes/SHP-004.loading_tally.txt",
+      "shipment": "SHP-004",
+      "stale": [
+        {
+          "document_type": "commercial_invoice",
+          "field": "gross_weight_kg"
+        },
+        {
+          "document_type": "commercial_invoice",
+          "field": "net_weight_kg"
+        },
+        {
+          "document_type": "commercial_invoice",
+          "field": "total_cartons"
+        },
+        {
+          "document_type": "draft_bl",
+          "field": "gross_weight_kg"
+        },
+        {
+          "document_type": "draft_bl",
+          "field": "total_cartons"
+        },
+        {
+          "document_type": "health_certificate",
+          "field": "net_weight_kg"
+        },
+        {
+          "document_type": "packing_list",
+          "field": "gross_weight_kg"
+        },
+        {
+          "document_type": "packing_list",
+          "field": "net_weight_kg"
+        },
+        {
+          "document_type": "packing_list",
+          "field": "total_cartons"
+        },
+        {
+          "document_type": "shipping_instruction",
+          "field": "gross_weight_kg"
+        },
+        {
+          "document_type": "shipping_instruction",
+          "field": "net_weight_kg"
+        },
+        {
+          "document_type": "shipping_instruction",
+          "field": "total_cartons"
+        }
+      ]
+    }
+  ],
+  "seed": 42
+}

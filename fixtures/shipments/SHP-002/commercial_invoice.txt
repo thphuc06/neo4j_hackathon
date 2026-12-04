@@ -1,0 +1,16 @@
+COMMERCIAL INVOICE
+
+Invoice No.: CI-SHP-002
+Seller: LOTUS LANTERN AQUA FOODS JSC
+Buyer: NORTHWIND HARBOUR FOODS LTD.
+Vessel/Voyage: M/V INDIGO EGRET / V685E
+From: Ho Chi Minh City
+To: Tokyo
+Sailing On Or About: Nov 14, 2026
+Container/Seal: ZJCU7002834 / RS81962859
+Description of Goods: FROZEN BLACK TIGER SHRIMP AND TUNA LOINS AND SNAKEHEAD FILLETS
+Quantity: 1280 CARTONS
+Net Weight: 16140 kg
+Gross Weight: 17495 kg
+Incoterm: CFR
+Total Amount: USD 138,846.00
