@@ -4,8 +4,8 @@ The generator first chooses canonical facts per shipment as *norms* (SPEC 6.6). 
 then states each of its fields as ``labels.render_value(labels.format_of(type, field), norm)``,
 so all documents of a clean shipment agree on the norm while their raw text differs.
 
-All organisation, vessel and person names below are invented for this project. Ports are real
-public reference facts (``labels.PORTS``).
+All organisation and vessel names below are invented for this project; no person is named. Ports
+are real public reference facts (``labels.PORTS``).
 """
 
 from __future__ import annotations
@@ -77,13 +77,6 @@ VESSELS: tuple[str, ...] = (
     "INDIGO EGRET",
     "SAFFRON TIDE",
     "BAMBOO COMET",
-)
-
-TALLY_CLERKS: tuple[str, ...] = (
-    "Tran Minh Khoa",
-    "Le Thu Ha",
-    "Pham Gia Bao",
-    "Vo Ngoc Lan",
 )
 
 
@@ -257,6 +250,23 @@ def shipment_facts(seed: int = SEED, count: int = SHIPMENT_COUNT) -> dict[str, d
     return {ref: dict(_plan(seed, ref).facts) for ref in _refs(count)}
 
 
+def shipment_lines(seed: int = SEED, count: int = SHIPMENT_COUNT) -> dict[str, list[dict]]:
+    """Canonical line items per shipment (no, description, cartons, net_kg, gross_kg norms)."""
+    return {
+        ref: [
+            {
+                "no": no,
+                "description": line.product.name,
+                "cartons": line.cartons,
+                "net_kg": line.net,
+                "gross_kg": line.gross,
+            }
+            for no, line in enumerate(_plan(seed, ref).lines, start=1)
+        ]
+        for ref in _refs(count)
+    }
+
+
 def build_shipments(
     seed: int = SEED, count: int = SHIPMENT_COUNT, *, planted: bool = True
 ) -> dict[str, list[ParsedDocument]]:
@@ -273,7 +283,15 @@ REF_TOTALS_AND_CONFLICT = "SHP-003"
 REF_CONTAINER_AND_CONFLICT = "SHP-005"
 
 
-def _error(ref: str, check: str, doc_type: str, field: str, says: str, expected: str | None):
+def _error(
+    ref: str,
+    check: str,
+    doc_type: str,
+    field: str,
+    says: str,
+    expected: str | None,
+    line: int | None = None,
+):
     return {
         "shipment": ref,
         "check": check,
@@ -281,6 +299,7 @@ def _error(ref: str, check: str, doc_type: str, field: str, says: str, expected:
         "field": field,
         "says": says,
         "expected": expected,
+        "line": line,
     }
 
 
@@ -298,13 +317,16 @@ def _replace_field(
 def _replace_line_gross(
     ref: str, docs: list[ParsedDocument], ship: _Shipment, line_no: int, delta: Decimal
 ) -> dict:
-    """Change one packing-list line's gross weight only; return the C3 error it plants."""
+    """Change one packing-list line's gross weight only; return the C3 error it plants.
+
+    SPEC 7.6: the finding is about the stated total, which is left as written, so ``says`` is
+    that total, ``expected`` is null and ``line`` is the planted line number.
+    """
     doc_type = m.DOC_PACKING_LIST
     i = m.DOCUMENT_TYPES.index(doc_type)
     doc = docs[i]
     table = labels.LAYOUTS[doc_type].table
     line_fmt = table.formats[table.columns.index("gross_kg")]
-    total_fmt = labels.format_of(doc_type, "gross_weight_kg")
     wrong = str(Decimal(ship.lines[line_no - 1].gross) + delta)
     lines = tuple(
         dataclasses.replace(line, gross_kg=labels.render_value(line_fmt, wrong))
@@ -313,9 +335,22 @@ def _replace_line_gross(
         for line in doc.lines
     )
     docs[i] = dataclasses.replace(doc, lines=lines)
-    lines_sum = str(Decimal(ship.facts["gross_weight_kg"]) + delta)
-    says = labels.render_value(total_fmt, lines_sum)
-    return _error(ref, m.CHECK_C3, doc_type, "gross_weight_kg", says, doc.fields["gross_weight_kg"])
+    says = doc.fields["gross_weight_kg"]
+    return _error(ref, m.CHECK_C3, doc_type, "gross_weight_kg", says, None, line_no)
+
+
+def _typing_slip(text: str) -> str:
+    """A plausible mistype of ``text``: swap the last adjacent digit pair that differs.
+
+    ``V104E`` -> ``V140E``; ``V155W`` -> ``V515W``. With every digit equal (``V777E``) there
+    is no such pair, so the last digit is struck one higher instead (``V778E``).
+    """
+    for i in range(len(text) - 2, -1, -1):
+        a, b = text[i], text[i + 1]
+        if a.isdigit() and b.isdigit() and a != b:
+            return text[:i] + b + a + text[i + 2 :]
+    i = max(i for i, c in enumerate(text) if c.isdigit())
+    return text[:i] + str((int(text[i]) + 1) % 10) + text[i + 1 :]
 
 
 def _invalid_container(ship: _Shipment) -> _Shipment:
@@ -348,10 +383,7 @@ def _build(
             )
             errors.append(_replace_line_gross(ref, docs, ship, 2, Decimal("18.50")))
         if planted and ref == REF_CONTAINER_AND_CONFLICT:
-            rng = _rng(seed, ref, "planted")
-            voyage = ship.facts["voyage"]
-            while voyage == ship.facts["voyage"]:
-                voyage = _voyage(rng)
+            voyage = _typing_slip(ship.facts["voyage"])
             errors.append(_replace_field(ref, docs, m.DOC_DRAFT_BL, "voyage", voyage))
         model[ref] = docs
     errors.sort(key=lambda e: (e["shipment"], e["check"], e["document_type"], e["field"]))
@@ -501,7 +533,7 @@ def _info_value(label: str, ref: str) -> str:
     values = {
         "Carrier": labels.render_value("name_upper_short", carrier_of(ref).name),
         "Container Type": CONTAINER_TYPE,
-        "Tally Clerk": TALLY_CLERKS[(number - 1) % len(TALLY_CLERKS)],
+        "Tally Clerk": f"Clerk TC-{number:02d}",
         "Contract No.": f"SC-{ref}",
         "Invoice No.": f"CI-{ref}",
         "Packing List No.": f"PL-{ref}",

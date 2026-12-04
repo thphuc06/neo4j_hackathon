@@ -11,15 +11,17 @@
       "document_type": "commercial_invoice",
       "expected": "16300 kg",
       "field": "net_weight_kg",
+      "line": null,
       "says": "16450 kg",
       "shipment": "SHP-003"
     },
     {
       "check": "C3",
       "document_type": "packing_list",
-      "expected": "17,561.00 KGS",
+      "expected": null,
       "field": "gross_weight_kg",
-      "says": "17,579.50 KGS",
+      "line": 2,
+      "says": "17,561.00 KGS",
       "shipment": "SHP-003"
     },
     {
@@ -27,7 +29,8 @@
       "document_type": "draft_bl",
       "expected": "V104E",
       "field": "voyage",
-      "says": "V569W",
+      "line": null,
+      "says": "V140E",
       "shipment": "SHP-005"
     },
     {
@@ -35,6 +38,7 @@
       "document_type": "container_seal_notice",
       "expected": null,
       "field": "container_no",
+      "line": null,
       "says": "ZJCU 692409-2",
       "shipment": "SHP-005"
     }

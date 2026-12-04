@@ -1,6 +1,6 @@
 LOADING TALLY SHEET
 
-Tally Clerk: Pham Gia Bao
+Tally Clerk: Clerk TC-03
 
 Item | Product | Cartons | Net kg | Gross kg
 1 | Frozen Squid Tubes | 300 | 3000.00 | 3255.00

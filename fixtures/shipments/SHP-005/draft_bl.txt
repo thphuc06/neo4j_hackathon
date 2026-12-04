@@ -6,7 +6,7 @@ Shipper: SEVEN TIDES FROZEN SEAFOOD CORP.
 Consignee: PEBBLEWICK FINE FOODS CORP.
 Notify Party: LIGHTHOUSE FREIGHT AGENCY INC.
 Ocean Vessel: BAMBOO COMET
-Voy. No.: V569W
+Voy. No.: V140E
 Port of Loading: Ho Chi Minh City (VNSGN)
 Port of Discharge: Singapore (SGSIN)
 Container No./Seal No.: ZJCU 692409-2 / RS73557780

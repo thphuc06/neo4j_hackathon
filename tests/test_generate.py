@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from decimal import Decimal
 from pathlib import Path
 
@@ -120,11 +121,39 @@ def test_model_is_deterministic_and_seed_dependent():
     assert generate.shipment_facts() != generate.shipment_facts(seed=7)
 
 
+#: Real container owner codes (BIC prefixes) of major carriers and lessors. Never use these.
+REAL_OWNER_CODES = {
+    "MSKU", "MRKU", "MAEU", "MSCU", "MEDU", "CMAU", "CGMU", "HLXU", "HLBU", "OOLU", "OOCU",
+    "EGHU", "EMCU", "EISU", "TGHU", "TCLU", "TCNU", "TEMU", "TRLU", "TGBU", "CSQU", "CBHU",
+    "CCLU", "COSU", "ONEU", "NYKU", "KKFU", "MOLU", "ZIMU", "ZCSU", "YMLU", "YMMU", "WHLU",
+    "WHSU", "PCIU", "HDMU", "SUDU", "APLU", "APZU", "TTNU", "SEGU", "GESU", "BMOU", "FCIU",
+    "CAIU", "DFSU", "SZLU", "TLLU", "UACU", "KMTU", "SITU", "RCLU", "GLDU",
+}  # fmt: skip
+
+#: A container number in any of the fixture formats: compact, spaced or dashed.
+CONTAINER_NUMBER = re.compile(r"(?<![A-Z0-9])([A-Z]{3}U)[ -]?\d{6}-?\d(?![0-9])")
+
+REPO = Path(__file__).resolve().parent.parent
+
+
+def _owner_code_is_invented(code):
+    return code[0] == "Z" and code[3] == "U" and code not in REAL_OWNER_CODES
+
+
 def test_container_owner_codes_are_invented():
-    real = {"MSKU", "MSCU", "CMAU", "HLXU", "OOLU", "EGLV", "TGHU", "CSQU"}
     for facts in generate.shipment_facts(count=200).values():
-        assert facts["container_no"][:4] not in real
-        assert facts["container_no"][3] == "U"
+        assert _owner_code_is_invented(facts["container_no"][:4]), facts["container_no"]
+
+
+@pytest.mark.parametrize("root", ["fixtures", "tests/data/parse"])
+def test_every_container_number_in_the_text_files_has_an_invented_owner_code(root):
+    found = []
+    for path in sorted((REPO / root).rglob("*.txt")):
+        for match in CONTAINER_NUMBER.finditer(path.read_text(encoding="utf-8")):
+            found.append((path.relative_to(REPO).as_posix(), match.group(0)))
+    assert found
+    real = [(name, number) for name, number in found if not _owner_code_is_invented(number[:4])]
+    assert real == []
 
 
 # --- Rendering a document --------------------------------------------------------------------
@@ -219,7 +248,7 @@ def test_informational_lines_are_derived_from_the_shipment_ref():
     tally = generate.render_document(
         _hand_doc(m.DOC_LOADING_TALLY, {f: "1" for f in labels.fields_of(m.DOC_LOADING_TALLY)})
     )
-    assert tally.splitlines()[2] == "Tally Clerk: Le Thu Ha"
+    assert tally.splitlines()[2] == "Tally Clerk: Clerk TC-02"
 
 
 # --- Planted errors and ground truth ---------------------------------------------------------
@@ -260,6 +289,8 @@ def test_errors_json_lists_exactly_the_planted_errors(fixtures_dir):
     assert data["clean_shipments"] == list(CLEAN)
     keys = [(e["shipment"], e["check"], e["document_type"], e["field"]) for e in data["errors"]]
     assert keys == PLANTED
+    lines = [(e["check"], e["line"]) for e in data["errors"]]
+    assert lines == [("C2", None), ("C3", 2), ("C2", None), ("C4", None)]
 
 
 def test_each_planted_error_touches_one_value_or_line_and_nothing_else():
@@ -289,17 +320,54 @@ def test_planted_says_and_expected_are_raw_strings_of_that_document(fixtures_dir
         assert e["expected"] == _doc(clean, ref, e["document_type"]).fields[e["field"]]
         assert normalize(e["field"], e["says"]) != normalize(e["field"], e["expected"])
 
+    # SPEC 7.6 reporting rules: a C3 finding is about the stated total; expected is null.
     e = by_key[("SHP-003", "C3")]
+    assert e["says"] == "17,561.00 KGS"
+    assert e["expected"] is None
+    assert e["line"] == 2
     packing = _doc(model, "SHP-003", m.DOC_PACKING_LIST)
+    assert e["says"] == packing.fields["gross_weight_kg"]
+    text = (fixtures_dir / "shipments" / "SHP-003" / "packing_list.txt").read_text("utf-8")
+    assert f"Total Gross Weight: {e['says']}\n" in text
     lines_sum = sum(Decimal(line.gross_kg.replace(",", "")) for line in packing.lines)
-    assert normalize("gross_weight_kg", e["says"]) == f"{lines_sum:.2f}"
-    assert e["expected"] == packing.fields["gross_weight_kg"]
+    assert normalize("gross_weight_kg", e["says"]) != f"{lines_sum:.2f}"
     tally = _doc(model, "SHP-003", m.DOC_LOADING_TALLY)
-    assert normalize("gross_weight_kg", e["expected"]) == tally.fields["gross_weight_kg"]
+    assert normalize("gross_weight_kg", e["says"]) == tally.fields["gross_weight_kg"]
+    differing = [
+        p.no
+        for p, t in zip(packing.lines, tally.lines)
+        if normalize("gross_weight_kg", p.gross_kg) != t.gross_kg
+    ]
+    assert differing == [e["line"]]
 
     e = by_key[("SHP-005", "C4")]
     assert e["expected"] is None
     assert e["says"] == _doc(model, "SHP-005", e["document_type"]).fields["container_no"]
+
+
+def test_planted_voyage_is_a_swap_of_two_adjacent_digits_of_the_real_one(fixtures_dir):
+    errors = _load(fixtures_dir / "expected" / "errors.json")["errors"]
+    e = next(e for e in errors if (e["shipment"], e["check"]) == ("SHP-005", "C2"))
+    assert (e["expected"], e["says"]) == ("V104E", "V140E")
+    says, real = e["says"], e["expected"]
+    diff = [i for i, (a, b) in enumerate(zip(says, real)) if a != b]
+    assert len(says) == len(real) and len(diff) == 2 and diff[1] == diff[0] + 1
+    assert says[diff[0]] == real[diff[1]] and says[diff[1]] == real[diff[0]]
+    assert says[diff[0]].isdigit() and says[diff[1]].isdigit()
+
+
+def _planted_voyage(seed):
+    docs = generate.build_shipments(seed=seed)["SHP-005"]
+    real = generate.shipment_facts(seed=seed)["SHP-005"]["voyage"]
+    return real, _doc({"SHP-005": docs}, "SHP-005", m.DOC_DRAFT_BL).fields["voyage"]
+
+
+def test_planted_voyage_swaps_another_pair_when_the_last_digits_are_equal():
+    assert _planted_voyage(12) == ("V155W", "V515W")
+
+
+def test_planted_voyage_mistypes_the_last_digit_when_every_digit_is_the_same():
+    assert _planted_voyage(38) == ("V777E", "V778E")
 
 
 def test_every_container_number_is_valid_except_the_planted_one():
@@ -532,11 +600,50 @@ def test_every_party_carrier_and_vessel_comes_from_the_invented_lists(fixtures_d
         assert normalize("shipper", value) in carriers
 
 
-REAL_NAMES = ("MAERSK", "HAPAG", "EVERGREEN", "COSCO", "CMA CGM", "YANG MING", "VINH HOAN")
+#: Major ocean carriers, freight forwarders and seafood exporters. None may appear in test data.
+REAL_NAMES = (
+    # Ocean carriers
+    "MAERSK", "MSC", "MEDITERRANEAN SHIPPING", "CMA CGM", "COSCO", "HAPAG", "EVERGREEN",
+    "ONE", "OCEAN NETWORK EXPRESS", "HMM", "HYUNDAI MERCHANT MARINE", "YANG MING", "ZIM",
+    "WAN HAI", "PIL", "PACIFIC INTERNATIONAL LINES", "OOCL", "APL", "HAMBURG SUD", "ANL",
+    "SEALAND", "KMTC", "SITC", "X-PRESS FEEDERS", "MATSON", "NYK", "K LINE", "MITSUI",
+    "SAMUDERA", "TS LINES", "RCL", "REGIONAL CONTAINER LINES", "GOLD STAR LINE", "UASC",
+    "ARKAS", "CROWLEY", "VINALINES", "VIMC", "GEMADEPT", "VOSCO",
+    # Freight forwarders and logistics groups
+    "DHL", "KUEHNE", "SCHENKER", "DSV", "EXPEDITORS", "CEVA", "NIPPON EXPRESS", "DAMCO",
+    "PANALPINA", "GEODIS", "BOLLORE", "ROBINSON", "FLEXPORT", "KERRY LOGISTICS", "YUSEN",
+    "KINTETSU", "AGILITY", "SINOTRANS", "HELLMANN", "GEFCO", "DACHSER", "RHENUS", "FEDEX",
+    "UPS", "TOLL GROUP", "VINAFCO", "TRANSIMEX", "SOTRANS", "SAFI",
+    # Vietnamese seafood exporters
+    "VINH HOAN", "MINH PHU",
+)  # fmt: skip
 
 
-def test_no_well_known_real_name_appears_in_any_fixture(fixtures_dir):
-    for name, data in _tree(fixtures_dir).items():
-        text = data.decode("utf-8").upper()
-        for real in REAL_NAMES:
-            assert real not in text, (name, real)
+def _real_name_pattern(name):
+    """``name`` as a whole word, any case; spaces also match hyphens and runs of whitespace."""
+    body = r"[\s-]+".join(re.escape(word) for word in name.split(" "))
+    return re.compile(rf"(?<![A-Za-z0-9]){body}(?![A-Za-z0-9])", re.IGNORECASE)
+
+
+REAL_NAME_PATTERNS = [(name, _real_name_pattern(name)) for name in REAL_NAMES]
+
+
+def test_real_name_patterns_match_whole_words_in_any_case():
+    def hits(text):
+        return [name for name, pattern in REAL_NAME_PATTERNS if pattern.search(text)]
+
+    assert hits("Shipped by Msc on board") == ["MSC"]
+    assert hits("HAPAG-LLOYD AG") == ["HAPAG"]
+    assert hits("wan  hai lines") == ["WAN HAI"]
+    assert hits("Carrier: one") == ["ONE"]
+    assert hits("ZONE PILOT MSCU1234567 ZIMBABWE APLOMB") == []
+
+
+def test_no_well_known_real_name_appears_in_any_fixture_or_test_data_file():
+    files = [p for root in ("fixtures", "tests/data") for p in (REPO / root).rglob("*")]
+    files = sorted(p for p in files if p.is_file())
+    assert any(p.parent.name == "expected" for p in files)
+    for path in files:
+        text = path.read_text(encoding="utf-8")
+        for name, pattern in REAL_NAME_PATTERNS:
+            assert not pattern.search(text), (path.relative_to(REPO).as_posix(), name)

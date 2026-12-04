@@ -1,6 +1,6 @@
 LOADING TALLY SHEET
 
-Tally Clerk: Le Thu Ha
+Tally Clerk: Clerk TC-02
 
 Item | Product | Cartons | Net kg | Gross kg
 1 | Frozen Black Tiger Shrimp | 520 | 6240.00 | 6864.00

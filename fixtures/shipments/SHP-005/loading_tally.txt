@@ -1,6 +1,6 @@
 LOADING TALLY SHEET
 
-Tally Clerk: Tran Minh Khoa
+Tally Clerk: Clerk TC-05
 
 Item | Product | Cartons | Net kg | Gross kg
 1 | Frozen Squid Tubes | 380 | 3800.00 | 4123.00

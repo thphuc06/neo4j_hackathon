@@ -1,6 +1,6 @@
 LOADING TALLY SHEET
 
-Tally Clerk: Vo Ngoc Lan
+Tally Clerk: Clerk TC-04
 
 Item | Product | Cartons | Net kg | Gross kg
 1 | Frozen Snakehead Fillets | 120 | 1200.00 | 1290.00

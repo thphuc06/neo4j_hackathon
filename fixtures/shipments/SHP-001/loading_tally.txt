@@ -1,6 +1,6 @@
 LOADING TALLY SHEET
 
-Tally Clerk: Tran Minh Khoa
+Tally Clerk: Clerk TC-01
 
 Item | Product | Cartons | Net kg | Gross kg
 1 | Frozen Baby Octopus | 140 | 1680.00 | 1813.00
