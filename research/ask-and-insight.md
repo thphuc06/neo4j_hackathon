@@ -179,8 +179,8 @@ The baseline number for SPEC §10.5 is measured by 7D on the full evaluation set
 | Item | Package | How |
 |---|---|---|
 | `tool_choice={"type": "any"}` on Haiku 5.5 | 7C | Scratch call; use only if accepted |
-| `relate serve --bolt --read-only=live` sees commits made after it started (and accepts `--auth none` with `=live`) | 7C | Query, change, query |
-| `Text2CypherRetriever` accepts a question with an appended feedback block via `custom_prompt` | 7C | Fake LLM that records the prompt |
+| `relate serve --bolt --read-only=live` sees commits made after it started (and accepts `--auth none` with `=live`) | 7C | Verified: yes, about 66 ms behind the commit (docs/relate-notes.md) |
+| `Text2CypherRetriever` accepts a question with an appended feedback block via `custom_prompt` | 7C | Verified: yes; the template is `.format`-ted, so it holds no literal braces |
 | Structured output with the 7G schema on Haiku 5.5 | 7G | One live call |
 | `render_document` → `parse` round trip for all four source types | 7A | Test |
 | `navigator.clipboard.writeText` works on `http://127.0.0.1` in Edge | 7F | Browser check (loopback counts as a secure context) |
@@ -198,3 +198,31 @@ The baseline number for SPEC §10.5 is measured by 7D on the full evaluation set
 | `wrong-shipment.txt` (SHP-001) | `seal_no` → RS30417766 (proposed), `unclear` names the SHP-005 mismatch | Yes | 1750 / 90 |
 
 5 of 5 correct; every quote was found in its email. Total about 9,000 input and 1,000 output tokens, roughly US$0.0014. The SHP-001 run also declined, in `unclear`, to report the unchanged container number and the draft B/L mention.
+
+## 10. Live run: Ask v2 (WP 7C, 2026-12-04)
+
+A copy of `data/store` with the SHP-001 seal change applied; one `AskEngine`, `claude-haiku-5-5`, effort low, `thinking` disabled. Third run, after the fixes listed below.
+
+| Question (ref) | Route / tool | Status | Cited spans | ms | Tokens in / out / cache read |
+|---|---|---|---|---|---|
+| Why is the draft B/L seal number wrong? (SHP-001) | template / `explain_finding` | answered; names CHG-0001, the clerk and the time | 4 | 6203 | 2000 / 437 / 5836 |
+| What has to be re-issued? (SHP-001) | template / `reissue_list` | answered; all five documents | 3 | 3519 | 1942 / 372 / 8059 |
+| Where does the draft B/L seal number come from? (SHP-001) | template / `trace_value` | answered; four-step path to the notice, revision 2 | 4 | 8815 | 1572 / 1578 / 8059 |
+| Is SHP-003 ready to present? | template / `readiness` | answered; blocked, 2 errors | 2 | 2577 | 422 / 170 / 8059 |
+| Which shipments have a commercial invoice gross weight above 5000 kg? | text2cypher, 1 attempt | answered; SHP-002 to SHP-006 with their weights | 5 | 6650 | 2470 / 896 / 11341 |
+| What is the weather in Hanoi tomorrow? | refused | `out_of_scope`, no answer call | 0 | 1446 | 106 / 77 / 5836 |
+| Why is the draft B/L seal number wrong? (again) | template / `explain_finding` | answered | 2 | 3083 | 2000 / 389 / 8059 |
+
+The cache is read from the first call on (the static router and answer prefixes). `relate serve` ran as one child while the engine was open and none was left after `close()` (`tasklist`).
+
+What the first two runs showed, and the fix for each:
+
+| Seen live | Cause | Fix |
+|---|---|---|
+| Only the stale copy was cited; the source and the new value were in the answer but uncited | Every fact sat in the primary row's block, so the model cited that block for all of them | `_own_columns`: a column that has its own block (a key, its `_raw`, the change context with `superseded_by`) leaves the primary block, but only when that block made it under the 40-block limit |
+| "The results do not show what change caused it" | The evidence list and `superseded_by` name the same value; the second block was dropped as a duplicate, taking the change with it | Blocks for the same key merge their lines |
+| The answer pasted `document: …` / `says: …` lines (re-issue list) | Haiku copies result lines when it lists many documents | Rule 5 names the lines not to copy. `copies_result_lines` (two or more lines that start with a result's column name) catches what is left: the template route shows its fixed answer with a notice (NFR-13 allows it two calls); the fallback asks once more with a fixed reminder when its five-call budget allows. In the third run no answer pasted lines |
+| "four documents" for a five-document list | Rule 1 asked for at most four sentences | At most five sentences; name every listed item and give the count |
+| A fallback answer stopped mid-word | `stop_reason: max_tokens`: the response held a thinking block of about 1,000 tokens although `thinking` was disabled, because the row's value sat in a block with no number (the shipment key was the primary) | `row_primary_key` picks the most specific key (a value key with `@`); `max_tokens` = 2048; a `max_tokens` stop is never shown (fixed answer or `error` with a notice) |
+
+Still open, for 7D to measure: `trace_value` answers sometimes run a cited restatement onto the sentence before it without a full stop; warm latency is 2.6–8.8 s, above NFR-12's 4 s, mostly answer-call output (the trace answer spent 1,578 output tokens).

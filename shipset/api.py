@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from collections.abc import AsyncIterator
+import threading
+from collections.abc import AsyncIterator, Callable
 from contextlib import ExitStack, asynccontextmanager
 from dataclasses import asdict
 from http import HTTPStatus
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from typing import Annotated, Optional
+from typing import Annotated, Any, Optional
 
 from fastapi import Body, Depends, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
@@ -18,6 +19,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from shipset import ask_tools, insights
 from shipset.change import ChangeResult, CorrectionResult, apply_corrections, receive_change
 from shipset.checks import QUERIES, run_checks
 from shipset.cli import COUNT_NODES, fixtures_path, persist_all_findings, rebuild_store
@@ -45,6 +47,94 @@ ORDER BY ref
 
 SHIPMENT_EXISTS = "MATCH (s:Shipment {key: $ref}) RETURN s.key AS key"
 
+#: Phase 7 (SPEC 7.8, 7.10): the question length limit and the provider named in status JSON.
+MAX_QUESTION_CHARS = 500
+PROVIDER = "anthropic"
+REASON_NO_EXTRA = "no_extra"
+STATUS_KEYS = ("available", "reason", "model", "provider")
+ASK_UNAVAILABLE = "ask_unavailable"
+BAD_QUESTION = "The question must be between 1 and {limit} characters."
+UNKNOWN_TOOL = "Unknown tool {name}."
+
+
+class AskUnavailable(Exception):
+    """The optional keyed feature cannot run; ``reason`` is the status reason (SPEC 7.10)."""
+
+    def __init__(self, reason: str) -> None:
+        super().__init__(reason)
+        self.reason = reason
+
+
+class _LiveStore:
+    """Hands every attribute to the app's current store, so a store replaced by a reset is seen.
+
+    The ask engine is built once per app; ``/api/reset`` swaps ``app.state.store`` for a new
+    object, and this keeps the engine reading the new one.
+    """
+
+    def __init__(self, app: FastAPI) -> None:
+        self._app = app
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._app.state.store, name)
+
+
+def _unavailable_status(reason: str = REASON_NO_EXTRA) -> dict:
+    return {"available": False, "reason": reason, "model": None, "provider": PROVIDER}
+
+
+def _plain_status(state: Any) -> dict:
+    """Only the four documented keys of a status dict, so nothing else can reach a response."""
+    state = state if isinstance(state, dict) else {}
+    out = {key: state.get(key) for key in STATUS_KEYS}
+    out["available"] = bool(out["available"])
+    return out
+
+
+def _default_ask_status() -> dict:
+    try:
+        from shipset import ask
+    except Exception:  # extra not installed, or too old a Python for it
+        return _unavailable_status()
+    return ask.status()
+
+
+def _default_ask_factory(store: Any, store_path: Any) -> Any:
+    try:
+        from shipset import ask
+    except Exception:
+        raise AskUnavailable(REASON_NO_EXTRA) from None
+    return ask.AskEngine(store, store_path)
+
+
+def _default_extract_status() -> dict:
+    try:
+        from shipset import extract
+    except Exception:
+        return _unavailable_status()
+    return extract.status()
+
+
+def _default_extract(store: Any, ref: str, text: str) -> dict:
+    try:
+        from shipset import extract
+    except Exception:
+        raise AskUnavailable(REASON_NO_EXTRA) from None
+    return extract.extract_change(store, ref, text)
+
+
+def _extract_failure(exc: Exception) -> Exception | None:
+    """Map an ``extract`` module error to an API error, or ``None`` if it is not one of those."""
+    try:
+        from shipset import extract
+    except Exception:
+        return None
+    if isinstance(exc, extract.ExtractUnavailable):
+        return AskUnavailable(exc.reason)
+    if isinstance(exc, extract.ExtractError):
+        return HTTPException(status_code=502, detail=str(exc))
+    return None
+
 
 def _error_response(status: int, detail: str, headers=None) -> JSONResponse:
     return JSONResponse(
@@ -57,6 +147,15 @@ def _error_response(status: int, detail: str, headers=None) -> JSONResponse:
 def _require_shipment(store: GraphStore, ref: str) -> None:
     if not store.read(SHIPMENT_EXISTS, {"ref": ref}):
         raise HTTPException(status_code=404, detail=f"Unknown shipment {ref}.")
+
+
+def _parse_checked(ref: str, document_type: str, text: str) -> None:
+    """The input checks of a change: parseable, the stated type, no duplicate line numbers."""
+    document, _ = parse_with_warnings(text, ref)
+    if document.type != document_type:
+        raise ValueError(f"Document has type {document.type}, expected {document_type}.")
+    if len({line.no for line in document.lines}) != len(document.lines):
+        raise ValueError("Document contains duplicate line numbers.")
 
 
 def _finding_json(finding: Finding) -> dict:
@@ -115,8 +214,25 @@ def _reset_store(app: FastAPI, store_path: Path) -> None:
             raise
 
 
-def create_app(store_path: str | Path) -> FastAPI:
-    """Create the app. One ``GraphStore`` is opened at startup and closed at shutdown."""
+def create_app(
+    store_path: str | Path,
+    *,
+    ask_factory: Optional[Callable[[Any, Any], Any]] = None,
+    ask_status: Optional[Callable[[], dict]] = None,
+    extract: Optional[Callable[[Any, str, str], dict]] = None,
+    extract_status: Optional[Callable[[], dict]] = None,
+) -> FastAPI:
+    """Create the app. One ``GraphStore`` is opened at startup and closed at shutdown.
+
+    The keyword hooks are for tests. By default the optional ``shipset.ask`` and
+    ``shipset.extract`` modules are imported inside the handlers that need them (SPEC 7.2). An
+    injected ``ask_factory(store, store_path)`` or ``extract(store, ref, text)`` without its
+    status hook counts as available.
+    """
+    ask_factory_fn = ask_factory or _default_ask_factory
+    ask_status_fn = ask_status or (None if ask_factory else _default_ask_status)
+    extract_fn = extract or _default_extract
+    extract_status_fn = extract_status or (None if extract else _default_extract_status)
 
     async def serialize_store_requests(request: Request) -> AsyncIterator[None]:
         # Hold the lock across each request, including its reads before a write. Awaiting it
@@ -130,11 +246,16 @@ def create_app(store_path: str | Path) -> FastAPI:
         if warning:
             log.warning(warning)
         app.state.store_lock = asyncio.Lock()
+        app.state.ask_lock = threading.Lock()
+        app.state.ask_engine = None
         app.state.store = GraphStore(str(store_path))
         try:
             yield
         finally:
-            app.state.store.close()
+            try:
+                _drop_engine(app)
+            finally:
+                app.state.store.close()
 
     app = FastAPI(
         title="Shipset",
@@ -149,6 +270,10 @@ def create_app(store_path: str | Path) -> FastAPI:
     async def http_error(request: Request, exc: StarletteHTTPException) -> JSONResponse:
         return _error_response(exc.status_code, exc.detail, exc.headers)
 
+    @app.exception_handler(AskUnavailable)
+    async def unavailable_error(request: Request, exc: AskUnavailable) -> JSONResponse:
+        return JSONResponse({"error": ASK_UNAVAILABLE, "detail": exc.reason}, status_code=503)
+
     @app.exception_handler(RequestValidationError)
     async def validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
         return _error_response(400, "Invalid request body or query parameters.")
@@ -160,6 +285,28 @@ def create_app(store_path: str | Path) -> FastAPI:
 
     def store_of(request: Request) -> GraphStore:
         return request.app.state.store
+
+    def _drop_engine(app: FastAPI) -> None:
+        """Close and forget the ask engine; a later ``/api/ask`` builds a new one."""
+        with app.state.ask_lock:
+            engine, app.state.ask_engine = app.state.ask_engine, None
+        if engine is not None:
+            engine.close()
+
+    def engine_of(request: Request) -> Any:
+        """The app's one ask engine, built on first use under a lock."""
+        app = request.app
+        with app.state.ask_lock:
+            if app.state.ask_engine is None:
+                app.state.ask_engine = ask_factory_fn(_LiveStore(app), store_path)
+            return app.state.ask_engine
+
+    def require_available(status_fn: Optional[Callable[[], dict]]) -> None:
+        if status_fn is None:
+            return
+        state = _plain_status(status_fn())
+        if not state["available"]:
+            raise AskUnavailable(state["reason"] or REASON_NO_EXTRA)
 
     @app.get("/api/health")
     def health(request: Request) -> dict:
@@ -179,10 +326,12 @@ def create_app(store_path: str | Path) -> FastAPI:
         return store_of(request).read(SHIPMENTS_QUERY, {"open": FINDING_OPEN})
 
     @app.get("/api/shipments/{ref}/graph")
-    def shipment_graph(ref: str, request: Request, history: bool = False) -> dict:
+    def shipment_graph(
+        ref: str, request: Request, history: bool = False, lines: bool = False
+    ) -> dict:
         store = store_of(request)
         _require_shipment(store, ref)
-        return shipment_view(store, ref, history=history)
+        return shipment_view(store, ref, history=history, lines=lines)
 
     @app.get("/api/shipments/{ref}/findings")
     def findings(ref: str, request: Request) -> list[dict]:
@@ -209,11 +358,7 @@ def create_app(store_path: str | Path) -> FastAPI:
         store = store_of(request)
         _require_shipment(store, ref)
         try:
-            document, _ = parse_with_warnings(text, ref)
-            if document.type != document_type:
-                raise ValueError(f"Document has type {document.type}, expected {document_type}.")
-            if len({line.no for line in document.lines}) != len(document.lines):
-                raise ValueError("Document contains duplicate line numbers.")
+            _parse_checked(ref, document_type, text)
             result = receive_change(store, ref, text)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -246,8 +391,130 @@ def create_app(store_path: str | Path) -> FastAPI:
 
     @app.post("/api/reset")
     def reset(request: Request) -> dict:
+        with request.app.state.ask_lock:
+            engine = request.app.state.ask_engine
+        if engine is not None:
+            # Stop the Bolt reader BEFORE the store directory is replaced: on Windows an open
+            # reader locks the store files. It restarts lazily on the next fallback query, and
+            # the engine reads through _LiveStore, so it already follows the new store.
+            try:
+                engine.restart_reader()
+            except Exception:
+                log.warning("Ask reader did not stop before reset; the engine is rebuilt")
+                try:
+                    _drop_engine(request.app)
+                except Exception:
+                    log.warning("Ask engine did not close cleanly")
         _reset_store(request.app, Path(store_path))
         return {"status": "ok"}
+
+    # --- Phase 7 (SPEC 7.8) ---------------------------------------------------------------
+
+    @app.get("/api/readiness")
+    def readiness_all(request: Request) -> list[dict]:
+        return insights.readiness(store_of(request))
+
+    @app.get("/api/shipments/{ref}/readiness")
+    def shipment_readiness(ref: str, request: Request) -> dict:
+        store = store_of(request)
+        _require_shipment(store, ref)
+        return insights.readiness(store, ref)[0]
+
+    @app.get("/api/shipments/{ref}/reissue")
+    def shipment_reissue(ref: str, request: Request) -> dict:
+        store = store_of(request)
+        _require_shipment(store, ref)
+        return insights.reissue_list(store, ref)
+
+    @app.post("/api/shipments/{ref}/changes/preview")
+    def changes_preview(
+        ref: str,
+        request: Request,
+        document_type: Annotated[str, Body(alias="type", strict=True)],
+        text: Annotated[str, Body(strict=True)],
+    ) -> dict:
+        store = store_of(request)
+        _require_shipment(store, ref)
+        try:
+            _parse_checked(ref, document_type, text)
+            return insights.preview_change(store, ref, text)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @app.post("/api/shipments/{ref}/changes/draft")
+    def changes_draft(
+        ref: str,
+        request: Request,
+        document_type: Annotated[str, Body(strict=True)],
+        fields: Annotated[dict, Body()],
+        lines: Annotated[Optional[dict], Body()] = None,
+    ) -> dict:
+        store = store_of(request)
+        _require_shipment(store, ref)
+        try:
+            text = insights.draft_source_document(store, ref, document_type, fields, lines=lines)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        return {"type": document_type, "text": text}
+
+    @app.get("/api/ask/status")
+    def ask_status_endpoint() -> dict:
+        if ask_status_fn is None:
+            return {"available": True, "reason": "ok", "model": None, "provider": PROVIDER}
+        return _plain_status(ask_status_fn())
+
+    @app.get("/api/ask/suggestions")
+    def ask_suggestions(request: Request, ref: Optional[str] = None) -> list[dict]:
+        store = store_of(request)
+        if ref:
+            _require_shipment(store, ref)
+        return ask_tools.suggestions(store, ref or None)
+
+    @app.post("/api/ask")
+    def ask_endpoint(
+        request: Request,
+        question: Annotated[str, Body(strict=True)],
+        ref: Annotated[Optional[str], Body(strict=True)] = None,
+    ) -> dict:
+        text = question.strip()
+        if not text or len(question) > MAX_QUESTION_CHARS:
+            raise HTTPException(
+                status_code=400, detail=BAD_QUESTION.format(limit=MAX_QUESTION_CHARS)
+            )
+        require_available(ask_status_fn)
+        store = store_of(request)
+        if ref:
+            _require_shipment(store, ref)
+        engine = engine_of(request)
+        try:
+            return engine.ask(text, ref or None)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @app.post("/api/tools/{name}")
+    def run_template_tool(name: str, request: Request, arguments: Annotated[dict, Body()]) -> dict:
+        if name not in {tool.name for tool in ask_tools.TOOLS}:
+            raise HTTPException(status_code=404, detail=UNKNOWN_TOOL.format(name=name))
+        return ask_tools.run_tool(store_of(request), name, arguments)
+
+    @app.post("/api/extract")
+    def extract_endpoint(
+        request: Request,
+        ref: Annotated[str, Body(strict=True)],
+        text: Annotated[str, Body(strict=True)],
+    ) -> dict:
+        require_available(extract_status_fn)
+        store = store_of(request)
+        _require_shipment(store, ref)
+        try:
+            return extract_fn(store, ref, text)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except Exception as exc:
+            failure = _extract_failure(exc)
+            if failure is None:
+                raise
+            raise failure from None
 
     @app.get("/api/queries")
     def queries() -> dict[str, str]:

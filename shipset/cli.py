@@ -213,31 +213,97 @@ def cmd_diff(args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_ask(args: argparse.Namespace) -> int:
-    """Ask a question using the optional Claude and GraphRAG dependencies."""
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        print("error: install requirements-ask.txt and set ANTHROPIC_API_KEY", file=sys.stderr)
-        return 2
-    try:
-        import anthropic  # noqa: F401
-        import neo4j  # noqa: F401
-        import neo4j_graphrag  # noqa: F401
-    except ImportError:
-        print("error: install requirements-ask.txt and set ANTHROPIC_API_KEY", file=sys.stderr)
-        return 2
-    from shipset.ask import AskError, ask
+ROW_PREVIEW = 20
+ASK_UNAVAILABLE_FALLBACK = "Ask needs the extra and a key: see requirements-ask.txt"
 
+
+def _marked(answer: dict) -> tuple[str, list[str]]:
+    """The answer text with ``[n]`` after each cited segment, and the numbered key list."""
+    keys: list[str] = []
+    pieces = []
+    for segment in answer.get("segments") or []:
+        marks = ""
+        for key in segment["cites"]:
+            if key not in keys:
+                keys.append(key)
+            marks += f"[{keys.index(key) + 1}]"
+        text = segment["text"]
+        body = text.rstrip()
+        pieces.append(body + marks + text[len(body) :])
+    return "".join(pieces), keys
+
+
+def render_ask(result: dict) -> str:
+    """The text of ``shipset ask``: route, Cypher, rows, cited answer, key list, attempts, usage."""
+    head = f"Route: {result['route']}"
+    if result.get("tool"):
+        head += f" ({result['tool']})"
+    attempts = result.get("attempts") or []
+    if result["route"] == "text2cypher" and attempts:
+        repairs = len(attempts) - 1
+        head += f" ({repairs} repair{'' if repairs == 1 else 's'})"
+    lines = [head, f"Status: {result['status']}"]
+    if result.get("cypher"):
+        lines += ["Cypher:", result["cypher"]]
+    rows = result.get("rows") or []
+    if rows:
+        lines.append(f"Rows ({len(rows)}):")
+        lines += [json.dumps(row, default=str) for row in rows[:ROW_PREVIEW]]
+        if len(rows) > ROW_PREVIEW:
+            lines.append(f"... and {len(rows) - ROW_PREVIEW} more")
+    text, keys = _marked(result["answer"])
+    lines += ["Answer:", text]
+    if keys:
+        lines.append("Sources:")
+        lines += [f"[{number}] {key}" for number, key in enumerate(keys, start=1)]
+    if result.get("suggestions"):
+        lines.append("Try:")
+        lines += [f"- {item['text']}" for item in result["suggestions"]]
+    if result.get("notice"):
+        lines.append(f"Notice: {result['notice']}")
+    if len(attempts) > 1 or any(a["outcome"] != "ok" for a in attempts):
+        lines.append("Attempts:")
+        for number, attempt in enumerate(attempts, start=1):
+            lines.append(f"{number}. {attempt['outcome']}: {attempt['cypher']}")
+            if attempt["feedback"]:
+                lines.append(f"   {attempt['feedback']}")
+    usage = result.get("usage")
+    if usage and result.get("model"):
+        lines.append(
+            f"Usage: {result['model']}, {usage['input_tokens']} in, {usage['output_tokens']} out, "
+            f"{usage['cache_read_input_tokens']} cached, {result['elapsed_ms']} ms"
+        )
+    return "\n".join(lines)
+
+
+def cmd_ask(args: argparse.Namespace) -> int:
+    """Ask a question with the optional Ask engine (FR-17); exit 2 with one line if unavailable."""
+    from shipset import ask
+
+    state = ask.status()
+    if not state["available"]:
+        why = ask.UNAVAILABLE.get(state["reason"], ASK_UNAVAILABLE_FALLBACK)
+        print(f"error: {why}", file=sys.stderr)
+        return 2
+    target = Path(args.store) if args.store else store_path(REPO_ROOT)
+    if not target.is_dir():
+        print(f"error: {target} not found; run `python -m shipset build` first", file=sys.stderr)
+        return 2
+    store = GraphStore(str(target), read_only=True)
+    engine = ask.AskEngine(store, target)
     try:
-        result = ask(args.question, store_path(REPO_ROOT))
-    except AskError as exc:
+        result = engine.ask(args.question, args.ref)
+    except ask.AskUnavailable as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    except ask.AskError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
-    except Exception:
-        print("error: ask failed; no answer was produced", file=sys.stderr)
-        return 1
-    print(f"Cypher:\n{result.cypher}\nRows:\n{json.dumps(result.rows, indent=2, default=str)}")
-    print(f"Answer:\n{result.answer}")
-    return 0
+    finally:
+        engine.close()
+        store.close()
+    print(json.dumps(result, indent=2, default=str) if args.json else render_ask(result))
+    return 1 if result["status"] == "error" else 0
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -270,6 +336,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     ask_parser = sub.add_parser("ask", help="ask Claude a read-only question (optional extra)")
     ask_parser.add_argument("question")
+    ask_parser.add_argument("--ref", metavar="REF", help="shipment open on the page, e.g. SHP-001")
+    ask_parser.add_argument("--json", action="store_true", help="print the Ask JSON")
+    ask_parser.add_argument("--store", metavar="PATH", help="store to read (default data/store)")
     ask_parser.set_defaults(func=cmd_ask)
     return parser
 

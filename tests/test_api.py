@@ -1,13 +1,21 @@
+import hashlib
+import json
+import logging
+import sys
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from dataclasses import fields
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
 
-from shipset import api, change
+import shipset
+from shipset import api, ask_tools, change, extract
 from shipset.api import create_app
 from shipset.checks import QUERIES, persist_findings, run_checks
+from shipset.extract import ExtractError, ExtractUnavailable, extract_change
 from shipset.ingest import ingest_fixtures
 from shipset.models import CHECK_NAMES, Finding
 from shipset.store import EXPECTED_RELATE, GraphStore
@@ -377,6 +385,25 @@ def test_static_page_is_served(client):
     assert response.status_code == 200
     assert "Shipset" in response.text
     assert client.get("/lineage.js").status_code == 200
+    for name in ("ask.js", "reissue.js", "preview.js", "dialog.js", "util.js"):
+        assert client.get("/" + name).status_code == 200, name
+    assert 'id="pane-ask"' in response.text
+
+
+def test_graph_with_lines_adds_the_current_source_lines(demo):
+    plain = demo.get("/api/shipments/SHP-004/graph").json()
+    with_lines = demo.get("/api/shipments/SHP-004/graph?lines=1").json()
+    tally_lines = [
+        n for n in with_lines["nodes"]
+        if n["label"] == "Line" and n["key"].startswith("SHP-004/loading_tally/line/")
+    ]
+    assert tally_lines and all(n["props"]["current"] for n in tally_lines)
+    assert {n["key"] for n in plain["nodes"]} <= {n["key"] for n in with_lines["nodes"]}
+    assert not [
+        n for n in with_lines["nodes"]
+        if n["label"] == "Line" and n["key"].split("/")[1] in ("packing_list", "commercial_invoice")
+        and n["key"] not in {p["key"] for p in plain["nodes"]}
+    ]
 
 
 def test_store_is_closed_on_shutdown(store_path):
@@ -384,3 +411,848 @@ def test_store_is_closed_on_shutdown(store_path):
         assert c.get("/api/health").status_code == 200
     # the single writer lock is free again, so a new writable open succeeds
     GraphStore(store_path).close()
+
+
+# --- Phase 7: insights, ask, tools, extract (SPEC 7.8) --------------------------------------
+
+SEAL_TYPE = "container_seal_notice"
+SECRET = "sk-ant-api03-DUMMY-not-a-real-key-0123456789"
+STATUS_KEYS = {"available", "reason", "model", "provider"}
+ASK_JSON_KEYS = {
+    "question",
+    "ref",
+    "status",
+    "route",
+    "tool",
+    "arguments",
+    "cypher",
+    "params",
+    "rows",
+    "node_keys",
+    "path_keys",
+    "answer",
+    "attempts",
+    "model",
+    "usage",
+    "elapsed_ms",
+}
+CHANGE_JSON_KEYS = {
+    "shipment_ref",
+    "document_type",
+    "change_key",
+    "summary",
+    "message",
+    "noop",
+    "fields",
+    "lines",
+    "new_findings",
+    "findings",
+}
+STATUS_OK = {"available": True, "reason": "ok", "model": "claude-test", "provider": "anthropic"}
+
+
+def ask_json(question="", ref=None, **extra):
+    """An Ask JSON object of the SPEC 7.10 shape."""
+    return {
+        "question": question,
+        "ref": ref,
+        "status": "answered",
+        "route": "text2cypher",
+        "tool": None,
+        "arguments": {},
+        "cypher": "MATCH (n) RETURN n",
+        "params": {},
+        "rows": [],
+        "node_keys": [],
+        "path_keys": [],
+        "answer": {"text": "Fine.", "segments": [{"text": "Fine.", "cites": []}]},
+        "attempts": [],
+        "model": "claude-test",
+        "usage": {"input_tokens": 1, "output_tokens": 1, "cache_read_input_tokens": 0},
+        "elapsed_ms": 1,
+        **extra,
+    }
+
+
+class FakeEngine:
+    """Stands in for ``ask.AskEngine`` (SPEC 7.5): records every call, calls no model."""
+
+    def __init__(self, store, store_path):
+        self.store = store
+        self.store_path = store_path
+        self.asked = []
+        self.restarts = 0
+        self.closed = 0
+        self.fail_restart = False
+
+    def ask(self, question, ref=None):
+        self.asked.append((question, ref))
+        return ask_json(question, ref)
+
+    def restart_reader(self):
+        self.restarts += 1
+        if self.fail_restart:
+            raise RuntimeError("reader did not restart")
+
+    def close(self):
+        self.closed += 1
+
+
+class EngineFactory:
+    def __init__(self):
+        self.engines = []
+
+    def __call__(self, store, store_path):
+        engine = FakeEngine(store, store_path)
+        self.engines.append(engine)
+        return engine
+
+
+@contextmanager
+def phase7_client(path, **hooks):
+    with TestClient(create_app(path, **hooks)) as c:
+        yield c
+
+
+@pytest.fixture
+def factory():
+    return EngineFactory()
+
+
+@pytest.fixture
+def asking(demo_path, factory):
+    with phase7_client(demo_path, ask_factory=factory, ask_status=lambda: STATUS_OK) as c:
+        yield c
+
+
+def seal_scenario(c):
+    return c.get("/api/shipments/SHP-001/scenario").json()
+
+
+def hash_store_dir(path):
+    """SHA-256 of every readable file under the store; locked engine files are 'locked'."""
+    found = {}
+    for file in sorted(Path(path).rglob("*")):
+        if file.is_file():
+            name = file.relative_to(path).as_posix()
+            try:
+                found[name] = hashlib.sha256(file.read_bytes()).hexdigest()
+            except PermissionError:
+                found[name] = "locked"
+    return found
+
+
+def block_module(monkeypatch, name):
+    """Make ``from shipset import <name>`` raise ImportError."""
+    monkeypatch.delattr(shipset, name, raising=False)
+    monkeypatch.setitem(sys.modules, f"shipset.{name}", None)
+
+
+# -- readiness --------------------------------------------------------------------------------
+
+
+def test_readiness_for_every_shipment(demo):
+    body = demo.get("/api/readiness").json()
+    assert [e["ref"] for e in body] == [f"SHP-{n:03d}" for n in range(1, 7)]
+    assert [e["status"] for e in body] == ["ready", "ready", "blocked", "ready", "blocked", "ready"]
+    for entry in body:
+        assert set(entry) == {
+            "ref",
+            "status",
+            "open_errors",
+            "open_warnings",
+            "by_check",
+            "documents",
+            "sentence",
+            "context",
+        }
+        assert set(entry["by_check"]) == {"C1", "C2", "C3", "C4"}
+        assert all(set(d) == {"document_type", "open"} for d in entry["documents"])
+    assert body[0]["sentence"] == "Ready: no open findings."
+
+
+def test_readiness_of_one_shipment_follows_the_change(demo):
+    prefix = "/api/shipments/SHP-001"
+    before = demo.get(f"{prefix}/readiness").json()
+    assert before["ref"] == "SHP-001" and before["status"] == "ready"
+    assert demo.post(f"{prefix}/changes", json=seal_scenario(demo)).status_code == 200
+    after = demo.get(f"{prefix}/readiness").json()
+    assert after["status"] == "blocked" and after["by_check"]["C1"] == 5
+    assert after["sentence"] == "Not ready: 5 documents still state the old seal number."
+    assert [e for e in demo.get("/api/readiness").json() if e["ref"] == "SHP-001"] == [after]
+    assert demo.post(f"{prefix}/corrections").status_code == 200
+    assert demo.get(f"{prefix}/readiness").json()["status"] == "ready"
+
+
+def test_readiness_of_an_unknown_shipment_is_404(demo):
+    assert_error(demo.get("/api/shipments/NOPE/readiness"), 404)
+
+
+# -- re-issue ---------------------------------------------------------------------------------
+
+
+def test_reissue_after_the_change_lists_five_documents(demo):
+    prefix = "/api/shipments/SHP-001"
+    empty = demo.get(f"{prefix}/reissue").json()
+    assert empty == {"ref": "SHP-001", "documents": [], "request_text": ""}
+    demo.post(f"{prefix}/changes", json=seal_scenario(demo))
+    body = demo.get(f"{prefix}/reissue").json()
+    assert set(body) == {"ref", "documents", "request_text"}
+    assert len(body["documents"]) == 5
+    for document in body["documents"]:
+        assert set(document) == {"document_type", "title", "version", "next_version", "items"}
+        assert document["next_version"] == document["version"] + 1
+        (item,) = document["items"]
+        assert set(item) == {"field", "says", "should_say", "check", "finding_key", "action"}
+        assert (item["field"], item["says"], item["should_say"]) == (
+            "seal_no",
+            "RS19252914",
+            "RS47882505",
+        )
+        assert item["check"] == "C1" and item["action"] is None
+    assert body["request_text"].startswith("Please re-issue these documents for SHP-001:")
+    demo.post(f"{prefix}/corrections")
+    assert demo.get(f"{prefix}/reissue").json()["documents"] == []
+
+
+def test_reissue_of_an_unknown_shipment_is_404(demo):
+    assert_error(demo.get("/api/shipments/NOPE/reissue"), 404)
+
+
+# -- preview ----------------------------------------------------------------------------------
+
+
+def test_preview_returns_change_json_and_leaves_the_store_byte_identical(demo, demo_path):
+    prefix = "/api/shipments/SHP-001"
+    scenario = seal_scenario(demo)
+    assert demo.get("/api/health").status_code == 200
+    before = hash_store_dir(demo_path)
+    assert before["graph.json"] != "locked"
+    assert any(name.startswith("wal/") and digest != "locked" for name, digest in before.items())
+
+    responses = [demo.post(f"{prefix}/changes/preview", json=scenario) for _ in range(3)]
+    assert [r.status_code for r in responses] == [200, 200, 200]
+    preview = responses[0].json()
+    assert set(preview) == CHANGE_JSON_KEYS | {"preview"}
+    assert preview["preview"] is True and preview["noop"] is False
+    assert preview["change_key"] == "CHG-0001"
+    assert preview["fields"] == [
+        {
+            "document_type": SEAL_TYPE,
+            "field": "seal_no",
+            "old": "RS19252914",
+            "new": "RS47882505",
+        }
+    ]
+    assert len(preview["new_findings"]) == 5 == len(preview["findings"])
+    assert all(f["check"] == "C1" and f["cypher"] == QUERIES["C1"] for f in preview["findings"])
+
+    assert hash_store_dir(demo_path) == before
+    assert demo.get(f"{prefix}/findings").json() == []
+    assert demo.get("/api/readiness").json()[0]["status"] == "ready"
+    real = demo.post(f"{prefix}/changes", json=scenario).json()
+    assert real["change_key"] == preview["change_key"] == "CHG-0001"
+    # edge ids inside a rolled-back transaction are not the real ones (7A); everything else is
+    without_edges = [
+        {k: v for k, v in f.items() if k != "path_edge_ids"} for f in real["new_findings"]
+    ]
+    assert without_edges == [
+        {k: v for k, v in f.items() if k != "path_edge_ids"} for f in preview["new_findings"]
+    ]
+    assert "preview" not in real
+
+
+def test_preview_has_the_same_400_rules_as_the_change(demo, demo_path):
+    prefix = "/api/shipments/SHP-001"
+    packing_list = (FIXTURES / "shipments/SHP-001/packing_list.txt").read_text(encoding="utf-8")
+    tally = (FIXTURES / "shipments/SHP-004/loading_tally.txt").read_text(encoding="utf-8")
+    duplicated = tally.replace("2 | Frozen Tuna Loins", "1 | Frozen Tuna Loins")
+    assert duplicated != tally
+    scenario = seal_scenario(demo)
+    wrong_type = {**scenario, "type": "booking_confirmation"}
+    bodies = [
+        (prefix, {"type": SEAL_TYPE, "text": "invalid"}),
+        (prefix, {"type": "packing_list", "text": packing_list}),
+        (prefix, wrong_type),
+        (prefix, {"type": SEAL_TYPE}),
+        (prefix, {"text": scenario["text"]}),
+        ("/api/shipments/SHP-004", {"type": "loading_tally", "text": duplicated}),
+    ]
+    before = hash_store_dir(demo_path)
+    for base, body in bodies:
+        preview = demo.post(f"{base}/changes/preview", json=body)
+        real = demo.post(f"{base}/changes", json=body)
+        assert_error(preview, 400)
+        assert_error(real, 400)
+        assert preview.json() == real.json()
+    assert hash_store_dir(demo_path) == before
+
+
+def test_preview_of_an_unknown_shipment_is_404(demo):
+    assert_error(demo.post("/api/shipments/NOPE/changes/preview", json=seal_scenario(demo)), 404)
+
+
+# -- draft ------------------------------------------------------------------------------------
+
+
+def test_draft_returns_the_replacement_document_and_feeds_the_change_flow(demo):
+    prefix = "/api/shipments/SHP-001"
+    response = demo.post(
+        f"{prefix}/changes/draft",
+        json={"document_type": SEAL_TYPE, "fields": {"seal_no": "RS47882505"}},
+    )
+    assert response.status_code == 200
+    draft = response.json()
+    assert set(draft) == {"type", "text"} and draft["type"] == SEAL_TYPE
+    assert "RS47882505" in draft["text"] and "RS19252914" not in draft["text"]
+    preview = demo.post(f"{prefix}/changes/preview", json=draft)
+    assert preview.status_code == 200
+    assert [(f["field"], f["new"]) for f in preview.json()["fields"]] == [("seal_no", "RS47882505")]
+    assert len(preview.json()["new_findings"]) == 5
+    assert demo.post(f"{prefix}/changes", json=draft).json()["fields"] == preview.json()["fields"]
+
+
+def test_draft_replaces_line_measures_keyed_by_string_line_numbers(demo):
+    prefix = "/api/shipments/SHP-004"
+    response = demo.post(
+        f"{prefix}/changes/draft",
+        json={
+            "document_type": "loading_tally",
+            "fields": {},
+            "lines": {"1": {"cartons": "120", "net_kg": "1,200.50"}},
+        },
+    )
+    assert response.status_code == 200
+    draft = response.json()
+    preview = demo.post(f"{prefix}/changes/preview", json=draft)
+    assert preview.status_code == 200
+    assert preview.json()["lines"] == [{"document_type": "loading_tally", "no": 1}]
+
+
+def test_draft_refuses_bad_input_with_400(demo, demo_path):
+    prefix = "/api/shipments/SHP-001"
+    before = hash_store_dir(demo_path)
+    bad = [
+        {"document_type": "packing_list", "fields": {"seal_no": "X"}},
+        {"document_type": "nothing", "fields": {"seal_no": "X"}},
+        {"document_type": SEAL_TYPE, "fields": {"vessel": "X"}},
+        {"document_type": SEAL_TYPE, "fields": {"seal_no": "A\nB"}},
+        {"document_type": SEAL_TYPE, "fields": {"seal_no": ""}},
+        {"document_type": SEAL_TYPE, "fields": {"seal_no": 5}},
+        {"document_type": SEAL_TYPE, "fields": {"seal_no": "X"}, "lines": {"1": {"cartons": "1"}}},
+        {"document_type": SEAL_TYPE, "fields": {"seal_no": "X"}, "lines": {"one": {}}},
+        {"document_type": SEAL_TYPE},
+        {"fields": {"seal_no": "X"}},
+        {"document_type": SEAL_TYPE, "fields": ["seal_no"]},
+    ]
+    for body in bad:
+        assert_error(demo.post(f"{prefix}/changes/draft", json=body), 400)
+    assert hash_store_dir(demo_path) == before
+
+
+def test_draft_of_an_unknown_shipment_is_404(demo):
+    body = {"document_type": SEAL_TYPE, "fields": {"seal_no": "X"}}
+    assert_error(demo.post("/api/shipments/NOPE/changes/draft", json=body), 404)
+
+
+# -- ask status -------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "state",
+    [
+        STATUS_OK,
+        {"available": False, "reason": "no_key", "model": "claude-test", "provider": "anthropic"},
+        {"available": False, "reason": "no_extra", "model": None, "provider": "anthropic"},
+        {"available": True, "reason": "no_relate_binary", "model": "m", "provider": "anthropic"},
+    ],
+)
+def test_ask_status_reports_the_reason_it_is_given(demo_path, state):
+    with phase7_client(demo_path, ask_status=lambda: dict(state)) as c:
+        response = c.get("/api/ask/status")
+    assert response.status_code == 200
+    assert response.json() == state
+
+
+def test_ask_status_without_the_extra_is_no_extra(demo_path, monkeypatch):
+    block_module(monkeypatch, "ask")
+    with phase7_client(demo_path) as c:
+        assert c.get("/api/ask/status").json() == {
+            "available": False,
+            "reason": "no_extra",
+            "model": None,
+            "provider": "anthropic",
+        }
+
+
+def test_ask_status_uses_the_ask_module_when_it_imports(demo_path, monkeypatch):
+    fake = SimpleNamespace(status=lambda: dict(STATUS_OK))
+    monkeypatch.setitem(sys.modules, "shipset.ask", fake)
+    monkeypatch.setattr(shipset, "ask", fake, raising=False)
+    with phase7_client(demo_path) as c:
+        assert c.get("/api/ask/status").json() == STATUS_OK
+
+
+def test_ask_status_never_passes_on_more_than_its_four_keys(demo_path):
+    leaky = {**STATUS_OK, "api_key": SECRET, "env": {"ANTHROPIC_API_KEY": SECRET}}
+    with phase7_client(demo_path, ask_status=lambda: leaky) as c:
+        response = c.get("/api/ask/status")
+    assert set(response.json()) == STATUS_KEYS
+    assert SECRET not in response.text
+
+
+# -- ask --------------------------------------------------------------------------------------
+
+
+def test_ask_returns_the_engine_ask_json_and_builds_one_engine(asking, factory, demo_path):
+    first = asking.post("/api/ask", json={"question": "Why is the seal wrong?", "ref": "SHP-001"})
+    assert first.status_code == 200
+    body = first.json()
+    assert set(body) == ASK_JSON_KEYS
+    assert (body["question"], body["ref"]) == ("Why is the seal wrong?", "SHP-001")
+    assert body["answer"]["segments"][0]["cites"] == []
+    second = asking.post("/api/ask", json={"question": "And now?"})
+    assert second.json()["ref"] is None
+    assert len(factory.engines) == 1
+    engine = factory.engines[0]
+    assert engine.asked == [("Why is the seal wrong?", "SHP-001"), ("And now?", None)]
+    assert Path(engine.store_path) == Path(demo_path)
+    assert engine.store.read("MATCH (s:Shipment) RETURN count(s) AS n") == [{"n": 6}]
+
+
+def test_the_engine_is_built_lazily_and_only_when_asked(demo_path, factory):
+    with phase7_client(demo_path, ask_factory=factory, ask_status=lambda: STATUS_OK) as c:
+        c.get("/api/ask/status")
+        c.post("/api/tools/readiness", json={"ref": "all"})
+        assert factory.engines == []
+        c.post("/api/ask", json={"question": "hello"})
+        assert len(factory.engines) == 1
+
+
+def test_ask_builds_one_engine_under_concurrent_first_requests(demo_path, factory):
+    with phase7_client(demo_path, ask_factory=factory, ask_status=lambda: STATUS_OK) as c:
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            futures = [
+                pool.submit(c.post, "/api/ask", json={"question": f"q{n}"}) for n in range(4)
+            ]
+            assert [f.result().status_code for f in futures] == [200] * 4
+    assert len(factory.engines) == 1 and len(factory.engines[0].asked) == 4
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"question": ""},
+        {"question": "   "},
+        {"question": "x" * 501},
+        {"question": 7},
+        {"question": None},
+        {},
+        {"question": "ok", "ref": 5},
+    ],
+)
+def test_ask_rejects_a_bad_question_with_400(asking, factory, body):
+    assert_error(asking.post("/api/ask", json=body), 400)
+    assert factory.engines == []
+
+
+def test_ask_accepts_questions_from_one_to_five_hundred_characters(asking):
+    assert asking.post("/api/ask", json={"question": "x"}).status_code == 200
+    assert asking.post("/api/ask", json={"question": "x" * 500}).status_code == 200
+
+
+def test_ask_with_an_unknown_shipment_is_404(asking, factory):
+    assert_error(asking.post("/api/ask", json={"question": "hi", "ref": "NOPE"}), 404)
+    assert factory.engines == []
+
+
+def test_ask_engine_value_error_is_400(demo_path):
+    class Picky(FakeEngine):
+        def ask(self, question, ref=None):
+            raise ValueError("Not a question we can answer.")
+
+    with phase7_client(
+        demo_path, ask_factory=lambda s, p: Picky(s, p), ask_status=lambda: STATUS_OK
+    ) as c:
+        response = c.post("/api/ask", json={"question": "hi"})
+    assert_error(response, 400)
+    assert response.json()["detail"] == "Not a question we can answer."
+
+
+@pytest.mark.parametrize("reason", ["no_extra", "no_key", "no_relate_binary"])
+def test_ask_is_503_with_the_reason_when_status_says_unavailable(demo_path, factory, reason):
+    state = {"available": False, "reason": reason, "model": None, "provider": "anthropic"}
+    with phase7_client(demo_path, ask_factory=factory, ask_status=lambda: state) as c:
+        response = c.post("/api/ask", json={"question": "hi"})
+    assert response.status_code == 503
+    assert response.json() == {"error": "ask_unavailable", "detail": reason}
+    assert factory.engines == []
+
+
+def test_ask_is_503_without_the_extra(demo_path, monkeypatch):
+    block_module(monkeypatch, "ask")
+    with phase7_client(demo_path) as c:
+        response = c.post("/api/ask", json={"question": "hi"})
+    assert response.status_code == 503
+    assert response.json() == {"error": "ask_unavailable", "detail": "no_extra"}
+
+
+def test_ask_is_503_when_the_default_engine_cannot_be_imported(demo_path, monkeypatch):
+    block_module(monkeypatch, "ask")
+    with phase7_client(demo_path, ask_status=lambda: STATUS_OK) as c:
+        response = c.post("/api/ask", json={"question": "hi"})
+    assert response.json() == {"error": "ask_unavailable", "detail": "no_extra"}
+    assert response.status_code == 503
+
+
+def test_ask_uses_the_ask_module_engine_by_default(demo_path, monkeypatch):
+    built = []
+
+    def engine(store, store_path):
+        built.append((store, store_path))
+        return FakeEngine(store, store_path)
+
+    fake = SimpleNamespace(status=lambda: dict(STATUS_OK), AskEngine=engine)
+    monkeypatch.setitem(sys.modules, "shipset.ask", fake)
+    monkeypatch.setattr(shipset, "ask", fake, raising=False)
+    with phase7_client(demo_path) as c:
+        assert c.post("/api/ask", json={"question": "hi"}).status_code == 200
+    assert len(built) == 1
+
+
+def test_the_engine_is_closed_at_shutdown_and_the_store_still_closes(demo_path, factory):
+    with phase7_client(demo_path, ask_factory=factory, ask_status=lambda: STATUS_OK) as c:
+        c.post("/api/ask", json={"question": "hi"})
+        (engine,) = factory.engines
+        assert engine.closed == 0
+    assert engine.closed == 1
+    GraphStore(str(demo_path)).close()
+
+
+def test_an_engine_that_fails_to_close_does_not_keep_the_store_open(demo_path):
+    class Stuck(FakeEngine):
+        def close(self):
+            raise RuntimeError("child would not stop")
+
+    with pytest.raises(RuntimeError, match="would not stop"):
+        with phase7_client(
+            demo_path, ask_factory=lambda s, p: Stuck(s, p), ask_status=lambda: STATUS_OK
+        ) as c:
+            c.post("/api/ask", json={"question": "hi"})
+    GraphStore(str(demo_path)).close()
+
+
+def test_reset_restarts_the_reader_and_the_engine_follows_the_new_store(asking, factory):
+    asking.post("/api/ask", json={"question": "before"})
+    (engine,) = factory.engines
+    old_store = asking.app.state.store
+    assert asking.post("/api/shipments/SHP-001/changes", json=seal_scenario(asking)).status_code
+    assert asking.post("/api/reset").status_code == 200
+    assert asking.app.state.store is not old_store
+    assert engine.restarts == 1 and engine.closed == 0
+    # the engine reads the replaced store, not the closed one
+    assert engine.store.read("MATCH (c:Change) RETURN count(c) AS n") == [{"n": 0}]
+    assert asking.post("/api/ask", json={"question": "after"}).status_code == 200
+    assert len(factory.engines) == 1 and engine.asked[-1] == ("after", None)
+
+
+def test_reset_without_an_engine_builds_none(asking, factory):
+    assert asking.post("/api/reset").status_code == 200
+    assert factory.engines == []
+
+
+def test_reset_rebuilds_an_engine_whose_reader_cannot_restart(demo_path, factory):
+    with phase7_client(demo_path, ask_factory=factory, ask_status=lambda: STATUS_OK) as c:
+        c.post("/api/ask", json={"question": "before"})
+        factory.engines[0].fail_restart = True
+        assert c.post("/api/reset").status_code == 200
+        assert factory.engines[0].closed == 1
+        assert c.post("/api/ask", json={"question": "after"}).status_code == 200
+        assert len(factory.engines) == 2
+
+
+# -- suggestions ------------------------------------------------------------------------------
+
+
+def test_suggestions_for_the_current_state_each_carry_their_template(demo):
+    demo.post("/api/shipments/SHP-001/changes", json=seal_scenario(demo))
+    response = demo.get("/api/ask/suggestions", params={"ref": "SHP-001"})
+    assert response.status_code == 200
+    chips = response.json()
+    assert 1 <= len(chips) <= 5
+    assert all(set(chip) == {"text", "tool", "arguments"} for chip in chips)
+    tools = {chip["tool"] for chip in chips}
+    assert {"explain_finding", "reissue_list"} <= tools
+    assert tools <= {tool.name for tool in ask_tools.TOOLS}
+
+
+def test_suggestions_without_a_shipment_are_general(demo):
+    chips = demo.get("/api/ask/suggestions").json()
+    assert chips == demo.get("/api/ask/suggestions", params={"ref": ""}).json()
+    assert [c["tool"] for c in chips] == ["readiness", "compare_shipments"]
+    assert chips[0]["arguments"] == {"ref": "all"}
+
+
+def test_suggestions_for_an_unknown_shipment_are_404(demo):
+    assert_error(demo.get("/api/ask/suggestions", params={"ref": "NOPE"}), 404)
+
+
+# -- template tools ---------------------------------------------------------------------------
+
+
+def test_every_suggested_chip_runs_as_a_tool_with_no_key(demo, monkeypatch):
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    demo.post("/api/shipments/SHP-001/changes", json=seal_scenario(demo))
+    chips = demo.get("/api/ask/suggestions", params={"ref": "SHP-001"}).json()
+    chips += demo.get("/api/ask/suggestions").json()
+    assert chips
+    for chip in chips:
+        response = demo.post(f"/api/tools/{chip['tool']}", json=chip["arguments"])
+        assert response.status_code == 200
+        body = response.json()
+        assert set(body) >= ASK_JSON_KEYS
+        assert body["route"] == "template" and body["tool"] == chip["tool"]
+        assert body["status"] in ("answered", "no_rows")
+        assert body["model"] is None and body["answer"]["text"]
+
+
+def test_tool_answers_with_the_ask_json_and_no_model(demo):
+    response = demo.post("/api/tools/readiness", json={"ref": "SHP-003"})
+    assert response.status_code == 200
+    body = response.json()
+    assert set(body) == ASK_JSON_KEYS
+    assert (body["route"], body["tool"], body["ref"]) == ("template", "readiness", "SHP-003")
+    assert body["arguments"] == {"ref": "SHP-003"}
+    assert body["answer"]["segments"] == [{"text": body["answer"]["text"], "cites": []}]
+    assert body["answer"]["text"].startswith("SHP-003: Not ready")
+    assert body["usage"] is None and body["model"] is None
+
+
+def test_what_if_tool_previews_and_saves_nothing(demo, demo_path):
+    before = hash_store_dir(demo_path)
+    args = {
+        "ref": "SHP-001",
+        "document_type": SEAL_TYPE,
+        "field": "seal_no",
+        "new_raw": "RS47882505",
+    }
+    response = demo.post("/api/tools/what_if", json=args)
+    assert response.status_code == 200
+    body = response.json()
+    assert body["preview"] is True and body["route"] == "template"
+    assert "Nothing was saved." in body["answer"]["text"]
+    assert hash_store_dir(demo_path) == before
+
+
+def test_unknown_tool_is_404(demo):
+    assert_error(demo.post("/api/tools/nope", json={}), 404)
+    assert_error(demo.post("/api/tools/nope", json={"ref": "SHP-001"}), 404)
+
+
+def test_tool_with_wrong_arguments_answers_with_status_error(demo):
+    response = demo.post("/api/tools/trace_value", json={"ref": "NOPE"})
+    assert response.status_code == 200
+    body = response.json()
+    assert body["status"] == "error" and body["rows"] == []
+    assert body["answer"]["text"]
+
+
+@pytest.mark.parametrize("body", [[], "ref", 3, None])
+def test_tool_body_that_is_not_an_object_is_400(demo, body):
+    assert_error(demo.post("/api/tools/readiness", json=body), 400)
+
+
+# -- extract ----------------------------------------------------------------------------------
+
+
+def extract_reply(entry):
+    return SimpleNamespace(
+        content=[SimpleNamespace(type="text", text=json.dumps(entry["model_response"]))],
+        stop_reason="end_turn",
+        usage=SimpleNamespace(input_tokens=11, output_tokens=7, cache_read_input_tokens=0),
+    )
+
+
+def seal_email_job():
+    spec = json.loads((FIXTURES / "emails/expected.json").read_text(encoding="utf-8"))["emails"][0]
+    text = (FIXTURES / "emails" / spec["file"]).read_text(encoding="utf-8")
+    return spec, text
+
+
+def fake_model_client(spec):
+    return SimpleNamespace(messages=SimpleNamespace(create=lambda **kwargs: extract_reply(spec)))
+
+
+def test_extract_returns_extract_json_and_the_proposal_flows_to_apply(demo_path):
+    spec, text = seal_email_job()
+    client = fake_model_client(spec)
+
+    def run(store, ref, email):
+        return extract_change(store, ref, email, client=client)
+
+    with phase7_client(demo_path, extract=run) as c:
+        response = c.post("/api/extract", json={"ref": spec["ref"], "text": text})
+        assert response.status_code == 200
+        body = response.json()
+        assert set(body) >= {"ref", "document_type", "proposals", "lines", "unclear", "usage"}
+        assert (body["ref"], body["document_type"]) == ("SHP-001", SEAL_TYPE)
+        proposed = {p["field"]: p for p in body["proposals"] if p["status"] == "proposed"}
+        assert proposed["seal_no"]["new_raw"] == "RS47882505"
+        assert body["usage"]["input_tokens"] == 11
+        # the proposal fills the same draft -> preview -> apply flow as "Edit fields"
+        fields_ = {name: p["new_raw"] for name, p in proposed.items()}
+        draft = c.post(
+            "/api/shipments/SHP-001/changes/draft",
+            json={"document_type": body["document_type"], "fields": fields_},
+        ).json()
+        preview = c.post("/api/shipments/SHP-001/changes/preview", json=draft).json()
+        assert preview["preview"] is True and len(preview["new_findings"]) == 5
+        assert c.get("/api/shipments/SHP-001/findings").json() == []
+        assert c.post("/api/shipments/SHP-001/changes", json=draft).status_code == 200
+
+
+def test_extract_passes_the_json_of_the_hook_through(demo_path):
+    canned = {"ref": "SHP-001", "document_type": SEAL_TYPE, "proposals": [], "lines": []}
+    calls = []
+
+    def fake(store, ref, text):
+        calls.append((ref, text))
+        return canned
+
+    with phase7_client(demo_path, extract=fake, extract_status=lambda: STATUS_OK) as c:
+        response = c.post("/api/extract", json={"ref": "SHP-001", "text": "hello"})
+    assert response.json() == canned
+    assert calls == [("SHP-001", "hello")]
+
+
+@pytest.mark.parametrize("reason", ["no_extra", "no_key"])
+def test_extract_is_503_with_the_reason_when_status_says_unavailable(demo_path, reason):
+    state = {"available": False, "reason": reason, "model": None, "provider": "anthropic"}
+
+    def never(store, ref, text):
+        raise AssertionError("must not run")
+
+    with phase7_client(demo_path, extract=never, extract_status=lambda: state) as c:
+        response = c.post("/api/extract", json={"ref": "SHP-001", "text": "hello"})
+    assert response.status_code == 503
+    assert response.json() == {"error": "ask_unavailable", "detail": reason}
+
+
+def test_extract_is_503_with_no_key(demo_path, monkeypatch):
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    expected = extract.status()["reason"]
+    assert expected in ("no_extra", "no_key")
+    with phase7_client(demo_path) as c:
+        response = c.post("/api/extract", json={"ref": "SHP-001", "text": "hello"})
+    assert response.status_code == 503
+    assert response.json() == {"error": "ask_unavailable", "detail": expected}
+
+
+def test_extract_is_503_without_the_extra(demo_path, monkeypatch):
+    block_module(monkeypatch, "extract")
+    with phase7_client(demo_path) as c:
+        response = c.post("/api/extract", json={"ref": "SHP-001", "text": "hello"})
+    assert response.status_code == 503
+    assert response.json() == {"error": "ask_unavailable", "detail": "no_extra"}
+
+
+def test_extract_unavailable_raised_by_the_module_is_503_with_its_reason(demo_path):
+    def raising(store, ref, text):
+        raise ExtractUnavailable("no_key")
+
+    with phase7_client(demo_path, extract=raising) as c:
+        response = c.post("/api/extract", json={"ref": "SHP-001", "text": "hello"})
+    assert response.status_code == 503
+    assert response.json() == {"error": "ask_unavailable", "detail": "no_key"}
+
+
+def test_extract_value_error_is_400_and_a_model_failure_is_502(demo_path):
+    def raising(store, ref, text):
+        if text == "empty":
+            raise ValueError("The email text is empty.")
+        raise ExtractError("The model call failed (RateLimitError 429).")
+
+    with phase7_client(demo_path, extract=raising) as c:
+        bad = c.post("/api/extract", json={"ref": "SHP-001", "text": "empty"})
+        failed = c.post("/api/extract", json={"ref": "SHP-001", "text": "x"})
+    assert_error(bad, 400)
+    assert bad.json()["detail"] == "The email text is empty."
+    assert_error(failed, 502)
+    assert failed.json()["detail"] == "The model call failed (RateLimitError 429)."
+
+
+def test_extract_other_failures_are_500_with_the_generic_message(demo_path):
+    def raising(store, ref, text):
+        raise RuntimeError("boom")
+
+    with TestClient(create_app(demo_path, extract=raising), raise_server_exceptions=False) as c:
+        response = c.post("/api/extract", json={"ref": "SHP-001", "text": "x"})
+    assert_error(response, 500)
+    assert response.json()["detail"] == "Shipset could not complete the request."
+
+
+def test_extract_with_an_unknown_shipment_is_404_and_a_bad_body_is_400(demo_path):
+    with phase7_client(
+        demo_path, extract=lambda s, r, t: {}, extract_status=lambda: STATUS_OK
+    ) as c:
+        assert_error(c.post("/api/extract", json={"ref": "NOPE", "text": "x"}), 404)
+        assert_error(c.post("/api/extract", json={"ref": "SHP-001"}), 400)
+        assert_error(c.post("/api/extract", json={"text": "x"}), 400)
+        assert_error(c.post("/api/extract", json={"ref": "SHP-001", "text": 3}), 400)
+
+
+# -- the key never leaves --------------------------------------------------------------------
+
+
+def test_the_key_appears_in_no_response_and_no_log_line(demo_path, factory, monkeypatch, caplog):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", SECRET)
+    caplog.set_level(logging.DEBUG)
+    spec, text = seal_email_job()
+    client = fake_model_client(spec)
+    leaky_status = {**STATUS_OK, "api_key": SECRET}
+    hooks = {
+        "ask_factory": factory,
+        "ask_status": lambda: leaky_status,
+        "extract": lambda store, ref, email: extract_change(store, ref, email, client=client),
+        "extract_status": lambda: leaky_status,
+    }
+    drafting = {"document_type": SEAL_TYPE, "fields": {"seal_no": "RS47882505"}}
+    with phase7_client(demo_path, **hooks) as c:
+        scenario = seal_scenario(c)
+        calls = [
+            ("GET", "/api/readiness", None, 200),
+            ("GET", "/api/shipments/SHP-001/readiness", None, 200),
+            ("GET", "/api/shipments/SHP-001/reissue", None, 200),
+            ("POST", "/api/shipments/SHP-001/changes/preview", scenario, 200),
+            ("POST", "/api/shipments/SHP-001/changes/draft", drafting, 200),
+            ("GET", "/api/ask/status", None, 200),
+            ("GET", "/api/ask/suggestions?ref=SHP-001", None, 200),
+            ("POST", "/api/ask", {"question": "hello", "ref": "SHP-001"}, 200),
+            ("POST", "/api/ask", {"question": ""}, 400),
+            ("POST", "/api/tools/readiness", {"ref": "all"}, 200),
+            ("POST", "/api/tools/nope", {}, 404),
+            ("POST", "/api/extract", {"ref": "SHP-001", "text": text}, 200),
+            ("POST", "/api/extract", {"ref": "SHP-001", "text": ""}, 400),
+            ("GET", "/api/queries", None, 200),
+        ]
+        responses = [c.request(method, path, json=body) for method, path, body, _ in calls]
+    assert [r.status_code for r in responses] == [status for *_, status in calls]
+    seen = "\n".join(r.text + str(dict(r.headers)) for r in responses)
+    assert SECRET not in seen and "sk-ant" not in seen
+    assert SECRET not in caplog.text and "sk-ant" not in caplog.text
+
+
+def test_the_unavailable_responses_do_not_carry_the_key(demo_path, monkeypatch, caplog):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", SECRET)
+    caplog.set_level(logging.DEBUG)
+    block_module(monkeypatch, "ask")
+    block_module(monkeypatch, "extract")
+    with phase7_client(demo_path) as c:
+        responses = [
+            c.get("/api/ask/status"),
+            c.post("/api/ask", json={"question": "hi"}),
+            c.post("/api/extract", json={"ref": "SHP-001", "text": "hi"}),
+        ]
+    assert [r.status_code for r in responses] == [200, 503, 503]
+    assert SECRET not in "".join(r.text for r in responses)
+    assert SECRET not in caplog.text

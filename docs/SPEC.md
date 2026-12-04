@@ -408,7 +408,7 @@ Either transaction fails as a whole. A failure leaves the store as it was.
 | Method and path | Returns |
 |---|---|
 | `GET /api/shipments` | List: ref, document count, open finding count |
-| `GET /api/shipments/{ref}/graph` | Graph JSON for the shipment (documents, current values, lineage; `?history=1` adds superseded values) |
+| `GET /api/shipments/{ref}/graph` | Graph JSON for the shipment (documents, current values, lineage; `?history=1` adds superseded values; `?lines=1` adds the current lines of the source documents, for the "Edit fields" form) |
 | `GET /api/shipments/{ref}/findings` | `Finding` list |
 | `POST /api/shipments/{ref}/changes` | Body: `{type, text}`. Runs step 1–4. Returns the change summary and new findings |
 | `POST /api/shipments/{ref}/corrections` | Runs step 5. Returns resolved findings |
@@ -416,7 +416,7 @@ Either transaction fails as a whole. A failure leaves the store as it was.
 | `POST /api/reset` | Rebuild the store from fixtures (demo reset) |
 | `GET /api/queries` | The named Cypher statements the UI runs, for display |
 | `GET /api/shipments/{ref}/scenario` | The scenario change document for this shipment from `fixtures/changes/` (`{type, text}`), or 404 when it has none |
-| `GET /api/shipments/{ref}/readiness` | Phase 7, no key. Readiness JSON (§7.11) |
+| `GET /api/shipments/{ref}/readiness` | Phase 7, no key. One Readiness JSON object (§7.11) for that shipment |
 | `GET /api/readiness` | Phase 7, no key. Readiness JSON for every shipment, for the header tabs |
 | `GET /api/shipments/{ref}/reissue` | Phase 7, no key. Re-issue JSON (§7.11): per document, the fields to change and a request text |
 | `POST /api/shipments/{ref}/changes/preview` | Phase 7, no key. Same body as `POST …/changes`. Runs the change and checks inside a transaction that is always rolled back; returns Change JSON plus `"preview": true`. The store is byte-identical afterwards |
@@ -425,7 +425,7 @@ Either transaction fails as a whole. A failure leaves the store as it was.
 | `GET /api/ask/suggestions?ref=` | Phase 7, no key. Up to five suggested questions for the current state, each with the template it routes to (§7.10) |
 | `POST /api/ask` | Phase 7. Body `{question, ref?}`. Ask JSON (§7.10). 503 with `{error: "ask_unavailable", detail: reason}` when unavailable |
 | `POST /api/tools/{name}` | Phase 7, no key. Runs one template tool with JSON arguments; returns Ask JSON with `route: "template"` and a fixed-template answer. Used by suggestion chips and "Explain" when no key is set |
-| `POST /api/extract` | Phase 7, optional key. Body `{ref, text}`. Extract JSON (§7.12). 503 when unavailable |
+| `POST /api/extract` | Phase 7, optional key. Body `{ref, text}`. Extract JSON (§7.12). 503 when unavailable; 502 `bad_gateway` when the model call fails or returns output that does not fit the schema |
 | `GET /` | The web page |
 
 Server binds `127.0.0.1` only.
@@ -436,7 +436,7 @@ Response shapes (decided 2026-12-04 for Phase 3, so the API and the page can be 
 - **Graph JSON** (`/graph`): current values, the `DERIVED_FROM` edges between them, plus every node and edge on the path of an open finding of that shipment (so a C1 path through a superseded value, or a C3 path through lines, can always be highlighted). Every `path_node_keys` entry of an open finding is a node `key` in the response and every `path_edge_ids` entry an edge `id`. `?history=1` adds all superseded values and `SUPERSEDES` edges.
 - **Change JSON** (`POST …/changes`): `{shipment_ref, document_type, change_key, summary, message, noop, fields: [{document_type, field, old, new}], lines: [{document_type, no}], new_findings: [Finding], findings: [Finding]}`.
 - **Correction JSON** (`POST …/corrections`): `{shipment_ref, change_key, message, noop, fields: [...], lines: [...], skipped: [{document_type, field, message}], resolved: [Finding], findings: [Finding]}`.
-- **Errors**: `{error, detail}`; 404 unknown shipment or route, 400 for a document that does not parse, has the wrong type for `type`, or is not a source document of that shipment; 500 otherwise.
+- **Errors**: `{error, detail}`; 404 unknown shipment or route, 400 for a document that does not parse, has the wrong type for `type`, or is not a source document of that shipment, and for a body or query that fails validation; 502 `bad_gateway` for a failed extraction call; 503 `ask_unavailable`; 500 otherwise.
 
 ### 7.9 Web page
 
@@ -486,10 +486,12 @@ question ──► Router (Claude, strict tools) ──┬─► template tool �
 - `examples`: question/Cypher pairs taken from `docs/queries.cypher` and the template catalogue.
 - `custom_prompt`: read-only rules (§FR-17 constraints) and "return the `key` of every node you return, as `<var>_key`".
 - The LLM wrapper validates every generated statement with `validate_cypher` before it reaches the driver (allow-list start: `MATCH`, `OPTIONAL MATCH`, `WITH`, `UNWIND`; forbidden keywords, comments, `;`, backticks and backslashes rejected), then runs `EXPLAIN` on it.
-- **Repair loop, at most 3 attempts** (CypherGuard): on a syntax or validation error, the error text; on zero rows, a note that relationship direction may be reversed (`DERIVED_FROM` points upstream, `SUPERSEDES` points new → old) and the list of literals in the query that do not exist in the store (shipment refs, document types, fields checked against the enums). The retriever is re-invoked with the question plus that feedback block. Every attempt is returned in `attempts`.
-- Runs against one long-lived `relate serve -d <store> --host 127.0.0.1 --bolt <free port> --read-only=live --auth none` started on first use, with `ANTHROPIC_API_KEY` removed from its environment, stopped at server shutdown and restarted after `/api/reset`. Bare `--read-only` is a snapshot taken at open, so a long-lived reader needs `=live` to see the writer's later commits (§3; 7C confirms this over Bolt before relying on it, and otherwise restarts the reader after every committed change).
+- **Repair loop, at most 3 generation attempts in all, the first and two repairs** (CypherGuard; with the router and the answer this keeps the fallback within NFR-13's five calls): on a syntax or validation error, the error text; on zero rows, a note that relationship direction may be reversed (`DERIVED_FROM` points upstream, `SUPERSEDES` points new → old) and the list of literals in the query that do not exist in the store (shipment refs, document types, fields checked against the enums). The retriever is re-invoked with the question plus that feedback block. Every attempt is returned in `attempts`.
+- Runs against one long-lived `relate serve -d <store> --host 127.0.0.1 --bolt <free port> --read-only=live --auth none` started on first use, with `ANTHROPIC_API_KEY` removed from its environment, stopped at server shutdown, and stopped before `/api/reset` replaces the store (an open reader locks its files on Windows); the next fallback question starts a new one. Bare `--read-only` is a snapshot taken at open, so a long-lived reader needs `=live` to see the writer's later commits (§3). Verified over Bolt in 7C: about 66 ms behind a commit, so a fallback question waits up to 2 s for the reader to show the latest commit.
 
-**Answer.** A second Messages call, only when there are rows. The user turn is: one `search_result` block per row (at most 40 rows; `source` = the row's primary node key, `title` = "SHP-001 · draft B/L · seal number", `content` = one text block with the row as `name: value` lines, `citations: {"enabled": true}`), then a text block with the question, the route and the Cypher. The system prompt (cached) says: answer in at most four sentences, only from the results, cite every claim, say plainly when the results do not answer the question. The response's text blocks carry `citations` of type `search_result_location`; each citation's `source` is a node key. `output_config.format` is not used here (it cannot be combined with citations). Cited text is never sent back to the API.
+**Answer.** A second Messages call, only when there are rows. The user turn is: one `search_result` block per row (at most 40 blocks in all; `source` = the row's primary node key, the most specific key of a generated row; `title` = "SHP-001 · Draft B/L · seal number (revision 1)", `content` = one text block of `name: value` lines, `citations: {"enabled": true}`), then one block for each other node key a row carries (the source, the value that replaced it with the change that made it, evidence, each step of a copy chain). A key named twice gets one block with the lines of both. A column that has its own block leaves the row's block, but only when that block fits under the limit, so each fact is in one block and the model cites the block that holds it. Then a text block with the question, the route and the Cypher. The system prompt (cached) says: answer in at most five sentences, name every listed item, only from the results, cite every claim, never copy a result's `name: value` lines, say plainly when the results do not answer the question. The response's text blocks carry `citations` of type `search_result_location`; each citation's `source` is a node key. `output_config.format` is not used here (it cannot be combined with citations). Cited text is never sent back to the API.
+
+Every call sends `thinking: {"type": "disabled"}` and `output_config: {"effort": "low"}` (adaptive thinking cost about a thousand output tokens per call in the live check). An answer that pastes two or more result lines is not shown: the fallback route asks once more with a fixed reminder when its five-call budget allows; the template route keeps to its two calls. An answer cut by `max_tokens` is never shown. When no usable answer comes back, the template route keeps its fixed-template answer and the fallback route returns `error`; both add a `notice`.
 
 **Ask JSON** (`POST /api/ask`, `POST /api/tools/{name}`, `shipset ask --json`):
 
@@ -504,6 +506,8 @@ question ──► Router (Claude, strict tools) ──┬─► template tool �
 ```
 
 `answer.segments` without a key, or for `no_rows` / `out_of_scope`, hold one fixed-template sentence with `cites: []`.
+
+Optional keys after `elapsed_ms`, present only when they apply: `suggestions` (on `no_rows` and `out_of_scope`, the list of `GET /api/ask/suggestions`), `notice` (one sentence on why the fixed answer or an error is shown instead of a model answer) and `preview: true` (a `what_if` answer computed in a rolled-back transaction).
 
 **Suggestions** (`GET /api/ask/suggestions`, no key): chosen by rules from the shipment state. Open C1 findings → "Why is the {document} {field} wrong?" (`explain_finding`) and "What has to be re-issued?" (`reissue_list`); after corrections → "What changed in {ref} today?" (`value_history`); any shipment → "Where does the draft B/L {field} come from?" (`trace_value`), "Which documents copy the seal number?" (`copies_of`), "Is {ref} ready to present?" (`readiness`), "What if the vessel changes?" (`what_if`). Each suggestion carries `{text, tool, arguments}` so it runs without a model.
 
@@ -567,9 +571,9 @@ A supplier writes "pls note seal changed to RS47882505, cntr same, sorry for lat
 | FR-14 | README documents MCP use: `relate serve -d data/store --mcp stdio --read-only` with three example questions | Should |
 | FR-15 | Findings are persisted as `Finding` nodes so an agent can query them | Should |
 | FR-16 | `POST /api/reset` restores the demo state | Must |
-| FR-17 | Optional `python -m shipset ask "<question>" [--ref REF] [--json]`: runs the §7.10 engine and prints the route, the Cypher, the rows, the cited answer with `[n]` markers and a key list, the repair attempts and token usage. Read-only. Needs the user's own key | Should |
+| FR-17 | Optional `python -m shipset ask "<question>" [--ref REF] [--json] [--store PATH]`: runs the §7.10 engine and prints the route, the Cypher, the rows, the cited answer with `[n]` markers and a key list, the repair attempts and token usage. Read-only. Needs the user's own key | Should |
 | FR-18 | `ask_tools.py` template catalogue (§7.10.1): eleven tools, each a named Cypher constant with a strict JSON schema, runnable with no key from the API (`POST /api/tools/{name}`) and listed in `docs/queries.cypher` | Must |
-| FR-19 | Ask engine v2 (§7.10): strict-tool router, template route, text-to-Cypher fallback with validation, `EXPLAIN` and at most three database-grounded repairs, `search_result` citations mapped to node keys, explicit `no_rows` and `out_of_scope` states with no model guess, prompt caching | Should |
+| FR-19 | Ask engine v2 (§7.10): strict-tool router, template route, text-to-Cypher fallback with validation, `EXPLAIN` and at most three generation attempts (two database-grounded repairs), `search_result` citations mapped to node keys, explicit `no_rows` and `out_of_scope` states with no model guess, prompt caching | Should |
 | FR-20 | Ask tab in the page (§7.9): question box, state-driven suggestion chips, cited answer, highlight of cited rows and the lineage between them, evidence table, Cypher block with route badge, attempts, model and usage badge, unavailable state in which chips still work | Should |
 | FR-21 | Readiness light (§7.11) on every shipment tab and in the guidance bar, with the ICC context note; `GET /api/readiness` and `…/readiness` | Should |
 | FR-22 | Re-issue list (§7.11): Re-issue tab with per-document `old → new`, version bump and a "Copy re-issue request" button; `GET …/reissue` | Should |

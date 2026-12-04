@@ -1,8 +1,13 @@
-// Shipset's local review and change flow, using the response shapes in SPEC 7.8.
+// Shipset's local review and change flow, using the response shapes in SPEC 7.8 to 7.12.
 
+import { answerKeys, createAsk } from './ask.js';
+import { createChangeDialog } from './dialog.js';
 import { createLineage, documentName, fieldName, LINE_FIELDS } from './lineage.js';
+import { previewDetail, PREVIEW_LEAD, previewSentence, ripplePaths, staticPreviewView } from './preview.js';
+import { createReissue } from './reissue.js';
 import { animateRipple } from './ripple.js';
 import { buildSearchComparison } from './search.js';
+import { capitalise, element, ICON, listText, plural, postJson, request, shipmentUrl } from './util.js';
 
 const $ = id => document.getElementById(id);
 const dialog = $('change-dialog');
@@ -12,8 +17,11 @@ const S = {
   shipments: [], ref: null, graph: { nodes: [], edges: [] }, findings: [],
   busy: false, tracing: false, error: '', note: '',
   sel: null, hover: null, hold: null, corrected: null, lastChange: null, searchEl: null,
+  readiness: new Map(), reissue: null, tab: 'findings', askStatus: null,
+  askView: null, askHover: null, preview: null,
 };
 let token = 0;
+let previewCount = 0;
 let hoverTimer = 0;
 
 const lin = createLineage({
@@ -24,34 +32,6 @@ const lin = createLineage({
 });
 
 // ------------------------------------------------------------------ helpers
-async function request(url, options) {
-  const response = await fetch(url, options);
-  let body = null;
-  try {
-    body = await response.json();
-  } catch {
-    body = { detail: response.statusText };
-  }
-  if (!response.ok) {
-    const error = new Error(body.detail || response.statusText);
-    error.status = response.status;
-    throw error;
-  }
-  return body;
-}
-
-const shipmentUrl = (ref, route) => '/api/shipments/' + encodeURIComponent(ref) + '/' + route;
-
-function element(tag, text = '', className = '') {
-  const node = document.createElement(tag);
-  if (text !== '') node.textContent = text;
-  if (className) node.className = className;
-  return node;
-}
-
-const plural = (n, word, many = word + 's') => n + ' ' + (n === 1 ? word : many);
-const capitalise = text => text.charAt(0).toUpperCase() + text.slice(1);
-const listText = items => items.length < 2 ? items.join('') : items.slice(0, -1).join(', ') + ' and ' + items.at(-1);
 const row = key => lin.model?.rows.get(key);
 const findingByKey = key => S.findings.find(finding => finding.key === key);
 
@@ -67,6 +47,9 @@ const ICONS = {
   bad: '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2l6.3 11.2H1.7z"/><path d="M8 6.6v3M8 11.6v.1"/></svg>',
   ok: '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.3"/><path d="M5.2 8.2l2 2 3.7-4"/></svg>',
 };
+ICONS.warn = ICONS.bad;
+const READY_TONE = { ready: 'ok', review: 'warn', blocked: 'bad' };
+const READY_LABEL = { ready: 'Ready', review: 'Review', blocked: 'Not ready' };
 
 function staleSummary() {
   const result = S.lastChange;
@@ -78,44 +61,83 @@ function staleSummary() {
 }
 
 function tracingGuide() {
-  const names = listText([...new Set(S.lastChange.fields.map(field => fieldName(field.field)))]);
-  return { tone: 'bad', text: `Tracing the old ${names} through the documents…` };
+  const result = S.preview ? S.preview.result : S.lastChange;
+  const names = listText([...new Set(result.fields.map(field => fieldName(field.field)))]);
+  return { tone: S.preview ? 'warn' : 'bad', text: `Tracing the old ${names} through the documents…` };
 }
+
+// The readiness sentence of the open shipment (SPEC 7.11): the guidance bar starts with it.
+const readinessOf = ref => S.readiness.get(ref);
 
 function guideState() {
   const open = S.findings.length;
   if (S.error) return { tone: 'bad', text: S.error };
+  if (S.preview) {
+    const text = S.tracing ? tracingGuide().text : previewSentence(S.preview.result);
+    return { tone: 'warn', lead: PREVIEW_LEAD, text };
+  }
   if (S.tracing) return tracingGuide();
   if (S.note) return { tone: 'ok', text: S.note };
   if (S.busy) return { tone: 'info', text: 'Working…' };
   if (!S.ref) return { tone: 'info', text: 'No shipments are loaded yet.' };
+  const ready = readinessOf(S.ref);
+  const lead = ready?.sentence ?? '';
+  const tone = ready ? READY_TONE[ready.status] ?? 'info' : null;
+  if (S.askView) return { tone: 'info', text: 'Showing what the answer points at. Hover a numbered source to lift its row. Press Esc to clear.' };
   if (S.corrected) {
     const { result } = S.corrected;
     return result.noop
       ? { tone: 'info', text: result.message }
-      : { tone: 'ok', text: `Done. ${result.message} The corrected values and where they came from are shown in green.` };
+      : { tone: tone ?? 'ok', lead, text: `${lead ? '' : 'Done. '}${result.message} The corrected values and where they came from are shown in green.` };
   }
   if (S.lastChange) {
     if (S.lastChange.noop) return { tone: 'info', text: S.lastChange.message };
-    if (S.findings.some(finding => finding.check === 'C1')) return { tone: 'bad', text: staleSummary() };
+    if (S.findings.some(finding => finding.check === 'C1')) {
+      return lead
+        ? { tone: tone ?? 'bad', lead, text: 'Select a finding to see its path, or click Apply corrections.' }
+        : { tone: 'bad', text: staleSummary() };
+    }
   }
   if (S.sel && S.sel.type === 'value') return { tone: 'info', text: 'Pinned. The lines show where this value came from and where it was copied. Press Esc to clear.' };
   if (open) {
-    return { tone: 'bad', text: `${S.ref} has ${plural(open, 'open finding')}. Select one on the right to see where the documents disagree.` };
+    return { tone: tone ?? 'bad', lead, text: lead ? 'Select a finding on the right to see where the documents disagree.' : `${S.ref} has ${plural(open, 'open finding')}. Select one on the right to see where the documents disagree.` };
   }
-  return { tone: 'ok', text: `${S.ref} is clean. Hover a value to trace it, or click Receive change to try an edit.` };
+  return { tone: tone ?? 'ok', lead, text: `${lead ? '' : S.ref + ' is clean. '}Hover a value to trace it, or click Receive change to try an edit.` };
 }
 
 function renderGuide() {
   const guide = guideState();
   $('guide').dataset.tone = guide.tone;
   $('guide-icon').innerHTML = ICONS[guide.tone];
-  $('guide-text').textContent = guide.text;
+  const text = $('guide-text');
+  text.replaceChildren();
+  if (guide.lead) text.append(element('b', guide.lead, 'lead'), ' ');
+  text.append(guide.text);
+  const context = readinessOf(S.ref)?.context;
+  $('why-link').hidden = !context || Boolean(S.preview);
+  if (!context || S.preview) closeWhy();
+  $('guide-actions').hidden = !S.preview;
+  $('preview-apply').hidden = Boolean(S.preview?.result.noop);
+  $('legend').hidden = Boolean(S.preview);
+}
+
+function closeWhy() {
+  $('why').hidden = true;
+  $('why-link').setAttribute('aria-expanded', 'false');
+}
+
+function toggleWhy() {
+  const opening = $('why').hidden;
+  if (opening) $('why-text').textContent = readinessOf(S.ref)?.context ?? '';
+  $('why').hidden = !opening;
+  $('why-link').setAttribute('aria-expanded', String(opening));
 }
 
 // ------------------------------------------------------------------ view
 function currentView() {
   if (!lin.model) return lin.emptyView();
+  if (S.preview) return S.preview.view ?? lin.emptyView();
+  if (S.askView) return S.askHover ? { ...S.askView, lift: S.askHover } : S.askView;
   if (S.sel?.type === 'finding') {
     const finding = findingByKey(S.sel.key);
     if (finding) return lin.findingView(finding);
@@ -137,7 +159,7 @@ function render({ layout = true } = {}) {
 
 function setHover(key) {
   clearTimeout(hoverTimer);
-  if (S.busy || S.sel || S.hold || S.corrected) return;
+  if (S.busy || S.sel || S.hold || S.corrected || S.askView || S.preview) return;
   if (key === null) {
     hoverTimer = setTimeout(() => { if (S.hover !== null) { S.hover = null; render({ layout: false }); } }, 70);
     return;
@@ -150,7 +172,7 @@ function setHover(key) {
 function pinRow(key) {
   if (S.busy) return;
   const same = S.sel?.type === 'value' && S.sel.key === key;
-  S.hold = null; S.corrected = null; S.note = '';
+  S.hold = null; S.corrected = null; S.note = ''; S.askView = null; S.askHover = null;
   S.sel = same ? null : { type: 'value', key };
   S.hover = same ? key : null;
   render();
@@ -159,14 +181,14 @@ function pinRow(key) {
 function selectFinding(key) {
   if (S.busy) return;
   const same = S.sel?.type === 'finding' && S.sel.key === key;
-  S.hold = null; S.corrected = null; S.hover = null; S.note = '';
+  S.hold = null; S.corrected = null; S.hover = null; S.note = ''; S.askView = null; S.askHover = null;
   S.sel = same ? null : { type: 'finding', key };
   render();
 }
 
 function clearView() {
   if (S.busy) return;
-  S.sel = null; S.hover = null; S.hold = null; S.corrected = null; S.note = '';
+  S.sel = null; S.hover = null; S.hold = null; S.corrected = null; S.note = ''; S.askView = null; S.askHover = null;
   render();
 }
 
@@ -243,10 +265,20 @@ function cypherBlock(finding) {
 }
 
 function findingDetail(finding) {
+  const explain = element('button', '', 'btn explain');
+  explain.type = 'button';
+  explain.innerHTML = ICON.spark;
+  explain.append(element('span', 'Explain this finding'));
+  explain.title = 'Why is this wrong, and where did it come from?';
+  explain.addEventListener('click', () => {
+    setTab('ask');
+    askCtl.explain(finding);
+  });
   const parts = [
     element('span', finding.check + ' · ' + finding.check_name, 'tag ' + finding.severity),
     element('h2', documentName(finding.document_type) + ' · ' + fieldName(finding.field)),
     element('p', finding.message, 'message'),
+    explain,
   ];
   const compare = element('div', '', 'compare');
   const says = element('div', '', 'says');
@@ -369,14 +401,15 @@ function helpDetail() {
 
 function renderDetail() {
   let parts;
-  const hovering = !S.sel && !S.hold && !S.corrected && S.hover && lin.has(S.hover);
-  if (S.sel?.type === 'finding' && findingByKey(S.sel.key)) parts = findingDetail(findingByKey(S.sel.key));
+  const hovering = !S.sel && !S.hold && !S.corrected && !S.askView && !S.preview && S.hover && lin.has(S.hover);
+  if (S.preview) parts = previewDetail(S.preview.result);
+  else if (S.sel?.type === 'finding' && findingByKey(S.sel.key)) parts = findingDetail(findingByKey(S.sel.key));
   else if (S.sel?.type === 'value' && lin.has(S.sel.key)) parts = valueDetail(S.sel.key);
   else if (hovering) parts = valueDetail(S.hover);
   else if (S.corrected) parts = correctionsDetail();
   else if (S.lastChange) parts = changeDetail();
   else parts = helpDetail();
-  const signature = JSON.stringify([S.sel, hovering ? S.hover : '', !!S.corrected, S.lastChange?.change_key ?? '', S.busy, !!S.searchEl, S.findings.length, S.ref]);
+  const signature = JSON.stringify([S.sel, hovering ? S.hover : '', !!S.corrected, S.lastChange?.change_key ?? '', S.busy, !!S.searchEl, S.findings.length, S.ref, S.preview?.id ?? 0]);
   if (detail.dataset.signature === signature) return;
   detail.dataset.signature = signature;
   detail.replaceChildren(...parts);
@@ -388,8 +421,9 @@ function updateControls() {
   $('reset-demo').disabled = S.busy;
   $('receive-change').disabled = S.busy || !S.graph.nodes.some(node => node.props.role === 'source');
   $('apply-corrections').disabled = S.busy || !S.findings.some(finding => ['C1', 'C3'].includes(finding.check));
-  $('submit-change').disabled = S.busy;
-  $('cancel-change').disabled = S.busy;
+  $('preview-apply').disabled = S.busy;
+  $('preview-discard').disabled = S.busy;
+  if (dialog.open) changeDialog.updateButtons();
   for (const button of $('shipments').querySelectorAll('button')) button.disabled = S.busy;
   for (const button of document.querySelectorAll('.finding, .chain-item, .callout')) button.disabled = S.busy;
 }
@@ -398,20 +432,39 @@ function renderTabs() {
   const nav = $('shipments');
   nav.replaceChildren();
   for (const shipment of S.shipments) {
+    const ready = readinessOf(shipment.ref);
+    const status = ready?.status ?? (shipment.open_findings ? 'blocked' : 'ready');
+    const count = ready ? (status === 'review' ? ready.open_warnings : ready.open_errors) : shipment.open_findings;
     const button = element('button', '', 'tab');
     button.type = 'button';
     button.dataset.ref = shipment.ref;
+    button.dataset.status = status;
     button.setAttribute('aria-current', String(shipment.ref === S.ref));
-    button.title = `${plural(shipment.documents, 'document')}, ${plural(shipment.open_findings, 'open finding')}`;
-    button.append(element('span', shipment.ref));
-    const badge = element('span', shipment.open_findings ? String(shipment.open_findings) : '✓', 'badge ' + (shipment.open_findings ? 'bad' : 'clean'));
-    badge.setAttribute('aria-label', plural(shipment.open_findings, 'open finding'));
-    button.append(badge);
+    const detailText = status === 'blocked' ? plural(ready?.open_errors ?? count, 'open error') : status === 'review' ? plural(ready?.open_warnings ?? count, 'open warning') : 'no open findings';
+    button.title = `${READY_LABEL[status]}: ${detailText}. ${plural(shipment.documents, 'document')}.`;
+    button.setAttribute('aria-label', `${shipment.ref}, ${READY_LABEL[status]}, ${detailText}`);
+    button.append(element('i', '', 'rdot ' + status), element('span', shipment.ref));
+    if (count) {
+      const badge = element('span', String(count), 'badge ' + (status === 'review' ? 'warn' : 'bad'));
+      badge.setAttribute('aria-hidden', 'true');
+      button.append(badge);
+    }
     button.addEventListener('click', () => {
       if (shipment.ref !== S.ref) runAction(async () => { await refresh(shipment.ref); });
     });
     nav.append(button);
   }
+}
+
+function setTab(tab) {
+  S.tab = tab;
+  for (const button of document.querySelectorAll('.ptab')) {
+    const on = button.dataset.tab === tab;
+    button.setAttribute('aria-selected', String(on));
+    button.tabIndex = on ? 0 : -1;
+  }
+  for (const name of ['findings', 'ask', 'reissue']) $('pane-' + name).hidden = name !== tab;
+  if (tab === 'ask' && askCtl) $('ask-input').focus({ preventScroll: true });
 }
 
 function showEmpty(title, message) {
@@ -421,34 +474,80 @@ function showEmpty(title, message) {
 }
 
 // ------------------------------------------------------------------ data flow
+const reissueView = createReissue({ root: $('reissue') });
+const askCtl = createAsk({
+  form: $('ask-form'), input: $('ask-input'), submitButton: $('ask-submit'), chipsEl: $('ask-chips'),
+  noteEl: $('ask-note'), outEl: $('ask-out'), scroller: $('ask-scroll'),
+  host: { onResult: result => setAskResult(result), onLift: key => liftAskRow(key) },
+});
+const changeDialog = createChangeDialog({
+  dialog,
+  host: { isBusy: () => S.busy, submit: submitFromDialog },
+});
+
+// An answer highlights every key it points at, with the lineage between them (SPEC 7.9).
+function setAskResult(result) {
+  const view = result && lin.model ? lin.keysView(answerKeys(result), { ref: S.ref }) : null;
+  S.askView = view && (view.rows.size || view.docs.size) ? view : null;
+  S.askHover = null;
+  if (S.askView) { S.sel = null; S.hover = null; }
+  render();
+}
+
+function liftAskRow(key) {
+  if (!S.askView || S.preview) return;
+  const next = key && S.askView.rows.has(key) ? key : null;
+  if (next === S.askHover) return;
+  S.askHover = next;
+  render({ layout: false });
+}
+
+function renderPanelCounts() {
+  const count = S.reissue?.documents?.length ?? 0;
+  $('reissue-count').textContent = String(count);
+  $('reissue-count').hidden = !count;
+}
+
 async function refresh(ref, reloadShipments = true) {
-  const shipments = reloadShipments ? await request('/api/shipments') : S.shipments;
+  const [shipments, readiness] = await Promise.all([
+    reloadShipments ? request('/api/shipments') : S.shipments,
+    request('/api/readiness').catch(() => []),
+  ]);
   const next = shipments.some(shipment => shipment.ref === ref) ? ref : shipments[0]?.ref ?? null;
-  const [graph, findings] = next ? await Promise.all([
+  const [graph, findings, reissue] = next ? await Promise.all([
     request(shipmentUrl(next, 'graph')),
     request(shipmentUrl(next, 'findings')),
-  ]) : [{ nodes: [], edges: [] }, []];
+    request(shipmentUrl(next, 'reissue')).catch(() => null),
+  ]) : [{ nodes: [], edges: [] }, [], null];
 
   token++;
   Object.assign(S, {
     shipments, ref: next, graph, findings, error: '', note: '', tracing: false,
     sel: null, hover: null, hold: null, corrected: null, lastChange: null, searchEl: null,
+    readiness: new Map(readiness.map(entry => [entry.ref, entry])), reissue,
+    askView: null, askHover: null, preview: null,
   });
   lin.load(graph, findings);
   renderTabs();
+  reissueView.render(reissue, next);
+  renderPanelCounts();
+  askCtl.refresh(next);
   showEmpty(next ? '' : 'No shipments yet', 'Run python -m shipset build to load the demo fixtures.');
   document.documentElement.dataset.shipment = next ?? '';
   render({ layout: false });
 }
 
+// Resolves to true when the action ran without an error.
 async function runAction(action, reportError) {
-  if (S.busy) return;
+  if (S.busy) return false;
   S.busy = true;
   updateControls();
   renderGuide();
+  let ok = true;
   try {
     await action();
   } catch (error) {
+    ok = false;
     if (reportError) reportError(error);
     else S.error = error.message;
   } finally {
@@ -456,62 +555,83 @@ async function runAction(action, reportError) {
     S.tracing = false;
     render({ layout: false });
   }
+  return ok;
 }
 
 function receiveChange() {
   runAction(async () => {
-    $('change-error').hidden = true;
     let scenario;
     try {
       scenario = await request(shipmentUrl(S.ref, 'scenario'));
     } catch (error) {
       if (error.status !== 404) throw error;
     }
-    const sources = S.graph.nodes.filter(node => node.label === 'Document' && node.props.role === 'source');
-    $('change-type').replaceChildren(...sources.map(node => new Option(documentName(node.props.type), node.props.type)));
-    if (scenario) $('change-type').value = scenario.type;
-    $('change-text').value = scenario?.text ?? '';
-    $('change-shipment').textContent = S.ref;
-    dialog.showModal();
+    changeDialog.open({ ref: S.ref, graph: S.graph, askStatus: S.askStatus }, scenario);
   });
 }
 
-function submitChange(event) {
-  event.preventDefault();
-  runAction(async () => {
-    $('change-error').hidden = true;
-    const result = await request(shipmentUrl(S.ref, 'changes'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ type: $('change-type').value, text: $('change-text').value }),
-    });
-    dialog.close();
-    await refresh(S.ref);
-    S.lastChange = result;
-    const newKeys = new Set(result.new_findings.map(finding => finding.key));
-    const newFindings = S.findings.filter(finding => newKeys.has(finding.key));
-    // A stale copy keeps its finding key when the source is revised again.
-    const changedSources = new Set(result.fields.map(field => [result.shipment_ref, field.document_type, field.field].join('/')));
-    const stalePaths = S.findings.filter(finding => !result.noop && finding.check === 'C1'
-      && changedSources.has(finding.path_node_keys[0].split('@')[0]));
-    const mine = token;
-    if (stalePaths.length) {
-      S.tracing = true;
-      render({ layout: false });
-      S.hold = await animateRipple(lin, stalePaths, () => mine !== token);
-      S.tracing = false;
-    } else if (newFindings.length) {
-      S.sel = { type: 'finding', key: newFindings[0].key };
-    }
+// Both buttons of the dialog end here with the same {type, text}; an error goes back to the dialog.
+async function submitFromDialog(kind, { type, text }) {
+  let failure = null;
+  await runAction(
+    () => (kind === 'preview' ? previewChange(type, text) : applyChange(type, text)),
+    error => { failure = error; },
+  );
+  if (failure) throw failure;
+}
+
+// What would this change do? The server runs it in a transaction it rolls back (SPEC 7.11).
+async function previewChange(type, text) {
+  const result = await postJson(shipmentUrl(S.ref, 'changes/preview'), { type, text });
+  changeDialog.close();
+  setTab('findings');
+  closeWhy();
+  S.askView = null; S.askHover = null;
+  S.preview = { id: ++previewCount, result, type, text, view: null };
+  const mine = token;
+  const paths = ripplePaths(result, result.findings);
+  if (paths.length) {
+    S.tracing = true;
     render({ layout: false });
-    S.searchEl = await buildSearchComparison(result);
+    const preview = S.preview;
+    const view = await animateRipple(lin, paths, () => mine !== token || S.preview !== preview, { tone: 'preview' });
+    if (S.preview === preview) preview.view = view;
+    S.tracing = false;
+  } else {
+    S.preview.view = staticPreviewView(lin, result);
+  }
+  render({ layout: !paths.length });
+}
+
+function discardPreview() {
+  if (!S.preview) return;
+  S.preview = null;
+  S.tracing = false;
+  render();
+}
+
+async function applyChange(type, text) {
+  const result = await postJson(shipmentUrl(S.ref, 'changes'), { type, text });
+  changeDialog.close();
+  await refresh(S.ref);
+  setTab('findings');
+  S.lastChange = result;
+  const newKeys = new Set(result.new_findings.map(finding => finding.key));
+  const newFindings = S.findings.filter(finding => newKeys.has(finding.key));
+  // A stale copy keeps its finding key when the source is revised again.
+  const stalePaths = ripplePaths(result, S.findings);
+  const mine = token;
+  if (stalePaths.length) {
+    S.tracing = true;
     render({ layout: false });
-  }, error => {
-    if (dialog.open) {
-      $('change-error').textContent = error.message;
-      $('change-error').hidden = false;
-    } else S.error = error.message;
-  });
+    S.hold = await animateRipple(lin, stalePaths, () => mine !== token);
+    S.tracing = false;
+  } else if (newFindings.length) {
+    S.sel = { type: 'finding', key: newFindings[0].key };
+  }
+  render({ layout: false });
+  S.searchEl = await buildSearchComparison(result);
+  render({ layout: false });
 }
 
 function applyCorrections() {
@@ -532,12 +652,37 @@ async function loadHealth() {
   }
 }
 
+async function loadAskStatus() {
+  try {
+    S.askStatus = await request('/api/ask/status');
+  } catch {
+    S.askStatus = { available: false, reason: 'no_extra', model: null, provider: null };
+  }
+  askCtl.setStatus(S.askStatus);
+}
+
 // ------------------------------------------------------------------ wiring
 $('receive-change').addEventListener('click', receiveChange);
 $('apply-corrections').addEventListener('click', applyCorrections);
-$('change-form').addEventListener('submit', submitChange);
-$('cancel-change').addEventListener('click', () => dialog.close());
-dialog.addEventListener('cancel', event => { if (S.busy) event.preventDefault(); });
+$('preview-apply').addEventListener('click', () => {
+  const preview = S.preview;
+  if (preview) runAction(() => applyChange(preview.type, preview.text));
+});
+$('preview-discard').addEventListener('click', discardPreview);
+$('why-link').addEventListener('click', toggleWhy);
+$('why-close').addEventListener('click', closeWhy);
+for (const button of document.querySelectorAll('.ptab')) {
+  button.addEventListener('click', () => setTab(button.dataset.tab));
+  button.addEventListener('keydown', event => {
+    const tabs = [...document.querySelectorAll('.ptab')];
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const target = tabs[(tabs.indexOf(button) + step + tabs.length) % tabs.length];
+    target.focus();
+    setTab(target.dataset.tab);
+  });
+}
 $('reset-demo').addEventListener('click', () => runAction(async () => {
   await request('/api/reset', { method: 'POST' });
   await refresh(S.ref);
@@ -545,15 +690,20 @@ $('reset-demo').addEventListener('click', () => runAction(async () => {
   await loadHealth();
 }));
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && !dialog.open) clearView();
+  if (event.key !== 'Escape' || dialog.open) return;
+  if (!$('why').hidden) closeWhy();
+  else if (S.preview) { if (!S.busy) discardPreview(); }
+  else clearView();
 });
 document.addEventListener('click', event => {
+  if (!$('why').hidden && !event.target.closest('#why, #why-link')) closeWhy();
   // A handler may have re-rendered (and detached) the clicked button already.
-  if (!event.target.isConnected || event.target.closest('.stage, .panel, .topbar, dialog, .guide')) return;
+  if (!event.target.isConnected || event.target.closest('.stage, .panel, .topbar, dialog, .guide, .popover')) return;
   clearView();
 });
 
 loadHealth();
+loadAskStatus();
 runAction(() => refresh(null), error => {
   S.error = error.message;
   showEmpty('Could not load shipments', error.message);

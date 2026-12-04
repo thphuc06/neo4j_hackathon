@@ -1157,6 +1157,32 @@ def run_tool(store: GraphStore, name: str, arguments: dict) -> dict:
     return out
 
 
+#: Per tool, how to read the primary node key of one result row: the key a citation of that row
+#: points at (``shipset.ask`` uses it as the ``source`` of the row's search result).
+_ROW_KEY: dict[str, Callable[[dict], str | None]] = {
+    "shipment_overview": lambda r: r.get("document_key"),
+    "open_findings": lambda r: r.get("about"),
+    "explain_finding": lambda r: r.get("about"),
+    "trace_value": lambda r: r.get("key"),
+    "copies_of": lambda r: r.get("key"),
+    "compare_field": lambda r: r.get("key"),
+    "value_history": lambda r: r.get("key"),
+    "reissue_list": lambda r: _about_key(r["finding_key"]) if r.get("finding_key") else None,
+    "readiness": lambda r: r.get("ref"),
+    "compare_shipments": lambda r: r.get("a_key"),
+    "what_if": lambda r: r.get("about"),
+}
+
+
+def row_keys(name: str, rows: list[dict]) -> list[str | None]:
+    """The primary node key of each row of tool ``name``, same length as ``rows``.
+
+    ``None`` for a row that has none. ``KeyError`` for an unknown tool name.
+    """
+    pick = _ROW_KEY[name]
+    return [pick(row) or None for row in rows]
+
+
 # --- Suggestions -----------------------------------------------------------------------------
 
 SUGGEST_EXPLAIN = "Why is the {document} {field} wrong?"

@@ -26,13 +26,25 @@
       <div id="guide" class="guide" role="status" aria-live="polite">
         <span id="guide-icon" class="guide-icon" aria-hidden="true"></span>
         <span id="guide-text" class="guide-text">Loading shipments…</span>
-        <span class="legend" aria-label="Legend">
+        <button id="why-link" class="why-link" type="button" aria-expanded="false" aria-controls="why" hidden>Why it matters</button>
+        <span id="guide-actions" class="guide-actions" hidden>
+          <button id="preview-discard" class="btn small" type="button">Discard</button>
+          <button id="preview-apply" class="btn small primary" type="button">Apply change</button>
+        </span>
+        <span id="legend" class="legend" aria-label="Legend">
           <span><i class="dot src"></i>Source</span>
           <span><i class="dot iss"></i>Issued</span>
           <span><i class="dot bad"></i>Problem</span>
           <span><i class="dot ok"></i>Corrected</span>
         </span>
       </div>
+      <aside id="why" class="popover" role="dialog" aria-labelledby="why-title" hidden>
+        <div class="popover-head">
+          <h3 id="why-title">Why it matters</h3>
+          <button id="why-close" class="popover-close" type="button" aria-label="Close">&times;</button>
+        </div>
+        <p id="why-text"></p>
+      </aside>
       <div id="colheads" class="colheads" aria-hidden="true"></div>
       <div id="stage" class="stage">
         <svg id="under" class="layer under" aria-hidden="true">
@@ -52,29 +64,94 @@
       </div>
     </section>
 
-    <aside class="panel" aria-label="Findings and evidence">
-      <section class="findings-box" aria-labelledby="findings-title">
-        <h2 id="findings-title" class="section-title">Findings <span id="finding-count" class="count" hidden></span></h2>
-        <p id="findings-note" class="note"></p>
-        <ul id="findings" class="findings"></ul>
-      </section>
-      <section id="detail" class="detail" aria-live="polite"></section>
+    <aside class="panel" aria-label="Findings, questions and re-issue list">
+      <div class="ptabs" role="tablist" aria-label="Side panel">
+        <button id="tab-findings" class="ptab" type="button" role="tab" data-tab="findings" aria-selected="true" aria-controls="pane-findings">
+          Findings <span id="finding-count" class="count" hidden></span>
+        </button>
+        <button id="tab-ask" class="ptab" type="button" role="tab" data-tab="ask" aria-selected="false" aria-controls="pane-ask" tabindex="-1">Ask</button>
+        <button id="tab-reissue" class="ptab" type="button" role="tab" data-tab="reissue" aria-selected="false" aria-controls="pane-reissue" tabindex="-1">
+          Re-issue <span id="reissue-count" class="count" hidden></span>
+        </button>
+      </div>
+
+      <div id="pane-findings" class="pane" role="tabpanel" aria-labelledby="tab-findings">
+        <section class="findings-box" aria-label="Open findings">
+          <p id="findings-note" class="note"></p>
+          <ul id="findings" class="findings"></ul>
+        </section>
+        <section id="detail" class="detail" aria-live="polite"></section>
+      </div>
+
+      <div id="pane-ask" class="pane ask-pane" role="tabpanel" aria-labelledby="tab-ask" hidden>
+        <form id="ask-form" class="ask-form" autocomplete="off">
+          <input id="ask-input" class="ask-input" type="text" maxlength="500" placeholder="Ask about this shipment…" aria-label="Question" disabled>
+          <button id="ask-submit" class="ask-send" type="submit" aria-label="Ask" disabled>
+            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8h10M8.5 3.5L13 8l-4.5 4.5"/></svg>
+          </button>
+        </form>
+        <div id="ask-scroll" class="ask-scroll">
+          <div id="ask-note" class="ask-note" hidden></div>
+          <div id="ask-out" class="ask-out" aria-live="polite"></div>
+          <div id="ask-chips" class="ask-chips" hidden></div>
+        </div>
+      </div>
+
+      <div id="pane-reissue" class="pane reissue-pane" role="tabpanel" aria-labelledby="tab-reissue" hidden>
+        <div id="reissue" class="reissue"></div>
+      </div>
     </aside>
   </main>
 
   <dialog id="change-dialog" aria-labelledby="change-title">
     <form id="change-form">
-      <h2 id="change-title">Receive change</h2>
-      <p class="muted">A supplier sent a new version of a source document for <b id="change-shipment"></b>.
-        Shipset compares it with what it already knows and traces every document that copied the old values.</p>
-      <label for="change-type">Source document</label>
-      <select id="change-type" required></select>
-      <label for="change-text">Replacement document</label>
-      <textarea id="change-text" rows="10" spellcheck="false" required></textarea>
+      <div class="dlg-head">
+        <h2 id="change-title">Receive change</h2>
+        <p class="muted">A supplier changed a source document for <b id="change-shipment"></b>. Preview what it would
+          make stale, then apply it.</p>
+      </div>
+      <div class="modes" role="tablist" aria-label="How to enter the change">
+        <button class="mode-tab" type="button" role="tab" data-mode="document" aria-selected="true">Document</button>
+        <button class="mode-tab" type="button" role="tab" data-mode="email" aria-selected="false" tabindex="-1">Email</button>
+        <button class="mode-tab" type="button" role="tab" data-mode="fields" aria-selected="false" tabindex="-1">Edit fields</button>
+      </div>
+
+      <div class="dlg-body">
+        <div id="mode-document" class="mode">
+          <label for="change-type">Source document</label>
+          <select id="change-type" required></select>
+          <label for="change-text">Replacement document</label>
+          <textarea id="change-text" rows="10" spellcheck="false"></textarea>
+        </div>
+
+        <div id="mode-email" class="mode" hidden>
+          <div id="email-note" hidden></div>
+          <label for="email-text">Supplier email</label>
+          <textarea id="email-text" rows="6" spellcheck="false" placeholder="Paste the email here. Shipset finds the values it changes and shows exactly which words it relied on."></textarea>
+          <div class="mode-row">
+            <button id="email-extract" class="btn" type="button">Extract changes</button>
+            <span class="muted small">Nothing is saved until you apply.</span>
+          </div>
+          <div id="email-editor" class="editor"></div>
+        </div>
+
+        <div id="mode-fields" class="mode" hidden>
+          <label for="fields-type">Source document</label>
+          <select id="fields-type"></select>
+          <div id="fields-editor" class="editor"></div>
+        </div>
+
+        <details id="draft-view" class="draft-view" hidden>
+          <summary>Drafted replacement document</summary>
+          <pre id="draft-text"></pre>
+        </details>
+      </div>
+
       <p id="change-error" class="dialog-error" role="alert" hidden></p>
       <div class="dialog-actions">
         <button id="cancel-change" class="btn" type="button">Cancel</button>
-        <button id="submit-change" class="btn primary" type="submit">Submit change</button>
+        <button id="preview-change" class="btn" type="button"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 8s2.4-4.6 6.5-4.6S14.5 8 14.5 8s-2.4 4.6-6.5 4.6S1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/></svg>Preview impact</button>
+        <button id="submit-change" class="btn primary" type="submit">Apply change</button>
       </div>
     </form>
   </dialog>

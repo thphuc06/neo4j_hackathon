@@ -24,7 +24,7 @@ const LINE_LABELS = { cartons: 'cartons', net_kg_raw: 'net', gross_kg_raw: 'gros
 
 // Display hints only: unknown documents and fields still work and sort after these.
 const DOC_ORDER = Object.keys(DOCUMENT_NAMES);
-const FIELD_ORDER = ['booking_no', 'shipper', 'consignee', 'notify_party', 'vessel', 'voyage',
+export const FIELD_ORDER = ['booking_no', 'shipper', 'consignee', 'notify_party', 'vessel', 'voyage',
   'port_of_loading', 'port_of_discharge', 'etd', 'container_no', 'seal_no', 'goods_description',
   'total_cartons', 'net_weight_kg', 'gross_weight_kg', 'incoterm', 'currency', 'invoice_amount'];
 // Rows a collapsed card shows first.
@@ -32,7 +32,7 @@ const PRIORITY = ['seal_no', 'container_no', 'net_weight_kg', 'gross_weight_kg',
   'booking_no', 'total_cartons', 'shipper', 'voyage', 'goods_description', 'incoterm', 'invoice_amount',
   'currency', 'etd', 'port_of_loading', 'port_of_discharge', 'notify_party'];
 
-const COLOR = { source: '#0f8a85', issued: '#2268b0', bad: '#d3423a', ok: '#2b9a52' };
+const COLOR = { source: '#0f8a85', issued: '#2268b0', bad: '#d3423a', ok: '#2b9a52', warn: '#c9861a' };
 const HEAD = 36, FOOT = 26, SECT = 20, PADB = 5, MINGAP = 22, PADY = 14, PADX = 10;
 const COLLAPSE_AT = 5, SHOW = 4;
 const RH_STEPS = [26, 25, 24, 23, 22, 21, 20, 19, 18];
@@ -179,7 +179,8 @@ export function createLineage({ stage, cards, headsEl, onRow, onHover, onClear }
   let seen = new Set();
 
   function emptyView() {
-    return { rows: new Set(), bad: new Set(), ok: new Set(), edges: [], reveal: new Set(), sel: null };
+    // warn = amber (what-if preview), docs = whole cards to highlight, lift = one row raised above the rest.
+    return { rows: new Set(), bad: new Set(), ok: new Set(), warn: new Set(), docs: new Set(), edges: [], reveal: new Set(), sel: null, lift: null };
   }
 
   // -------------------------------------------------------------- queries
@@ -270,6 +271,39 @@ export function createLineage({ stage, cards, headsEl, onRow, onHover, onClear }
     }
     view.ok = new Set(view.rows);
     view.reveal = new Set(view.rows);
+    return view;
+  }
+
+  // The DERIVED_FROM link joining two rows, in either direction, or null.
+  function linkBetween(a, b) {
+    const m = L.model;
+    const up = m.byCopy.get(a);
+    if (up && up.origin === b) return up;
+    const down = m.byCopy.get(b);
+    return down && down.origin === a ? down : null;
+  }
+
+  // Highlight an arbitrary set of graph keys (an Ask answer): the rows that exist on the cards, whole
+  // cards for document keys, and the lineage that exists between the highlighted rows.
+  function keysView(keys, { ref = null, tone = 'trace' } = {}) {
+    const m = L.model, view = emptyView();
+    if (!m) return view;
+    for (const key of keys) {
+      if (ref && !String(key).startsWith(ref + '/')) continue;
+      if (m.rows.has(key)) view.rows.add(key);
+      else {
+        const parts = String(key).split('/');
+        if (parts.length === 2 && m.docs.has(parts[1])) view.docs.add(parts[1]);
+      }
+    }
+    if (!view.rows.size && !view.docs.size) return view;
+    view.rows.forEach(key => view.reveal.add(key));
+    const seenEdges = new Set();
+    for (const link of m.edgeById.values()) {
+      if (seenEdges.has(link.id) || !view.rows.has(link.copy) || !view.rows.has(link.origin)) continue;
+      seenEdges.add(link.id);
+      view.edges.push(edgeView(link, tone));
+    }
     return view;
   }
 
@@ -496,24 +530,28 @@ export function createLineage({ stage, cards, headsEl, onRow, onHover, onClear }
   }
 
   function applyClasses() {
-    const m = L.model, view = L.view, focusing = view.rows.size > 0;
+    const m = L.model, view = L.view, focusing = view.rows.size > 0 || view.docs.size > 0;
     stage.classList.toggle('focusing', focusing);
-    const inDocs = new Set(), badDocs = new Set(), okDocs = new Set();
+    const inDocs = new Set(view.docs), badDocs = new Set(), okDocs = new Set(), warnDocs = new Set();
     view.rows.forEach(key => inDocs.add(m.rows.get(key).doc));
     view.bad.forEach(key => badDocs.add(m.rows.get(key).doc));
     view.ok.forEach(key => okDocs.add(m.rows.get(key).doc));
+    view.warn.forEach(key => warnDocs.add(m.rows.get(key).doc));
     for (const doc of m.list) {
       doc.el.classList.toggle('dim', focusing && !inDocs.has(doc.type));
       doc.el.classList.toggle('in', focusing && inDocs.has(doc.type));
       doc.el.classList.toggle('bad', badDocs.has(doc.type));
+      doc.el.classList.toggle('warn', warnDocs.has(doc.type) && !badDocs.has(doc.type));
       doc.el.classList.toggle('ok', okDocs.has(doc.type) && !badDocs.has(doc.type));
       let hot = false;
       for (const row of doc.rows) {
         const inView = view.rows.has(row.key);
-        const bad = view.bad.has(row.key), ok = view.ok.has(row.key);
-        row.el.classList.toggle('on', inView && !bad && !ok);
+        const bad = view.bad.has(row.key), ok = view.ok.has(row.key), warn = view.warn.has(row.key);
+        row.el.classList.toggle('on', inView && !bad && !ok && !warn);
         row.el.classList.toggle('bad', bad);
+        row.el.classList.toggle('warn', warn && !bad);
         row.el.classList.toggle('ok', ok && !bad);
+        row.el.classList.toggle('lift', view.lift === row.key);
         row.el.classList.toggle('sel', view.sel === row.key);
         row.el.classList.toggle('flag', m.flagged.has(row.key) && !bad);
         if (inView && row.el.classList.contains('hid')) hot = true;
@@ -691,7 +729,8 @@ export function createLineage({ stage, cards, headsEl, onRow, onHover, onClear }
     for (const e of view.edges) {
       const ra = m.rows.get(e.a), rb = m.rows.get(e.b);
       if (!ra || !rb) continue;
-      const tone = e.tone, colour = tone === 'bad' ? COLOR.bad : tone === 'ok' ? COLOR.ok : null;
+      const tone = e.tone, colour = tone === 'bad' ? COLOR.bad : tone === 'ok' ? COLOR.ok : tone === 'preview' ? COLOR.warn : null;
+      const dashed = tone === 'preview';
       const originColour = m.docs.get(ra.doc).role === 'source' ? COLOR.source : COLOR.issued;
       if (ra.doc === rb.doc) {
         const A = anchor(e.a, 'R'), B = anchor(e.b, 'R'), bulge = e.sup ? 16 : 24;
@@ -705,7 +744,9 @@ export function createLineage({ stage, cards, headsEl, onRow, onHover, onClear }
       const s = 5.5;
       const x2 = e.arrow ? B.x - s * 1.25 + 1 : B.x;
       const rt = route(A.x, A.y, x2, B.y, ra.doc, rb.doc, geo, focLanes, 7);
-      const attrs = { class: 'flow draw ' + tone + (e.cmp ? ' cmp' : ''), d: rt.d, pathLength: 1 };
+      // A preview link is dashed and static: pathLength would turn its dashes into fractions.
+      const attrs = { class: 'flow ' + (dashed ? '' : 'draw ') + tone + (e.cmp ? ' cmp' : ''), d: rt.d };
+      if (!dashed) attrs.pathLength = 1;
       if (!colour) attrs.stroke = gradient('f' + e.id, A.x, x2, originColour, COLOR.issued);
       up(gFoc, 'f:' + e.id, 'path', attrs);
       if (e.arrow) up(gFoc, 'fa:' + e.id, 'polygon', { class: 'flow-arrow fade ' + tone, points: arrowPoints(B.x, B.y, s), ...(colour ? {} : { fill: COLOR.issued }) });
@@ -750,17 +791,18 @@ export function createLineage({ stage, cards, headsEl, onRow, onHover, onClear }
     return L.model;
   }
 
-  function pulse(keys) {
+  function pulse(keys, tone = 'bad') {
+    const suffix = tone === 'preview' ? '-warn' : '';
     for (const key of keys) {
       const row = L.model.rows.get(key);
       if (!row) continue;
-      row.el.classList.remove('pulse');
+      row.el.classList.remove('pulse', 'pulse-warn');
       void row.el.offsetWidth;
-      row.el.classList.add('pulse');
+      row.el.classList.add('pulse' + suffix);
       const card = L.model.docs.get(row.doc).el;
-      card.classList.remove('ping');
+      card.classList.remove('ping', 'ping-warn');
       void card.offsetWidth;
-      card.classList.add('ping');
+      card.classList.add('ping' + suffix);
     }
   }
 
@@ -770,7 +812,7 @@ export function createLineage({ stage, cards, headsEl, onRow, onHover, onClear }
   }).observe(stage);
 
   return {
-    load, show, pulse, emptyView, valueView, findingView, correctedView, edgeView, chainOf,
+    load, show, pulse, emptyView, valueView, findingView, correctedView, keysView, edgeView, chainOf, linkBetween,
     get model() { return L.model; },
     has: key => Boolean(L.model?.rows.has(key)),
     edge: id => L.model?.edgeById.get(id),

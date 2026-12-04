@@ -1479,3 +1479,58 @@ def test_suggestions_without_a_shipment_or_with_an_unknown_one(pristine):
 def test_every_shipment_gets_runnable_suggestions(pristine):
     for ref in REFS:
         assert_runnable(pristine, suggestions(pristine, ref))
+
+
+# --- row keys (the source of each row's citation) --------------------------------------------
+
+
+def row_key_cases(store):
+    """One answered run per tool, with the primary key each row is expected to cite."""
+    return [
+        ("shipment_overview", {"ref": "SHP-001"}, "SHP-001/booking_confirmation"),
+        ("open_findings", {"ref": "SHP-003", "check": "any"}, None),
+        ("trace_value", BL_SEAL_ARGS, "SHP-001/draft_bl/seal_no@1"),
+        ("copies_of", SEAL_ARGS, "SHP-001/commercial_invoice/seal_no@1"),
+        ("compare_field", {"ref": "SHP-003", "field": "net_weight_kg"}, None),
+        ("value_history", SEAL_ARGS, "SHP-001/container_seal_notice/seal_no@1"),
+        ("readiness", {"ref": "all"}, "SHP-001"),
+        (
+            "compare_shipments",
+            {"ref_a": "SHP-001", "ref_b": "SHP-002", "document_type": "booking_confirmation"},
+            None,
+        ),
+        ("what_if", {**SEAL_ARGS, "new_raw": "RS47882505"}, None),
+    ]
+
+
+def test_row_keys_are_one_node_key_per_row_for_every_tool(pristine):
+    for name, arguments, first in row_key_cases(pristine):
+        result = run(pristine, name, **arguments)
+        keys = ask_tools.row_keys(name, result["rows"])
+        assert len(keys) == len(result["rows"]) > 0, name
+        assert all(isinstance(k, str) and k.startswith("SHP-") for k in keys), (name, keys)
+        if first:
+            assert keys[0] == first, name
+        if name != "readiness":
+            assert set(keys) <= set(result["node_keys"]) | set(result["path_keys"]), name
+
+
+def test_row_keys_of_findings_point_at_the_wrong_value(changed):
+    result = run(changed, "open_findings", ref="SHP-001", check="C1")
+    keys = ask_tools.row_keys("open_findings", result["rows"])
+    assert keys == [r["about"] for r in result["rows"]]
+    assert "SHP-001/draft_bl/seal_no@1" in keys
+    result = run(changed, "reissue_list", ref="SHP-001")
+    keys = ask_tools.row_keys("reissue_list", result["rows"])
+    assert "SHP-001/draft_bl/seal_no@1" in keys and len(keys) == len(result["rows"])
+    explained = run(changed, "explain_finding", finding_key="SHP-001/C1/draft_bl/seal_no@1")
+    assert ask_tools.row_keys("explain_finding", explained["rows"]) == [
+        "SHP-001/draft_bl/seal_no@1"
+    ]
+
+
+def test_row_keys_unknown_tool_and_empty_rows():
+    assert ask_tools.row_keys("trace_value", []) == []
+    with pytest.raises(KeyError):
+        ask_tools.row_keys("nope", [])
+    assert ask_tools.row_keys("trace_value", [{"raw": "x"}]) == [None]

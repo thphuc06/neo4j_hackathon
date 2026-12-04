@@ -164,3 +164,20 @@ Details worth keeping:
   even inside a rolled-back transaction and are not reused, so a preview's edge ids do not
   exist in the real store: highlight previews by node key. On Windows the `.relate.lock` files
   cannot be opened for reading while the store is open (`PermissionError`).
+
+## 2026-12-04 WP 7C and 7E (Ask v2 over Bolt)
+
+- `relate serve --bolt --read-only=live --auth none` follows the Python writer's commits; a
+  read straight after a commit saw it about 66 ms later. `AskEngine` therefore waits (at most
+  2 s) until the reader's counts match the store's before a fallback query.
+- `EXPLAIN` over Bolt returns notifications with `raw_classification == "UNRECOGNIZED"` for an
+  unknown label, property or relationship type. They feed the repair prompt.
+- `neo4j-graphrag` `Text2CypherRetriever` calls `CALL dbms.components()` at construction; Relate
+  answers it. Its `custom_prompt` is passed through `str.format`, so a template must hold no
+  literal `{` or `}`.
+- A per-query timeout goes through `neo4j.Query(text, timeout=seconds)`; the driver's
+  `execute_query` has no timeout argument of its own.
+- On Windows an open `--read-only=live` reader keeps store files locked, so `/api/reset` stops
+  the reader (`AskEngine.restart_reader()`) before it replaces `data/store`.
+- One `relate serve` child per engine; `close()` and process exit stop it (checked with
+  `tasklist` after a live run).

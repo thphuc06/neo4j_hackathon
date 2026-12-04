@@ -403,35 +403,41 @@ Acceptance:
 Rewrite `ask.py` to SPEC §7.10. Keep `validate_cypher` and `local_bolt` (make the server long-lived inside `AskEngine`). Remove the hardcoded special cases in `answer_rows`. Router with strict tools from `ask_tools.tool_definitions`; template route in-process; fallback `Text2CypherRetriever` with the explicit enhanced schema, examples from the catalogue and `docs/queries.cypher`, the validating LLM wrapper, `EXPLAIN`, and the repair loop (≤ 3; error text, direction hint on empty rows, unknown literals). Answer call with `search_result` blocks and citations; map citations to `segments[].cites`. Prompt caching on the static system prompt. CLI prints route, Cypher, rows, the answer with `[n]` markers and a numbered key list, attempts and usage; `--json` prints Ask JSON.
 
 Acceptance:
-- [ ] Fake-client tests cover: template route; fallback route with one repair after an error; repair after empty rows with the direction hint; three failed repairs → `error` status with all attempts; `cannot_answer` → `out_of_scope` with no answer call; empty rows → `no_rows` with no answer call; citations mapped to node keys
-- [ ] A fake model that returns `CREATE`, `CALL`, `;`, a comment or `LOAD CSV` never reaches the driver
-- [ ] `pytest -q` green with the extra absent (tests skip or use fakes)
-- [ ] Live (owner's key): the five §11 item 10 style questions answered with citations; second call shows `cache_read_input_tokens > 0`; results recorded
-- [ ] `relate serve` child stops on `close()` and at process exit (no orphan in Task Manager after Ctrl+C)
+- [x] Fake-client tests cover: template route; fallback route with one repair after an error; repair after empty rows with the direction hint; three failed repairs → `error` status with all attempts; `cannot_answer` → `out_of_scope` with no answer call; empty rows → `no_rows` with no answer call; citations mapped to node keys
+- [x] A fake model that returns `CREATE`, `CALL`, `;`, a comment or `LOAD CSV` never reaches the driver
+- [x] `pytest -q` green with the extra absent (tests skip or use fakes)
+- [x] Live (owner's key): the five §11 item 10 style questions answered with citations; second call shows `cache_read_input_tokens > 0`; results recorded (`research/ask-and-insight.md` §10: six questions plus a repeat, cache read on every call)
+- [x] `relate serve` child stops on `close()` and at process exit (test with a real reader; `tasklist` shows none left after the live run)
+
+Gap carried to 7D and Gate 7: warm keyed template answers took 2.6–8.8 s against NFR-12's 4 s median; most of it is answer-call output.
 
 ### 7E API
 
 The Phase 7 endpoints of SPEC §7.8. One `AskEngine` per app, created lazily on first `/api/ask`, closed in the lifespan shutdown, `restart_reader()` after `/api/reset`. `ask.py` and `extract.py` imported inside handlers only; `ImportError` or missing key → 503 `ask_unavailable` with the reason.
 
 Acceptance:
-- [ ] Each endpoint has a test with the exact JSON shape of the SPEC
-- [ ] `POST …/changes/preview` leaves the store byte-identical (hash check in the test)
-- [ ] `/api/ask/status` reports each reason; `/api/ask` and `/api/extract` return 503 without the extra or key; with an injected fake engine they return Ask / Extract JSON
-- [ ] `/api/tools/{name}` works with no key; unknown tool → 404
-- [ ] The key never appears in any response or log line (test sets a dummy key and scans)
+- [x] Each endpoint has a test with the exact JSON shape of the SPEC
+- [x] `POST …/changes/preview` leaves the store byte-identical (hash check in the test)
+- [x] `/api/ask/status` reports each reason; `/api/ask` and `/api/extract` return 503 without the extra or key; with an injected fake engine they return Ask / Extract JSON
+- [x] `/api/tools/{name}` works with no key; unknown tool → 404
+- [x] The key never appears in any response or log line (test sets a dummy key and scans)
+
+Added in wave 2 and written into the SPEC: `graph?lines=1` for the "Edit fields" form, 502 `bad_gateway` for a failed extraction call, one object from the per-shipment readiness endpoint, and the reader stopped before `/api/reset` replaces the store (Windows file locks).
 
 ### 7F Web
 
 SPEC §7.9 Phase 7 additions. Keep the current look (lineage cards, guidance bar). Reuse the existing highlight for citations (`path_node_keys`/`path_edge_ids` style) and the ripple for preview (amber, dashed, banner). No external requests, no new library.
 
 Acceptance:
-- [ ] Readiness dots on all six tabs; guidance bar sentence; "Why it matters" note
-- [ ] Ask tab: chips run without a key and highlight rows; with a key, the cited answer, citation chips that lift their row on hover, evidence table, Cypher block with route badge, attempts, usage badge; `no_rows`, `out_of_scope`, unavailable and error states each look deliberate
-- [ ] Explain button on a finding fills the Ask tab
-- [ ] Re-issue tab lists the five SHP-001 documents after the change, copies the request text, and empties after corrections
-- [ ] Change dialog: Document / Email / Edit fields; Preview impact shows the amber ripple and banner; Discard restores the view; Apply runs the real change
-- [ ] Checked in the browser at 1280×720 on the real server: all flows, no console errors, no request leaves 127.0.0.1
-- [ ] `tests/test_api.py` static-file test updated if new files are served
+- [x] Readiness dots on all six tabs; guidance bar sentence; "Why it matters" note
+- [x] Ask tab: chips run without a key and highlight rows; with a key, the cited answer, citation chips that lift their row on hover, evidence table, Cypher block with route badge, attempts, usage badge; `no_rows`, `out_of_scope`, unavailable and error states each look deliberate
+- [x] Explain button on a finding fills the Ask tab
+- [x] Re-issue tab lists the five SHP-001 documents after the change, copies the request text, and empties after corrections
+- [x] Change dialog: Document / Email / Edit fields; Preview impact shows the amber ripple and banner; Discard restores the view; Apply runs the real change
+- [x] Checked in the browser at 1280×720 on the real server: all flows, no console errors, no request leaves 127.0.0.1 (two store copies, one without a key and one with the owner's key)
+- [x] `tests/test_api.py` static-file test updated if new files are served
+
+Answer card: a "not cited" tag marks only a whole sentence with no citation; a cited span and its connecting words count as one sentence.
 
 ### 7D Ask evaluation
 
