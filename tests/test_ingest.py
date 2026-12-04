@@ -1,12 +1,14 @@
+import json
 import os
 import re
 import shutil
 import subprocess
+import time
 from pathlib import Path
 
 import pytest
 
-from shipset import cli, labels, lineage
+from shipset import cli, ingest, labels, lineage, normalize
 from shipset import models as m
 from shipset.ingest import ingest_fixtures, ingest_shipment
 from shipset.parse import parse_shipment
@@ -136,6 +138,27 @@ def test_documents_name_their_parties_by_normalised_name(store):
         "MATCH ()-[r:NAMES]->(p:Party) RETURN count(r) AS r, count(DISTINCT p) AS p"
     )
     assert totals == [{"r": 14, "p": 3}]
+
+
+def test_ingest_uses_the_party_fields_of_normalize():
+    # One definition of which fields name a Party (review fix: no local copy in ingest).
+    assert ingest.PARTY_FIELDS is normalize.PARTY_FIELDS
+
+
+# A property value written as a literal: a number, boolean, null or quoted string after ``key:``.
+_LITERAL_VALUE = re.compile(r"\w\s*:\s*(?:-?\d|true\b|false\b|null\b|'|\")", re.IGNORECASE)
+
+
+def test_ingest_cypher_takes_every_value_as_a_parameter():
+    # CLAUDE.md: Cypher constants use parameters for all values.
+    constants = {
+        name: value
+        for name, value in vars(ingest).items()
+        if name.isupper() and isinstance(value, str) and re.search(r"\b(CREATE|MERGE)\b", value)
+    }
+    assert {"CREATE_DOCUMENT", "CREATE_VALUES"} <= set(constants)
+    for name, cypher in constants.items():
+        assert not _LITERAL_VALUE.search(cypher), (name, cypher)
 
 
 def test_draft_bl_seal_traces_back_to_the_seal_notice(store):
@@ -286,18 +309,49 @@ def test_every_issued_value_is_linked_to_its_lineage_upstream(built_store):
 
 RELATE = Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "relate" / "relate.exe"
 RELATE_CLI = str(RELATE) if RELATE.is_file() else shutil.which("relate")
+REPO_STORE = Path(__file__).resolve().parent.parent / "data" / "store"
+BUILD_SECONDS_LIMIT = 10.0  # NFR-4
+
+
+@pytest.fixture(scope="module")
+def cli_build(tmp_path_factory):
+    """``(root, seconds)``: one ``shipset build`` of the committed fixtures in a fake repo root."""
+    root = tmp_path_factory.mktemp("repo")
+    shutil.copytree(SHIPMENTS, root / "fixtures" / "shipments")
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(cli, "REPO_ROOT", root)
+        started = time.perf_counter()
+        assert cli.main(["build"]) == 0
+        seconds = time.perf_counter() - started
+    return root, seconds
+
+
+def test_build_finishes_in_under_ten_seconds(cli_build):
+    _, seconds = cli_build
+    assert seconds < BUILD_SECONDS_LIMIT, f"build took {seconds:.2f} s"  # NFR-4
+
+
+def test_committed_store_matches_a_fresh_build(cli_build):
+    root, _ = cli_build
+    fresh = (root / "data" / "store" / "graph.json").read_bytes()
+    committed = (REPO_STORE / "graph.json").read_bytes()
+    assert committed == fresh, "data/store is stale: stop `shipset serve`, run `shipset build`"
 
 
 @pytest.mark.skipif(RELATE_CLI is None, reason="relate CLI not installed")
-def test_every_named_query_runs_in_the_relate_cli(tmp_path, monkeypatch):
-    root = _repo_with_fixtures(tmp_path, monkeypatch)
-    assert cli.main(["build"]) == 0
-    store_dir = str(root / "data" / "store")
-    for name, cypher in named_queries().items():
-        result = subprocess.run(
-            [RELATE_CLI, "-d", store_dir, "--read-only", "--json", "-c", cypher],
-            capture_output=True,
-            text=True,
-            timeout=60,
-        )
-        assert result.returncode == 0, (name, result.stderr)
+@pytest.mark.parametrize("name", sorted(named_queries()))
+def test_every_named_query_runs_in_the_relate_cli(cli_build, name):
+    root, _ = cli_build
+    result = subprocess.run(
+        [RELATE_CLI, "-d", str(root / "data" / "store"), "--read-only", "--json", "-c"]
+        + [named_queries()[name]],
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert result.returncode == 0, (name, result.stderr)
+    rows = json.loads(result.stdout)["data"]
+    if name.startswith("Q"):
+        assert rows, f"{name} returned no rows"
+    else:
+        assert rows == [], f"{name} found exceptions: {rows}"

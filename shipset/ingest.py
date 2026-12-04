@@ -8,26 +8,30 @@ from pathlib import Path
 from shipset import labels, lineage
 from shipset import models as m
 from shipset.models import ParsedDocument
-from shipset.normalize import normalize
+from shipset.normalize import PARTY_FIELDS, normalize
 from shipset.parse import parse_shipment
 from shipset.store import GraphStore
 
 #: Creation order of documents within a shipment (SPEC 6.2 order; NFR-3).
 _TYPE_ORDER: dict[str, int] = {t: i for i, t in enumerate(m.DOCUMENT_TYPES)}
 
+#: ``Document.version`` and ``Value.rev`` written by ``build``; changes raise them (SPEC 7.3).
+FIRST_VERSION = 1
+FIRST_REV = 1
+
 CREATE_SHIPMENT = "CREATE (:Shipment {key: $key, ref: $ref})"
 
 CREATE_DOCUMENT = (
     "MATCH (s:Shipment {key: $shipment}) "
     "CREATE (s)-[:HAS_DOC]->(:Document {key: $key, type: $type, role: $role, "
-    "version: 1, title: $title})"
+    "version: $version, title: $title})"
 )
 
 CREATE_VALUES = (
     "MATCH (d:Document {key: $document}) "
     "UNWIND $values AS v "
     "CREATE (d)-[:STATES]->(:Value {key: v.key, field: v.field, raw: v.raw, norm: v.norm, "
-    "rev: 1, current: true})"
+    "rev: $rev, current: $current})"
 )
 
 MERGE_CONTAINER = "MERGE (c:Container {key: $key}) ON CREATE SET c.number = $number"
@@ -56,9 +60,6 @@ CREATE_NAMES = (
     "CREATE (d)-[:NAMES {as: n.as}]->(p)"
 )
 
-#: Fields whose value names a ``Party`` (SPEC 7.3 ``NAMES``).
-PARTY_FIELDS: tuple[str, ...] = ("shipper", "consignee", "notify_party")
-
 LINK_DERIVED_FROM = (
     "UNWIND $links AS link "
     "MATCH (v:Value {key: link.value}) "
@@ -72,7 +73,7 @@ def document_key(shipment_ref: str, doc_type: str) -> str:
     return f"{shipment_ref}/{doc_type}"
 
 
-def value_key(shipment_ref: str, doc_type: str, field: str, rev: int = 1) -> str:
+def value_key(shipment_ref: str, doc_type: str, field: str, rev: int = FIRST_REV) -> str:
     """``SHP-001/draft_bl/seal_no@1`` (SPEC 7.3)."""
     return f"{document_key(shipment_ref, doc_type)}/{field}@{rev}"
 
@@ -146,12 +147,18 @@ def document_statements(
                 "key": doc_key,
                 "type": doc_type,
                 "role": document.role,
+                "version": FIRST_VERSION,
                 "title": document.title,
             },
         )
     ]
     if values:
-        statements.append((CREATE_VALUES, {"document": doc_key, "values": values}))
+        statements.append(
+            (
+                CREATE_VALUES,
+                {"document": doc_key, "values": values, "rev": FIRST_REV, "current": True},
+            )
+        )
     parties = [
         {"key": value["norm"], "as": value["field"]}
         for value in values
