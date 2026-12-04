@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 
 from shipset import models as m
+from shipset import normalize as normalize_module
 from shipset.normalize import (
     NormalizationError,
     field_kind,
@@ -169,6 +170,23 @@ def test_unreadable_value_raises_normalization_error(field, raw):
 def test_normalize_unknown_field_raises_key_error():
     with pytest.raises(KeyError):
         normalize("colour", "blue")
+
+
+def test_normalize_field_of_unknown_kind_raises_key_error(monkeypatch):
+    # A kind with no rule must fail loudly, not fall through to another kind's rule.
+    monkeypatch.setitem(normalize_module.FIELD_KINDS, "colour", "colour")
+    with pytest.raises(KeyError):
+        normalize("colour", "Saigon")
+
+
+def test_party_fields_are_public():
+    assert normalize_module.PARTY_FIELDS == frozenset({"shipper", "consignee", "notify_party"})
+    assert isinstance(normalize_module.PARTY_FIELDS, frozenset)
+
+
+def test_month_table_leaves_no_loop_names_in_the_module():
+    assert not hasattr(normalize_module, "_number")
+    assert not hasattr(normalize_module, "_names")
 
 
 # --- ISO 6346 ---------------------------------------------------------------------------------

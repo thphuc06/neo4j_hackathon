@@ -82,6 +82,17 @@ AGGREGATE: frozenset[tuple[str, str]] = frozenset(
 )
 
 
+def _children() -> dict[tuple[str, str], tuple[tuple[str, str], ...]]:
+    """Reverse ``LINEAGE``: upstream value -> the values copied from it, in ``LINEAGE`` order."""
+    children: dict[tuple[str, str], list[tuple[str, str]]] = {}
+    for key, upstream in LINEAGE.items():
+        children.setdefault(upstream, []).append(key)
+    return {upstream: tuple(keys) for upstream, keys in children.items()}
+
+
+_CHILDREN = _children()
+
+
 def upstream_of(doc_type: str, field: str) -> tuple[str, str] | None:
     """Return the upstream ``(document_type, field)`` of an issued value, or ``None`` (SPEC 7.4)."""
     return LINEAGE.get((doc_type, field))
@@ -94,15 +105,12 @@ def is_aggregate(doc_type: str, field: str) -> bool:
 
 def downstream_of(doc_type: str, field: str) -> tuple[tuple[str, str], ...]:
     """Return every issued value derived from this one, sorted by (depth, doc_type, field)."""
-    children: dict[tuple[str, str], list[tuple[str, str]]] = {}
-    for key, upstream in LINEAGE.items():
-        children.setdefault(upstream, []).append(key)
     found: list[tuple[int, str, str]] = []
     frontier = [(doc_type, field)]
     depth = 0
     while frontier:
         depth += 1
-        frontier = [child for key in frontier for child in children.get(key, ())]
+        frontier = [child for key in frontier for child in _CHILDREN.get(key, ())]
         found.extend((depth, d, f) for d, f in frontier)
     return tuple((d, f) for _, d, f in sorted(found))
 

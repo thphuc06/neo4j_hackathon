@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
+from typing import Callable
 
 from shipset import labels
 
@@ -57,27 +58,26 @@ _INTEGER_RE = re.compile(
     rf"({_NUMBER})\s*(?:CTNS|CTN|CARTONS|CARTON|PKGS|PKG|PACKAGES)?\.?", re.IGNORECASE
 )
 
-# Month names by number; English only, matched case-insensitively. Locale-independent.
-_MONTHS: dict[str, int] = {}
-for _number, _names in enumerate(
-    (
-        ("JAN", "JANUARY"),
-        ("FEB", "FEBRUARY"),
-        ("MAR", "MARCH"),
-        ("APR", "APRIL"),
-        ("MAY",),
-        ("JUN", "JUNE"),
-        ("JUL", "JULY"),
-        ("AUG", "AUGUST"),
-        ("SEP", "SEPT", "SEPTEMBER"),
-        ("OCT", "OCTOBER"),
-        ("NOV", "NOVEMBER"),
-        ("DEC", "DECEMBER"),
-    ),
-    start=1,
-):
-    for _name in _names:
-        _MONTHS[_name] = _number
+# Upper-case month name -> month number; English only, locale-independent. Kept here rather than
+# derived from labels: labels holds only the twelve three-letter forms it renders (and privately),
+# while reading also needs the full names and "SEPT".
+_MONTH_NAMES: tuple[tuple[str, ...], ...] = (
+    ("JAN", "JANUARY"),
+    ("FEB", "FEBRUARY"),
+    ("MAR", "MARCH"),
+    ("APR", "APRIL"),
+    ("MAY",),
+    ("JUN", "JUNE"),
+    ("JUL", "JULY"),
+    ("AUG", "AUGUST"),
+    ("SEP", "SEPT", "SEPTEMBER"),
+    ("OCT", "OCTOBER"),
+    ("NOV", "NOVEMBER"),
+    ("DEC", "DECEMBER"),
+)
+_MONTHS: dict[str, int] = {
+    name: number for number, names in enumerate(_MONTH_NAMES, start=1) for name in names
+}
 
 _DATE_ISO_RE = re.compile(r"(\d{4})-(\d{1,2})-(\d{1,2})")
 _DATE_DMY_RE = re.compile(r"(\d{1,2})[\s-]+([A-Z]+)\.?[\s-]+(\d{4})")  # 05 DEC 2026
@@ -86,7 +86,8 @@ _DATE_MDY_RE = re.compile(r"([A-Z]+)\.?\s+(\d{1,2}),?\s+(\d{4})")  # Dec 05, 202
 # Anything that is not a letter, digit or whitespace. "CO.,LTD" must give "CO LTD", so
 # punctuation becomes a space rather than being deleted.
 _PUNCTUATION_RE = re.compile(r"[^\w\s]|_")
-_PARTY_FIELDS = frozenset(("shipper", "consignee", "notify_party"))
+#: Name fields that name a party; their company-suffix words map to the long forms.
+PARTY_FIELDS: frozenset[str] = frozenset(("shipper", "consignee", "notify_party"))
 _VESSEL_PREFIX_WORDS: tuple[tuple[str, ...], ...] = tuple(
     tuple(p.split()) for p in labels.VESSEL_PREFIXES
 )
@@ -105,17 +106,7 @@ def field_kind(field: str) -> str:
 def normalize(field: str, raw: str) -> str:
     """Return the deterministic, idempotent ``norm`` of ``raw`` for ``field`` (SPEC 6.6)."""
     kind = field_kind(field)
-    if kind == KIND_IDENTIFIER:
-        return _identifier(raw)
-    if kind == KIND_DECIMAL:
-        return _decimal(field, raw)
-    if kind == KIND_INTEGER:
-        return _integer(field, raw)
-    if kind == KIND_DATE:
-        return _date(field, raw)
-    if kind == KIND_NAME:
-        return _name(field, raw)
-    return _port(raw)
+    return _RULES[kind](field, raw)
 
 
 def _identifier(raw: str) -> str:
@@ -169,7 +160,7 @@ def _words(raw: str) -> list[str]:
 
 def _name(field: str, raw: str) -> str:
     words = _words(raw)
-    if field in _PARTY_FIELDS:
+    if field in PARTY_FIELDS:
         words = [labels.LONG_SUFFIXES.get(w, w) for w in words]
     elif field == "vessel":
         dropped = True
@@ -209,6 +200,17 @@ def _port_name_code(text: str) -> str | None:
     if code is not None and labels.PORTS[code][1] == country.strip():
         return code
     return None
+
+
+#: Normalisation kind -> rule taking ``(field, raw)``. A kind missing here raises ``KeyError``.
+_RULES: dict[str, Callable[[str, str], str]] = {
+    KIND_IDENTIFIER: lambda field, raw: _identifier(raw),
+    KIND_DECIMAL: _decimal,
+    KIND_INTEGER: _integer,
+    KIND_DATE: _date,
+    KIND_NAME: _name,
+    KIND_PORT: lambda field, raw: _port(raw),
+}
 
 
 # --- ISO 6346 container numbers ---------------------------------------------------------------

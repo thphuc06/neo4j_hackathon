@@ -104,6 +104,20 @@ def test_downstream_of_a_leaf_is_empty():
     assert downstream_of(m.DOC_DRAFT_BL, "seal_no") == ()
 
 
+@pytest.mark.parametrize(("key", "upstream"), sorted(LINEAGE.items()))
+def test_every_value_is_downstream_of_its_upstream(key, upstream):
+    assert key in downstream_of(*upstream)
+
+
+def test_downstream_of_repeated_calls_agree():
+    first = downstream_of(m.DOC_BOOKING_CONFIRMATION, "shipper")
+    assert first == downstream_of(m.DOC_BOOKING_CONFIRMATION, "shipper")
+    assert first == (
+        (m.DOC_SHIPPING_INSTRUCTION, "shipper"),
+        (m.DOC_DRAFT_BL, "shipper"),
+    )
+
+
 @pytest.mark.parametrize(
     ("start", "source"),
     [
