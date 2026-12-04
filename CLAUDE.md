@@ -6,7 +6,8 @@ Shipset is an entry for the Relate by Neo4j Hackathon. Read `docs/SPEC.md` befor
 
 - Edit only the files your work package owns. Report anything you need changed elsewhere.
 - Data contracts in `docs/SPEC.md` §7.5 are fixed. Change the SPEC first, with the owner's agreement.
-- No LLM, embedding model, API key or network call in the application. The only exception is the optional `shipset/ask.py` (SPEC FR-17): no other module may import it or depend on a key.
+- No LLM, embedding model, API key or network call in the application. The only exceptions are the optional `shipset/ask.py` and `shipset/extract.py` (SPEC FR-17 to FR-27). They may be imported only inside the `ask`/`extract` handlers of `api.py` and `cli.py`; no other module imports them, and the app, the tests and every deterministic Phase 7 feature (`insights.py`, `ask_tools.py`) work with no key and no extra installed.
+- Phase 7 (SPEC §7.10–§7.12, PLAN Phase 7): read `research/ask-and-insight.md` first. Do not shrink or replace a feature; report blockers with evidence.
 - All data is synthetic. Never add a real company name, document or person.
 - Do not commit or push unless the owner asks.
 - Use the project venv: `.venv\Scripts\python`.
@@ -31,7 +32,21 @@ These were run on this machine. Trust them over memory and over the bundled skil
 - CLI in a pipe: judge success by exit code (`$LASTEXITCODE` in PowerShell), not by the last lines. Pass `--json` for machine output.
 - CLI path on this machine: `%LOCALAPPDATA%\Programs\relate\relate.exe`.
 
+- `EXPLAIN <query>` works and returns no rows: use it as the pre-flight check for generated Cypher.
+- Pattern predicates in `WHERE` work: `WHERE NOT (s)-[:DERIVED_FROM]->()`.
+- A transaction whose function raises is rolled back with no flush; `graph.json` stays byte-identical. This is the basis of the what-if preview.
+- A CLI reader opened after a commit sees it, with the Python writer still open. Bare `--read-only` is a snapshot taken at open; a long-lived reader (the Ask Bolt server) must use `--read-only=live` to see later commits.
+- `neo4j-graphrag` 1.24.0 works over `relate serve --bolt --read-only` only with an explicit schema (no APOC).
+
 Try any Cypher construct not listed here in a scratch store first, and record what you learn in `docs/relate-notes.md`.
+
+## Claude API: verified behaviour (anthropic 2.17.0, `claude-haiku-5-5`, 2026-12-04)
+
+- `search_result` content blocks with `citations: {"enabled": true}` come back as text blocks whose citations have `type == "search_result_location"` and `.source` equal to the `source` we sent. Send graph node keys as `source`.
+- Citations cannot be combined with `output_config.format` (400). Never send cited text back in a user turn.
+- Strict tools: `"strict": true` with `additionalProperties: false` and full `required`; use `tool_choice` auto. Forced choice is model-dependent.
+- Effort: `output_config={"effort": "low"}`. Prompt caching needs a static prefix of at least 512 tokens on Haiku 5.5.
+- Tests never call the real API: inject a fake client. Live runs use the owner's `ANTHROPIC_API_KEY` from the environment and never print it.
 
 ## Conventions
 

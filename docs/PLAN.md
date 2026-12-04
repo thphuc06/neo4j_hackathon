@@ -27,8 +27,11 @@ Common verify commands:
 | 2 | Checks and change engine | Dec 7 | 6 |
 | 3 | API and web page | Dec 8–9 | 9 |
 | 4 | Demo features | Dec 9–10 | 5 |
-| 5 | Hardening and documentation | Dec 10 | 4 |
-| 6 | Video and submission | Dec 11 | 3 |
+| 5 | Hardening and documentation | Dec 10 (done Dec 4) | 4 |
+| 7 | From findings to action: insights, Ask v2, what-if, email → change | Dec 5–9 | 24 |
+| 6 | Video and submission | Dec 10–11 | 3 |
+
+Phases 0–5 finished on Dec 4, so Phase 7 was added before the video. Phase 6 stays last and records whatever Phase 7 shipped.
 
 Deadline: 09:00 Dec 12 Vietnam time (https://relate.devpost.com/details/dates). Submit by the evening of Dec 11.
 
@@ -328,12 +331,138 @@ README screenshots were retaken from the new page.
 
 ---
 
+## Phase 7: from findings to action
+
+Goal: the clerk does not only see what is wrong. They see whether the set is **ready to present**, **preview** a change before it exists, get the **re-issue list** ready to paste, turn a messy **supplier email** into a checked change, and **ask** the graph in plain language with an answer whose citations light up the evidence on the cards. SPEC §2, §7.9–§7.12, FR-17 to FR-27, NFR-11 to NFR-14, §10.5, §11 items 9–12.
+
+**Why this is the wow (keep it in mind while building):**
+
+1. *Answers that point.* Every model sentence carries citations whose `source` is a graph node key, so the answer highlights its own evidence on the cards. Few text-to-Cypher demos can show that.
+2. *Time travel by transaction.* What-if runs the real change engine inside a Relate transaction and rolls it back: an exact preview, not a simulation, and `graph.json` stays byte-identical.
+3. *The database corrects the model.* Generated Cypher is validated, `EXPLAIN`ed and repaired from the database's own error or empty result, at most three times (CypherGuard).
+4. *No key, still useful.* Readiness, re-issue, what-if, suggestion chips and "Edit fields" are deterministic. The model only adds language on top.
+
+**Scope rule (owner, Dec 4): no feature in this phase is cut or shrunk.** If time runs short, the order of waves decides what lands first; anything unfinished at Gate 7 stays behind its unavailable state, is not claimed in the README, and is listed as remaining work. Do not replace a feature with a smaller one without the owner's agreement.
+
+**Read before any Phase 7 package:** SPEC §7.5 (Phase 7 interfaces), §7.10–§7.12; [`research/ask-and-insight.md`](../research/ask-and-insight.md) (verified API shapes, verified Cypher, probe results, sources); `docs/relate-notes.md`; CLAUDE.md.
+
+### Packages
+
+| WP | Owns | Depends on | Wave |
+|---|---|---|---|
+| 7A Insights core | `shipset/insights.py`, `tests/test_insights.py`; the `commit` keyword in `shipset/store.py` and the `dry_run` keyword in `shipset/change.py`, with their tests in `tests/test_store.py`, `tests/test_change.py` | — | 1 |
+| 7B Template catalogue | `shipset/ask_tools.py`, `tests/test_ask_tools.py`, the "Templates" section of `docs/queries.cypher` | 7A for `readiness`, `reissue_list`, `what_if` only | 1 |
+| 7G Email extraction | `shipset/extract.py`, `tests/test_extract.py`, `fixtures/emails/` | — | 1 |
+| 7C Ask engine v2 | `shipset/ask.py`, the `ask` section of `shipset/cli.py`, `tests/test_ask.py`, `requirements-ask.txt`, `.env.example` | 7B | 2 |
+| 7E API | `shipset/api.py`, `tests/test_api.py` | 7A, 7B; 7C and 7G through the SPEC §7.5 interfaces (fakes in tests) | 2 |
+| 7F Web | `web/` (new `web/ask.js`, `web/reissue.js`, `web/preview.js`; edits to `app.js`, `lineage.js`, `ripple.js`, `index.html`, `style.css`) | JSON shapes in SPEC; real endpoints from 7E for the final check | 2 (build against SPEC), 3 (verify against 7E) |
+| 7D Ask evaluation | `fixtures/ask_eval.json`, `shipset/ask_eval.py`, `tests/test_ask_eval.py`, the `evaluate` section of `shipset/cli.py` | 7B, 7C | 3 |
+| 7H Docs and video script | `README.md`, `docs/mcp.md`, `research/recommendation.md` (video script, checklist), `docs/screenshots/` | all | 4 |
+
+Waves: 1 = Dec 5; 2 = Dec 6–7; 3 = Dec 8; 4 and Gate 7 = Dec 9. Packages in one wave own disjoint files and run in parallel. `cli.py` has two owners in different waves (7C wave 2, 7D wave 3), never at the same time.
+
+### 7A Insights core
+
+1. `GraphStore.transaction(fn, *, commit=True)`: with `commit=False`, run `fn`, then roll back and skip the flush, also when `fn` succeeds. Default behaviour unchanged.
+2. `receive_change(..., dry_run=False)`: passes `commit=not dry_run`. Nothing else in the change flow changes.
+3. `insights.preview_change`, `readiness`, `reissue_list`, `draft_source_document` per SPEC §7.11. `should_say` for C1/C2 uses the same document-format rendering as corrections (`checks._render(doc_type, field, norm)`; make it public as `render_value` in `checks.py` only if 7A owns that change, otherwise call it as is and report). Readiness and re-issue sentences come from fixed templates.
+
+Acceptance:
+- [ ] Preview of each of the three scenario changes returns the same stale set as the real change (compare with `fixtures/expected/changes.json`), with `preview: true`
+- [ ] After 3 previews, every file under the store directory is byte-identical (hash before and after), and the next real change still gets `CHG-0001`
+- [ ] Readiness on the pristine store: SHP-003 and SHP-005 `blocked`, others `ready`; after the SHP-001 change, SHP-001 `blocked` with `by_check.C1 == 5`; after corrections, `ready`
+- [ ] Re-issue list after the SHP-001 change: five documents, each with `seal_no` old → new in that document's format; empty after corrections; C3 and C4 items on SHP-003/SHP-005 carry an `action`
+- [ ] `parse(draft_source_document(...))` equals the graph's current fields plus the replacements, for all four source document types
+- [ ] No model import anywhere in 7A files; Python 3.9 compatible
+
+### 7B Template catalogue
+
+The eleven tools of SPEC §7.10.1. Start from the verified Cypher in `research/ask-and-insight.md` §3. Each tool: module-level Cypher constant, `input_schema` with `additionalProperties: false`, every property `required`, enums for `ref`, `document_type`, `field`, `check` filled from the store by `tool_definitions(store)`; `"strict": true` on each definition. `run_tool` validates arguments against the enums before running, returns Ask JSON (`route: "template"`, `cypher`, `params`, `rows`, `node_keys`, `path_keys`, fixed-template `answer`). `readiness`, `reissue_list` and `what_if` call `insights` (last step, after 7A). `suggestions(store, ref)` per SPEC §7.10.
+
+Acceptance:
+- [ ] Each tool has a test on the fixture store with the exact expected rows (for example `copies_of(SHP-001, container_seal_notice, seal_no)` returns the five issued documents; `trace_value(SHP-001, draft_bl, seal_no)` ends at the seal notice with a three-node path)
+- [ ] `explain_finding` after the SHP-001 change names the `Change` (`at`, `actor`, `summary`) that superseded the source
+- [ ] Every `node_keys` and `path_keys` entry is a key present in `GET …/graph?history=1` for that shipment, so the page can highlight it
+- [ ] Bad arguments (unknown ref, field not on that document) return an `error` status with a fixed sentence, not an exception
+- [ ] Every tool definition passes a schema check: `type: object`, `additionalProperties: false`, `required` equals the property names
+- [ ] The tool Cypher statements appear in `docs/queries.cypher` under "Templates" and run with `relate -d data/store --read-only` (with literals substituted)
+- [ ] No model import; each tool under 200 ms on the fixture store
+
+### 7G Email extraction
+
+`extract_change` per SPEC §7.12, with the schema as a Pydantic model or JSON schema and `output_config.format`. Write five synthetic emails and `fixtures/emails/expected.json`. Invented names only; no real company, person or address. Check that `generate` and `tests/test_generate.py` do not delete or enumerate `fixtures/emails/`; report if they do.
+
+Acceptance:
+- [ ] Fake-client tests: proposals for each fixture email match `expected.json`, including a dropped "not found in the email" item and an "already current" item
+- [ ] Quote grounding, field-belongs-to-document, normalisation and ref-mismatch checks are deterministic and tested without a model
+- [ ] `status()` reports `no_extra` / `no_key` correctly; nothing imports `extract.py` at module level
+- [ ] One live run (owner's key) on all five emails recorded in `research/ask-and-insight.md`; key never printed
+
+### 7C Ask engine v2
+
+Rewrite `ask.py` to SPEC §7.10. Keep `validate_cypher` and `local_bolt` (make the server long-lived inside `AskEngine`). Remove the hardcoded special cases in `answer_rows`. Router with strict tools from `ask_tools.tool_definitions`; template route in-process; fallback `Text2CypherRetriever` with the explicit enhanced schema, examples from the catalogue and `docs/queries.cypher`, the validating LLM wrapper, `EXPLAIN`, and the repair loop (≤ 3; error text, direction hint on empty rows, unknown literals). Answer call with `search_result` blocks and citations; map citations to `segments[].cites`. Prompt caching on the static system prompt. CLI prints route, Cypher, rows, the answer with `[n]` markers and a numbered key list, attempts and usage; `--json` prints Ask JSON.
+
+Acceptance:
+- [ ] Fake-client tests cover: template route; fallback route with one repair after an error; repair after empty rows with the direction hint; three failed repairs → `error` status with all attempts; `cannot_answer` → `out_of_scope` with no answer call; empty rows → `no_rows` with no answer call; citations mapped to node keys
+- [ ] A fake model that returns `CREATE`, `CALL`, `;`, a comment or `LOAD CSV` never reaches the driver
+- [ ] `pytest -q` green with the extra absent (tests skip or use fakes)
+- [ ] Live (owner's key): the five §11 item 10 style questions answered with citations; second call shows `cache_read_input_tokens > 0`; results recorded
+- [ ] `relate serve` child stops on `close()` and at process exit (no orphan in Task Manager after Ctrl+C)
+
+### 7E API
+
+The Phase 7 endpoints of SPEC §7.8. One `AskEngine` per app, created lazily on first `/api/ask`, closed in the lifespan shutdown, `restart_reader()` after `/api/reset`. `ask.py` and `extract.py` imported inside handlers only; `ImportError` or missing key → 503 `ask_unavailable` with the reason.
+
+Acceptance:
+- [ ] Each endpoint has a test with the exact JSON shape of the SPEC
+- [ ] `POST …/changes/preview` leaves the store byte-identical (hash check in the test)
+- [ ] `/api/ask/status` reports each reason; `/api/ask` and `/api/extract` return 503 without the extra or key; with an injected fake engine they return Ask / Extract JSON
+- [ ] `/api/tools/{name}` works with no key; unknown tool → 404
+- [ ] The key never appears in any response or log line (test sets a dummy key and scans)
+
+### 7F Web
+
+SPEC §7.9 Phase 7 additions. Keep the current look (lineage cards, guidance bar). Reuse the existing highlight for citations (`path_node_keys`/`path_edge_ids` style) and the ripple for preview (amber, dashed, banner). No external requests, no new library.
+
+Acceptance:
+- [ ] Readiness dots on all six tabs; guidance bar sentence; "Why it matters" note
+- [ ] Ask tab: chips run without a key and highlight rows; with a key, the cited answer, citation chips that lift their row on hover, evidence table, Cypher block with route badge, attempts, usage badge; `no_rows`, `out_of_scope`, unavailable and error states each look deliberate
+- [ ] Explain button on a finding fills the Ask tab
+- [ ] Re-issue tab lists the five SHP-001 documents after the change, copies the request text, and empties after corrections
+- [ ] Change dialog: Document / Email / Edit fields; Preview impact shows the amber ripple and banner; Discard restores the view; Apply runs the real change
+- [ ] Checked in the browser at 1280×720 on the real server: all flows, no console errors, no request leaves 127.0.0.1
+- [ ] `tests/test_api.py` static-file test updated if new files are served
+
+### 7D Ask evaluation
+
+`fixtures/ask_eval.json` (at least 24 items per SPEC §10.5), `ask_eval.run(store, *, engine)`, `python -m shipset evaluate --ask [--live]`. The fake-model mode scripts the router's tool choice from the item's `expect` so the pipeline, not the model, is tested in `pytest`. The live mode prints the §10.5 table with cost and latency.
+
+Acceptance:
+- [ ] `evaluate --ask` (fake) passes in `pytest`
+- [ ] Baseline (v1 behaviour: fallback route only, no repair) and v2 recorded live on the same set in `research/ask-and-insight.md`
+- [ ] v2 meets SPEC §10.5 targets, or the gap is reported with the failing items; `graph.json` byte-identical after the run
+
+### 7H Docs and video script
+
+README: Phase 7 features, the ask evaluation table, "LLM and API keys" updated (both keyed features, model, where to set the key, what is sent to Anthropic), screenshots of readiness, Ask with highlight, preview and Re-issue. `docs/mcp.md`: the template questions an agent can ask over MCP. Video script in `research/recommendation.md` updated (draft already there). A keyed feature not in the video is removed from the README.
+
+**Gate 7**
+
+- [ ] All Phase 7 acceptance boxes ticked, or the item is behind its unavailable state and listed as remaining work (no silent cuts)
+- [ ] Independent review of the Phase 7 diff (a reviewer that did not write it) against SPEC §7.10–§7.12 and NFR-11 to NFR-14; findings fixed
+- [ ] Browser run at 1280×720 of SPEC §11 items 4 and 9–11
+- [ ] `evaluate --ask --live` table recorded (item 12)
+- [ ] Fresh-clone script passes without the extra (NFR-14); `pytest -q`, `ruff check .`, `evaluate` green
+- [ ] Store reset to the pristine demo state; no key, `.env` or real data in the repo
+
+---
+
 ## Phase 6: video and submission
 
 Owner: you. Script and checklist are in `research/recommendation.md`.
 
 - [ ] Owner: add topics `relate`, `relate-neo4j-hackathon`, `relatedb`
-- [ ] Record at 1280×720 following the script; under 2:00; upload unlisted but viewable without login
+- [ ] Record at 1280×720 following the script (updated for Phase 7 in 7H); under 2:00; upload unlisted but viewable without login; every keyed feature claimed in the README appears in it
 - [ ] Devpost form: mode Directory; Relate capabilities used; third-party and AI tools
 - [ ] Submit by the evening of Dec 11; reopen the repo link and video in a private window to confirm
 
@@ -346,6 +475,9 @@ Implement work package <id> of Shipset in C:\neo4j.
 Read first: docs/SPEC.md (sections <…>), docs/PLAN.md (your package), CLAUDE.md.
 You own only: <files>. Do not edit anything else; report if you need a change elsewhere.
 Contracts you must not change: SPEC §7.5.
+Phase 7 only: also read research/ask-and-insight.md (verified API shapes and Cypher; re-run its
+probe if your result differs). Build the feature as specified; do not shrink or replace it. If
+something cannot be done as written, stop and report with evidence.
 Done means: every acceptance box of your package passes, plus
   .venv\Scripts\python -m pytest -q   and   .venv\Scripts\python -m ruff check .
 Do not commit or push.
@@ -367,7 +499,14 @@ anything you could not verify, and any Relate behaviour worth adding to docs/rel
 | FR-9 | 4C |
 | FR-10 | 4B |
 | FR-14 | 4D |
-| FR-17 | 4F |
+| FR-17 | 4F, 7C |
+| FR-18, FR-27 | 7B, 7H |
+| FR-19 | 7C |
+| FR-20, FR-25 | 7E, 7F |
+| FR-21, FR-22, FR-23 | 7A, 7E, 7F |
+| FR-24 | 7G, 7A (draft), 7E, 7F |
+| FR-26 | 7D |
+| NFR-11 to NFR-14 | 7A, 7C, 7E, Gate 7 |
 | NFR-1, NFR-2 | 5A |
 | NFR-3, NFR-7 | 1D |
 | NFR-4 | 2A, 3A, 4E |

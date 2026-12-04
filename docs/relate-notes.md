@@ -142,3 +142,20 @@ Details worth keeping:
 
 - Fresh-clone checks passed on Windows CPython 3.9.25, 3.10.20, 3.11.15, 3.12.13 and 3.13.13 against temporary candidate `8d21ad`; its only difference from accepted local commit `6b2c5f6` was a trailing blank line. Git Bash on Windows passed with 3.13. The public GitHub revision `21a8669` passed a full fresh-clone run. Linux and macOS have not been physically verified.
 - WP5B evaluation returned 4 of 4 errors, zero false positives, three exact stale sets, and zero open findings after each correction. Full pytest and Ruff passed; pytest emitted a Starlette deprecation warning. The evaluation operates on a temporary copy.
+
+## 2026-12-04 Phase 7 probe (copy of the committed store)
+
+- `EXPLAIN MATCH (v:Value) RETURN count(v) AS n` runs through `GraphStore.read` and returns
+  zero rows. Phase 7 uses it as the pre-flight check for generated Cypher.
+- Variable-length paths in both directions, `[n IN nodes(p) | n.key]`, pattern predicates in
+  `WHERE` (`WHERE NOT (s)-[:DERIVED_FROM]->()`), `OPTIONAL MATCH ... WHERE ... STARTS WITH`,
+  `collect(DISTINCT ...)` and a two-`MATCH` join on `field: va.field` all worked. The exact
+  statements are in `research/ask-and-insight.md` §3.
+- Dry run: a function passed to `GraphStore.transaction` that raises after `receive_change`'s
+  work is rolled back with no flush. The preview returned the five stale SHP-001 seal values;
+  afterwards the open findings and the current seal were unchanged and `graph.json` was
+  byte-identical. A real change afterwards behaved normally.
+- After that real change, with the Python writer still open, `relate -d <copy> --read-only`
+  and `--read-only=live` opened afterwards both returned the new seal. A reader opened before
+  a commit needs `=live` to see it (see the Phase 3 note on snapshots); Phase 7 confirms this
+  over Bolt in WP 7C.

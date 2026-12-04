@@ -133,22 +133,22 @@ Developed with Claude Code: research, code and documentation drafts, reviewed by
 MIT
 ```
 
-## Demo video script (1:58)
+## Demo video script (Phase 7 draft, 1:58)
 
-Record at 1280×720. Prepare the optional API key in the environment before recording; keep secrets off screen. Reset the demo before filming. The owner records, uploads and submits.
+Record at 1280×720. Load the API key into the environment before recording; keep secrets off screen. Reset the demo before filming. Record the keyed shots (0:28–0:46 and 1:10–1:36) as separate takes so a slow network can be retried. The owner records, uploads and submits. 7H finalises timings against the built page.
 
 | Time | Screen and action | Narration |
 |---|---|---|
-| 0:00–0:12 | Title, SHP-001 graph | "A changed shipment detail can leave several documents out of date. Shipset traces each statement back to its source." |
-| 0:12–0:22 | Show the two README setup commands and running page | "The committed Relate store runs locally with two commands and no API key for the core." |
-| 0:22–0:42 | Select SHP-001; click Receive change and accept the prefilled notice | "A new seal notice arrives. The graph follows lineage and shows the ripple to stale documents." |
-| 0:42–1:02 | Open comparison, then select a C1 finding to show its path and evidence | "Each finding shows the source, the stale statement and the replacement. Search can find text, but does not identify authority." |
-| 1:02–1:16 | Apply corrections; show green state | "Corrections update the affected documents while retaining their history." |
-| 1:16–1:28 | PowerShell: `python -m shipset diff \| Select-String '^[-+]SHP-001/.*/seal_no'` | "The logical diff shows old and new seal values." |
-| 1:28–1:49 | With key already loaded, run `python -m shipset ask "Which open findings are associated with SHP-003?"`; show Cypher, rows and answer | "Optional Claude Haiku 5.5 translates a question into a read-only query. Here are the two findings and their evidence." |
-| 1:49–1:58 | Repo and MCP guide | "Explore the same graph through Relate's read-only MCP server. Shipset connects the evidence." |
+| 0:00–0:10 | SHP-001 cards, readiness dots on the tabs; hover "Why it matters" | "The ICC puts first-presentation refusals of letter-of-credit documents at 65 to 80%; conflicting data between documents is a common cause. Shipset follows every value back to its source." |
+| 0:10–0:28 | Click Receive change → **Email** mode; paste the supplier email | "A supplier emails a new seal number, in their own words." |
+| 0:28–0:46 | Proposals appear with their quotes; click **Preview impact**: amber dashed ripple, banner "Preview: nothing saved" | "Claude proposes the change and quotes where it found it. The preview runs the real change in a Relate transaction and rolls it back: five documents would go stale, and nothing is written." |
+| 0:46–0:56 | Click **Apply change**: red ripple, readiness turns red | "Apply it, and the graph marks every stale copy." |
+| 0:56–1:10 | **Re-issue** tab: five documents, old → new; click Copy re-issue request | "The re-issue list is ready to send to the forwarder." |
+| 1:10–1:36 | **Ask** tab: type "Why is the draft B/L seal number wrong?"; cited answer appears and the cited rows and their lineage light up; open the Cypher block with its route badge | "Ask in plain language. The answer cites graph nodes, so its evidence lights up on the cards, with the exact query underneath. Templates come first; generated Cypher is checked and repaired by the database." |
+| 1:36–1:46 | Apply corrections; readiness turns green | "Corrections go in as a transaction, with full history." |
+| 1:46–1:58 | Terminal: `python -m shipset evaluate --ask --live` table, then the README MCP section | "Measured on 24 questions, read-only, a fraction of a cent each. The same graph is open to any agent through Relate's MCP server." |
 
-Use only owned or permitted visuals and audio; follow the [official rules](https://relate.devpost.com/rules). If the keyed shot cannot be included, remove the optional ask feature from the README as required by SPEC FR-17 before submission.
+Use only owned or permitted visuals and audio; follow the [official rules](https://relate.devpost.com/rules). Every keyed feature claimed in the README must appear in the video; one that does not is removed from the README before submission (SPEC FR-17 to FR-27 constraints). Replace the 1:46 claims with the measured numbers from 7D.
 
 ## Submission checklist
 
@@ -156,7 +156,8 @@ Use only owned or permitted visuals and audio; follow the [official rules](https
 - [ ] Owner: add required GitHub topic `relate` (currently absent); add recommended `relate-neo4j-hackathon` and `relatedb`.
 - [x] Complete the Gate 5 review and Windows release checks; evidence is recorded in `docs/PLAN.md`.
 - [ ] Verify the final pushed public clone, committed store and README.
-- [ ] Owner: record the full working flow including optional keyed `ask`, upload a video no longer than two minutes, and verify it is viewable without login.
+- [ ] Phase 7 Gate passed (`docs/PLAN.md`); README reflects only what shipped.
+- [ ] Owner: record the full working flow including the keyed Ask and Email shots, upload a video no longer than two minutes, and verify it is viewable without login.
 - [ ] Owner: complete Devpost form, select Directory mode, disclose AI assistance and third-party tools, and submit by the evening of December 11 Vietnam time (deadline 09:00 December 12).
 - [ ] Reopen repository and video in a private window; keep the repository public and tagged through December 17.
 - [ ] Confirm no secrets or real personal data appear in the submission or recording.

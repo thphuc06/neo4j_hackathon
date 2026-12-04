@@ -1,6 +1,6 @@
 # Shipset: specification
 
-Status: agreed baseline, 2026-12-04. Owner decisions are final unless this file is changed. The phased work breakdown is in [PLAN.md](PLAN.md). Research behind the choice is in [`research/`](../research/).
+Status: agreed baseline, 2026-12-04; Phase 7 ("from findings to action": §2, §7.10–§7.12, FR-17 to FR-27, §10.5) added the same day. Owner decisions are final unless this file is changed. The phased work breakdown is in [PLAN.md](PLAN.md). Research behind the choice is in [`research/`](../research/).
 
 ## 1. Product
 
@@ -25,11 +25,13 @@ Status: agreed baseline, 2026-12-04. Owner decisions are final unless this file 
 - A local web page: live graph, findings list, path highlight, change flow, text-search comparison.
 - A command-line interface for build, check, serve and diff.
 - Read-only access for a coding agent through Relate's MCP server.
+- **Phase 7, "from findings to action" (added 2026-12-04):** deterministic insight features that need no key (readiness light, re-issue list, what-if preview, template answers), and two optional keyed features built on them (grounded Ask with citations highlighted on the cards; supplier email → proposed change). Full design in §7.10–§7.13; requirements FR-17 to FR-27.
 
 **Out of scope**
 
 - Scanned documents, PDF, OCR, Excel input.
-- Any LLM or embedding model in the core application. The one exception is the optional `shipset ask` command (FR-17), which is off unless the user supplies a key and is never required by any other feature.
+- Any LLM or embedding model in the core application. The exceptions are the two optional keyed modules `shipset/ask.py` (FR-17, FR-19) and `shipset/extract.py` (FR-24). They are off unless the user supplies a key, are imported lazily only inside the `ask`/`extract` handlers of `api.py` and `cli.py`, and no other feature depends on them. Every deterministic Phase 7 feature (readiness, re-issue list, what-if, template answers) works with no key.
+- The model deciding anything. The model only routes a question to a query, phrases an answer from rows it was given, or proposes field values that the user must confirm. Findings, readiness and corrections are always computed by Cypher.
 - Letter-of-credit terms, customs tariff logic, real carrier integrations.
 - Multi-user accounts, authentication, deployment to a server.
 - Real company data of any kind.
@@ -71,8 +73,12 @@ Everything in this table was run on Windows 11 with Relate 1.5.0 and Python 3.13
 | Tests | pytest | current | MIT | — |
 | Lint/format | ruff | current | MIT | — |
 | CLI for judges | `relate` binary | 1.5.0 | Apache-2.0 | Explore the committed store |
+| Optional: LLM SDK | `anthropic` | 2.17.0 (`requirements-ask.txt`) | MIT | Strict tool use, structured outputs, `search_result` citations, prompt caching (§7.10) |
+| Optional: model | Claude Haiku 5.5, `claude-haiku-5-5` | — | — | Cheapest current model ($0.10 / $0.50 per MTok); accepts forced `tool_choice`; low latency for a live demo |
+| Optional: text-to-Cypher | `neo4j-graphrag` `Text2CypherRetriever` | 1.24.0 | Apache-2.0 | Fallback route only, over read-only Bolt (§7.10) |
+| Optional: Bolt driver | `neo4j` | 6.4.1 | Apache-2.0 | Connects to `relate serve --bolt --read-only` |
 
-Not used, and why: Neo4j NVL (licence restricts it to Neo4j's commercial products, https://neo4j.com/docs/reference/license/nvl/); the browser WASM build (cannot open a directory store, https://relatedb.ai/docs/reference/api/wasm.md); any LLM in the core (see `research/ideas.md`); the optional `ask` command (FR-17) is the only place a model is called.
+Not used, and why: Neo4j NVL (licence restricts it to Neo4j's commercial products, https://neo4j.com/docs/reference/license/nvl/); the browser WASM build (cannot open a directory store, https://relatedb.ai/docs/reference/api/wasm.md); any LLM in the core (see `research/ideas.md`); embeddings and vector search (the questions are structural, and the store has exact keys; a vector index would add a model download and no accuracy); LangChain `GraphCypherQAChain` (pulls a second framework for what `neo4j-graphrag` already does); APOC-based schema discovery (Relate has no APOC, so the schema is passed explicitly). The optional modules `ask.py` and `extract.py` (FR-17 to FR-27) are the only places a model is called.
 
 ## 5. References
 
@@ -86,6 +92,14 @@ Not used, and why: Neo4j NVL (licence restricts it to Neo4j's commercial product
 | ISO 6346 container number check digit (https://en.wikipedia.org/wiki/ISO_6346) | Check C4 | Algorithm from memory; page not opened. Verify against three known-valid numbers in tests |
 | UN/LOCODE port codes (https://unece.org/trade/cefact/unlocode-code-list-country-and-territory) | Realistic port fields | Not opened; a handful of well-known codes only |
 | Column-level lineage views in DataHub (https://github.com/datahub-project/datahub) and OpenMetadata (https://github.com/open-metadata/OpenMetadata) | Card-and-row layout of the graph view | Design reference only; no code copied |
+| ICC Banking Commission, Technical Advisory Briefing No. 3 (27 June 2022) | Pain statistic for the readiness light (FR-21): refusal of documents on first presentation is put at 65–80% globally; "conflicting data between documents" is a listed discrepancy; costs are delayed settlement and extra bank fees | PDF read, pages 1–3. Quote at most one short phrase; cite as a range, not as our measurement |
+| CypherGuard: Database-Grounded Correction for Reliable Text-to-Cypher (arXiv 2610.41755, 30 Oct 2026) | Repair loop design (FR-19): validate, run, feed the database's error or empty result back, at most 3 repairs; reverse relationship direction on empty results. Reports 88.50% execution accuracy on CypherBench, +25.08 points over same-backbone zero-shot; ablation: execution loop worth 10.78 points, few-shot 6.60 | Abstract and ablation read |
+| Neo4j, "Text2Cypher guide" (https://neo4j.com/blog/genai/text2cypher-guide/) | Router design: parameterised query tools first, text-to-Cypher as fallback; few-shot examples; schema with example values | Read |
+| CypherBench (arXiv 2412.18702) | Context: zero-shot text-to-Cypher is unreliable (gpt-4o 60.18%) — the reason templates come first | Abstract only (research agent) |
+| LlamaIndex `CypherTemplateRetriever`, LangChain `CypherQueryCorrector`, CyVer | Prior art for template routing, direction correction and Cypher validation | Ideas only; no code copied |
+| Neo4j LLM Graph Builder (Apache-2.0) "Retrieval information" panel | UI pattern: show the query and the rows behind an answer | Design reference only |
+| Claude API docs: tool use (`strict`), structured outputs (`output_config.format`), search-result citations, prompt caching | §7.10 and §7.12 | Each behaviour run live on 2026-12-04 with `anthropic` 2.17.0 (`research/ask-and-insight.md`) |
+| `neo4j-graphrag` 1.24.0 source | `Text2CypherRetriever(driver, llm, neo4j_schema, examples, result_formatter, custom_prompt, neo4j_database)` | Installed and imported |
 
 ## 6. Data
 
@@ -164,8 +178,14 @@ fixtures/ ──► parse.py ──► normalize.py ──► ingest.py ──�
               change.py ── transactions ────────────────┤
               search.py ── full-text ───────────────────┤
                                                         │
-              api.py (FastAPI) ──► web/ (lineage cards page)
-              cli.py  (build | check | serve | diff | generate)
+              insights.py ── readiness, re-issue, what-if (rolled-back tx) ┤
+              ask_tools.py ── template Cypher ──────────┘
+                                                        
+              api.py (FastAPI) ──► web/ (lineage cards page, Ask / Re-issue tabs)
+              cli.py  (build | check | serve | diff | generate | evaluate | ask)
+                 │ lazy import, optional key
+                 ├─► ask.py ──► Claude (router, cited answer); fallback: neo4j-graphrag ──► relate serve --bolt --read-only
+                 └─► extract.py ──► Claude (structured output) ──► proposals → preview → clerk applies
 
 relate serve -d data/store --mcp stdio --read-only   (agent, no code of ours)
 ```
@@ -185,6 +205,13 @@ relate serve -d data/store --mcp stdio --read-only   (agent, no code of ours)
 | `search.py` | Full-text lookup for the comparison panel | store |
 | `api.py` | HTTP JSON API | all above |
 | `cli.py` | Command line | all above |
+| `insights.py` (Phase 7) | Readiness, re-issue list, what-if preview, replacement document from current values. No model | store, change, generate, checks |
+| `ask_tools.py` (Phase 7) | Template catalogue: named read-only Cypher + JSON schema per tool; runs a tool against `GraphStore` and returns rows with node keys. No model | store |
+| `ask.py` (optional) | Router, text-to-Cypher fallback with repair loop, cited answer, Bolt reader | ask_tools, `anthropic`, `neo4j`, `neo4j-graphrag` |
+| `extract.py` (optional) | Supplier email → proposed field changes (structured output), validated against the graph | `anthropic`, store (read) |
+| `ask_eval.py` (Phase 7) | Ask evaluation over `fixtures/ask_eval.json` | ask_tools, ask |
+
+Import rule: no module imports `ask.py` or `extract.py` at module level. `api.py` and `cli.py` import them inside the handler that needs them and turn `ImportError` or a missing key into the "unavailable" response (§7.10).
 
 ### 7.3 Graph model
 
@@ -299,6 +326,40 @@ class GraphStore:
     ) -> T: ...  # fn(tx) with tx.read / tx.execute, one transaction, then flush
 ```
 
+Phase 7 interfaces (added 2026-12-04; JSON shapes in §7.10–§7.12):
+
+```python
+# store.py: one new keyword, default unchanged
+def transaction(self, fn, *, commit: bool = True): ...  # commit=False: always roll back, never flush
+
+# change.py: one new keyword, default unchanged
+def receive_change(store, shipment_ref, text, *, actor="clerk", now=None, dry_run=False) -> ChangeResult: ...
+
+# insights.py (no model)
+def readiness(store, ref: str | None = None) -> list[dict]: ...          # Readiness JSON per shipment
+def reissue_list(store, ref: str) -> dict: ...                            # Re-issue JSON
+def preview_change(store, ref: str, text: str) -> dict: ...               # Change JSON + "preview": True
+def draft_source_document(store, ref: str, document_type: str, fields: dict[str, str]) -> str: ...
+
+# ask_tools.py (no model)
+TOOLS: tuple[Tool, ...]                         # Tool: name, description, input_schema, cypher, answer_template
+def tool_definitions(store) -> list[dict]: ...  # Claude tool dicts, strict, enums filled from the store
+def run_tool(store, name: str, arguments: dict) -> dict: ...  # Ask JSON with route "template", fixed answer
+def suggestions(store, ref: str | None) -> list[dict]: ...    # [{text, tool, arguments}]
+
+# ask.py (optional; imports anthropic, neo4j, neo4j_graphrag at module level)
+def status() -> dict: ...                       # {available, reason, model, provider}
+class AskEngine:
+    def __init__(self, store, store_path, *, client=None, model=None): ...  # client injectable for fakes
+    def ask(self, question: str, ref: str | None = None) -> dict: ...       # Ask JSON
+    def restart_reader(self) -> None: ...       # after /api/reset
+    def close(self) -> None: ...                # stops relate serve
+
+# extract.py (optional)
+def status() -> dict: ...
+def extract_change(store, ref: str, text: str, *, client=None, model=None) -> dict: ...  # Extract JSON
+```
+
 Graph JSON shape (API and `GraphStore.graph`):
 
 ```json
@@ -353,6 +414,16 @@ Either transaction fails as a whole. A failure leaves the store as it was.
 | `POST /api/reset` | Rebuild the store from fixtures (demo reset) |
 | `GET /api/queries` | The named Cypher statements the UI runs, for display |
 | `GET /api/shipments/{ref}/scenario` | The scenario change document for this shipment from `fixtures/changes/` (`{type, text}`), or 404 when it has none |
+| `GET /api/shipments/{ref}/readiness` | Phase 7, no key. Readiness JSON (§7.11) |
+| `GET /api/readiness` | Phase 7, no key. Readiness JSON for every shipment, for the header tabs |
+| `GET /api/shipments/{ref}/reissue` | Phase 7, no key. Re-issue JSON (§7.11): per document, the fields to change and a request text |
+| `POST /api/shipments/{ref}/changes/preview` | Phase 7, no key. Same body as `POST …/changes`. Runs the change and checks inside a transaction that is always rolled back; returns Change JSON plus `"preview": true`. The store is byte-identical afterwards |
+| `POST /api/shipments/{ref}/changes/draft` | Phase 7, no key. Body `{document_type, fields: {field: raw}}`. Returns `{type, text}`: the replacement source document rendered from the current graph values with the given fields replaced (§7.11) |
+| `GET /api/ask/status` | Phase 7. `{available, reason, model, provider}`; `reason` is one of `ok`, `no_extra`, `no_key`, `no_relate_binary` |
+| `GET /api/ask/suggestions?ref=` | Phase 7, no key. Up to five suggested questions for the current state, each with the template it routes to (§7.10) |
+| `POST /api/ask` | Phase 7. Body `{question, ref?}`. Ask JSON (§7.10). 503 with `{error: "ask_unavailable", detail: reason}` when unavailable |
+| `POST /api/tools/{name}` | Phase 7, no key. Runs one template tool with JSON arguments; returns Ask JSON with `route: "template"` and a fixed-template answer. Used by suggestion chips and "Explain" when no key is set |
+| `POST /api/extract` | Phase 7, optional key. Body `{ref, text}`. Extract JSON (§7.12). 503 when unavailable |
 | `GET /` | The web page |
 
 Server binds `127.0.0.1` only.
@@ -377,6 +448,103 @@ Header: shipment tabs with open-finding counts, engine version, actions. Below i
 - "Text search" panel: the same question answered by full-text search, shown beside the graph answer.
 - Works at 1280×720 for recording. No external network requests and no graph library.
 
+Phase 7 additions (§7.10–§7.12 define the data behind them):
+
+- **Readiness light** on every shipment tab: green "Ready", amber "Review", red "Not ready", with the open-error count. The guidance bar starts with the readiness sentence. A small "Why it matters" link opens a one-paragraph note with the ICC range (§5) and the caveat that Shipset checks cross-document consistency, not a bank's examination.
+- **Right panel tabs:** Findings · Ask · Re-issue.
+- **Ask tab:** question box (Enter submits); up to five suggestion chips chosen from the current state; an answer card with the answer text and numbered citation chips after each cited sentence. Hovering a chip lifts that row on the cards; when the answer arrives, every cited row and the lineage between cited rows are highlighted with the existing highlight style and the rest dimmed. Under the answer: an evidence table (the rows), a collapsible Cypher block with a route badge ("Template · trace_value", or "Generated Cypher · 1 repair"), the repair attempts when there were any, and a footer badge "Claude Haiku 5.5 · your key · 1.2 s · 2,340 tokens". "Graph has no rows for this" and "Out of scope" are distinct, calm states with suggestions, never a model guess.
+- **Without a key** the Ask tab says what to set, and chips still work: they call the template tool directly and show the rows and a fixed-template answer, with the same highlight.
+- **Explain** button on the finding detail: runs `explain_finding` and shows the cited answer (or the fixed-template answer without a key) in the Ask tab.
+- **Re-issue tab:** one block per affected document, with version `vN → vN+1` and its fields `old → new` (struck-through old value, green new value); C3 and C4 items say what to check instead of a value. "Copy re-issue request" copies the fixed-template text to the clipboard. Updates after a change and empties after corrections.
+- **Change dialog** gets three modes: "Document" (today's text box), "Email" (paste a supplier email, extract proposed changes; §7.12) and "Edit fields" (a form of the source document's current values). The Email and Edit-fields modes both end in the same editable field list. Every mode has **Preview impact** and **Apply change**.
+- **Preview impact** draws the ripple in amber with dashed connectors and a banner "Preview: nothing saved", lists the documents and values that would go stale, and offers "Apply change" or "Discard". Discard restores the previous view with no request to the server.
+
+### 7.10 Ask engine (Phase 7, optional key)
+
+Goal: answer a clerk's question about the graph with an answer whose every claim points at a node on screen. Design rule from the research (§5): **templates first, generated Cypher only as a fallback, the database corrects the generator, the model never answers from memory.**
+
+```
+question ──► Router (Claude, strict tools) ──┬─► template tool ──► ask_tools.run (GraphStore, in-process) ─┐
+                                             ├─► text_to_cypher ─► Text2CypherRetriever over read-only Bolt│
+                                             │                     validate → EXPLAIN → run → repair ≤ 3 ─┤
+                                             └─► cannot_answer ─► fixed "out of scope" + suggestions      │
+                                                                                                          ▼
+                                    rows (with node keys) ── none? ─► fixed "no rows" sentence, no model call
+                                                          └─ some ─► Answer (Claude, search_result blocks,
+                                                                     citations) ─► segments + cited keys
+```
+
+**Router.** One Messages call. Tools: the eleven template tools (§7.10.1), `text_to_cypher {question}` and `cannot_answer {reason}`. Every tool has `"strict": true`, `additionalProperties: false`, all properties `required`, and enums for `ref` (shipment refs read from the store at start), `document_type` (§6.2) and `field` (§6.5), so arguments are grounded by construction. `tool_choice` is `{"type": "auto"}` (forced `{"type": "tool"}` was verified on Haiku 5.5 only; auto works on every model). A reply without a `tool_use` block counts as `cannot_answer`. The system prompt holds the domain glossary (what each document and field is, what "stale", "source", "copy" mean), one line per tool on when to use it, and the current shipment `ref` from the page when given. It carries `cache_control: {"type": "ephemeral"}` and is padded with the glossary to at least 512 tokens (Haiku 5.5 minimum cacheable prefix); the second call reports `usage.cache_read_input_tokens > 0`.
+
+**Template route.** `ask_tools.run(store, name, args)` executes the named parameterised Cypher through `GraphStore.read` in-process. No Bolt server, no Relate binary needed. Each tool returns rows plus `node_keys` (every node a row refers to) and `path_keys` (the lineage to highlight).
+
+**Fallback route.** `neo4j_graphrag.retrievers.Text2CypherRetriever` with:
+
+- `neo4j_schema`: an explicit enhanced schema string (labels, properties, relationship directions with one-line meanings, enums for `Document.type`, `Value.field`, `Finding.check`, `Finding.status`, two example `key`s per label). Relate has no APOC, so default discovery is not used.
+- `examples`: question/Cypher pairs taken from `docs/queries.cypher` and the template catalogue.
+- `custom_prompt`: read-only rules (§FR-17 constraints) and "return the `key` of every node you return, as `<var>_key`".
+- The LLM wrapper validates every generated statement with `validate_cypher` before it reaches the driver (allow-list start: `MATCH`, `OPTIONAL MATCH`, `WITH`, `UNWIND`; forbidden keywords, comments, `;`, backticks and backslashes rejected), then runs `EXPLAIN` on it.
+- **Repair loop, at most 3 attempts** (CypherGuard): on a syntax or validation error, the error text; on zero rows, a note that relationship direction may be reversed (`DERIVED_FROM` points upstream, `SUPERSEDES` points new → old) and the list of literals in the query that do not exist in the store (shipment refs, document types, fields checked against the enums). The retriever is re-invoked with the question plus that feedback block. Every attempt is returned in `attempts`.
+- Runs against one long-lived `relate serve -d <store> --host 127.0.0.1 --bolt <free port> --read-only=live --auth none` started on first use, with `ANTHROPIC_API_KEY` removed from its environment, stopped at server shutdown and restarted after `/api/reset`. Bare `--read-only` is a snapshot taken at open, so a long-lived reader needs `=live` to see the writer's later commits (§3; 7C confirms this over Bolt before relying on it, and otherwise restarts the reader after every committed change).
+
+**Answer.** A second Messages call, only when there are rows. The user turn is: one `search_result` block per row (at most 40 rows; `source` = the row's primary node key, `title` = "SHP-001 · draft B/L · seal number", `content` = one text block with the row as `name: value` lines, `citations: {"enabled": true}`), then a text block with the question, the route and the Cypher. The system prompt (cached) says: answer in at most four sentences, only from the results, cite every claim, say plainly when the results do not answer the question. The response's text blocks carry `citations` of type `search_result_location`; each citation's `source` is a node key. `output_config.format` is not used here (it cannot be combined with citations). Cited text is never sent back to the API.
+
+**Ask JSON** (`POST /api/ask`, `POST /api/tools/{name}`, `shipset ask --json`):
+
+```json
+{"question": "...", "ref": "SHP-001", "status": "answered | no_rows | out_of_scope | error",
+ "route": "template | text2cypher | refused", "tool": "trace_value", "arguments": {},
+ "cypher": "MATCH ...", "params": {}, "rows": [{}], "node_keys": ["..."], "path_keys": ["..."],
+ "answer": {"text": "...", "segments": [{"text": "...", "cites": ["SHP-001/draft_bl/seal_no@1"]}]},
+ "attempts": [{"cypher": "...", "outcome": "error | empty | ok", "feedback": "..."}],
+ "model": "claude-haiku-5-5", "usage": {"input_tokens": 0, "output_tokens": 0, "cache_read_input_tokens": 0},
+ "elapsed_ms": 0}
+```
+
+`answer.segments` without a key, or for `no_rows` / `out_of_scope`, hold one fixed-template sentence with `cites: []`.
+
+**Suggestions** (`GET /api/ask/suggestions`, no key): chosen by rules from the shipment state. Open C1 findings → "Why is the {document} {field} wrong?" (`explain_finding`) and "What has to be re-issued?" (`reissue_list`); after corrections → "What changed in {ref} today?" (`value_history`); any shipment → "Where does the draft B/L {field} come from?" (`trace_value`), "Which documents copy the seal number?" (`copies_of`), "Is {ref} ready to present?" (`readiness`), "What if the vessel changes?" (`what_if`). Each suggestion carries `{text, tool, arguments}` so it runs without a model.
+
+**Unavailable states.** `GET /api/ask/status` returns `no_extra` (import failed), `no_key` (`ANTHROPIC_API_KEY` unset) or `no_relate_binary` (fallback route only; templates still work). The CLI exits 2 with one line saying what to install or set.
+
+#### 7.10.1 Template catalogue (`ask_tools.py`, no key)
+
+Each tool is a module-level constant: name, one-line description for the router, JSON schema, Cypher constant, row → node-key mapping, fixed-template answer sentence. All are read-only except `what_if`, which runs in a rolled-back transaction (§7.11).
+
+| Tool | Arguments | Answers | Returns |
+|---|---|---|---|
+| `shipment_overview` | `ref` | What is in this shipment? | documents with version, value count, open findings |
+| `open_findings` | `ref`, `check` (enum or `"any"`) | What is wrong? | findings with message, document, field |
+| `explain_finding` | `finding_key` | Why is this wrong? | the finding, its `about` and `evidence` values, the upstream path, and the `Change` that superseded the source (at, actor, summary) |
+| `trace_value` | `ref`, `document_type`, `field` | Where does this value come from? | upstream chain to the source value, with `path` keys |
+| `copies_of` | `ref`, `document_type`, `field` | Which documents copy this value? | downstream current copies with raw values |
+| `compare_field` | `ref`, `field` | Do the documents agree on this field? | every document's raw and norm for the field, agreement flag |
+| `value_history` | `ref`, `document_type`, `field` | How did this value change? | `SUPERSEDES` chain with each `Change` (at, actor, summary) |
+| `reissue_list` | `ref` | What must be re-issued? | §7.11 re-issue rows |
+| `readiness` | `ref` (or `"all"`) | Is it ready to present? | §7.11 readiness rows |
+| `compare_shipments` | `ref_a`, `ref_b`, `document_type` | How do two shipments differ? | fields whose norm differs |
+| `what_if` | `ref`, `document_type`, `field`, `new_raw` | What would go stale if this changed? | preview stale set (§7.11), `preview: true` |
+
+### 7.11 Insights (Phase 7, no key, `insights.py`)
+
+**Readiness.** Per shipment: `blocked` when any open `error` finding exists, `review` when only `warning`s are open, `ready` otherwise. Readiness JSON: `{ref, status, open_errors, open_warnings, by_check: {C1: n, ...}, documents: [{document_type, open}], sentence, context}`. `sentence` comes from a fixed template ("Not ready: 5 documents still state the old seal number."). `context` is the fixed ICC note (§5): refusals on first presentation are reported at 65–80%, and conflicting data between documents is a common cause. The UI never claims a bank would accept or refuse a set.
+
+**Re-issue list.** From the open findings of one shipment, grouped by document in §6.2 order: `{ref, documents: [{document_type, title, version, next_version, items: [{field, says, should_say, check, finding_key, action}]}], request_text}`. C1 and C2 give `should_say` (the upstream value, rendered in that document's own format, the same text corrections would write); C3 gives `action: "check line totals"` with the line numbers; C4 gives `action: "confirm container number with the carrier"`. `request_text` is a fixed template listing each document and change, for the clerk to paste into their own email. Shipset sends nothing.
+
+**What-if preview.** `insights.preview_change(store, ref, text)` runs exactly the code path of `receive_change` (parse, plan, Transaction A, checks) inside one transaction that is always rolled back, and returns the Change JSON with `preview: true`. Implementation: `GraphStore.transaction(fn, *, commit=True)`; with `commit=False` it rolls back after `fn` returns and does not flush; `change.receive_change(..., dry_run=False)` passes `commit=not dry_run`. Verified on a store copy: the preview reports the five stale seal values and `graph.json` is byte-identical afterwards (`research/ask-and-insight.md`).
+
+**Draft replacement document.** `insights.draft_source_document(store, ref, document_type, fields)` reads the current values and lines of a source document, replaces the given fields, and renders it with `generate.render_document`. Round trip required: `parse(draft)` gives the same fields as the graph plus the replacements. This lets "Edit fields", "Email" and `what_if` produce the same input the existing change flow already accepts.
+
+### 7.12 Email → proposed change (Phase 7, optional key, `extract.py`)
+
+A supplier writes "pls note seal changed to RS47882505, cntr same, sorry for late notice". The clerk pastes it; Shipset proposes the field changes, previews their impact, and applies nothing until the clerk confirms.
+
+- **Call.** One Messages call with `output_config: {"format": {"type": "json_schema", "schema": ...}}` (or `client.messages.parse(..., output_format=Model)`). Schema: `{shipment_ref: enum of refs plus "unknown", document_type: enum of source types, changes: [{field: enum §6.5, new_raw: string, quote: string}], line_changes: [{no: integer, cartons: string, net_kg: string, gross_kg: string, quote: string}], unclear: [string]}`, every object `additionalProperties: false` and fully `required`; unknown text values are `""`, not null.
+- **Deterministic validation after the model:** `quote` must occur in the email (whitespace-normalised, case-insensitive), else the item is dropped as "not found in the email"; the field must belong to the document type (`labels.py`); `new_raw` must normalise; an item whose norm equals the current value is shown as "already current". The ref from the page wins over the model's guess and a mismatch is shown.
+- **Extract JSON:** `{ref, document_type, proposals: [{field, current_raw, new_raw, quote, status: "proposed | already_current | not_grounded | invalid"}], lines: [...], unclear: [...], model, usage}`.
+- **Flow:** proposals fill the editable field list → `POST …/changes/draft` → `POST …/changes/preview` → clerk clicks Apply → existing `POST …/changes`. Without a key the Email mode is disabled with the key note, and "Edit fields" gives the same flow by hand.
+- **Fixtures:** `fixtures/emails/*.txt`, synthetic and invented: the SHP-001 seal change in casual wording; the SHP-002 vessel roll-over with the voyage in another line; the SHP-004 tally revision with line figures in prose; one email with nothing actionable; one that mentions a different shipment. Each has an expected result in `fixtures/emails/expected.json`.
+
 ## 8. Functional requirements
 
 | Id | Requirement | Priority |
@@ -397,17 +565,28 @@ Header: shipment tabs with open-finding counts, engine version, actions. Below i
 | FR-14 | README documents MCP use: `relate serve -d data/store --mcp stdio --read-only` with three example questions | Should |
 | FR-15 | Findings are persisted as `Finding` nodes so an agent can query them | Should |
 | FR-16 | `POST /api/reset` restores the demo state | Must |
-| FR-17 | Optional `python -m shipset ask "<question>"`: natural-language question answered from the store with an LLM, using the `neo4j-graphrag` library against `relate serve`. Prints the generated Cypher, the rows and the answer. Read-only. Needs the user's own key | Could |
+| FR-17 | Optional `python -m shipset ask "<question>" [--ref REF] [--json]`: runs the §7.10 engine and prints the route, the Cypher, the rows, the cited answer with `[n]` markers and a key list, the repair attempts and token usage. Read-only. Needs the user's own key | Should |
+| FR-18 | `ask_tools.py` template catalogue (§7.10.1): eleven tools, each a named Cypher constant with a strict JSON schema, runnable with no key from the API (`POST /api/tools/{name}`) and listed in `docs/queries.cypher` | Must |
+| FR-19 | Ask engine v2 (§7.10): strict-tool router, template route, text-to-Cypher fallback with validation, `EXPLAIN` and at most three database-grounded repairs, `search_result` citations mapped to node keys, explicit `no_rows` and `out_of_scope` states with no model guess, prompt caching | Should |
+| FR-20 | Ask tab in the page (§7.9): question box, state-driven suggestion chips, cited answer, highlight of cited rows and the lineage between them, evidence table, Cypher block with route badge, attempts, model and usage badge, unavailable state in which chips still work | Should |
+| FR-21 | Readiness light (§7.11) on every shipment tab and in the guidance bar, with the ICC context note; `GET /api/readiness` and `…/readiness` | Should |
+| FR-22 | Re-issue list (§7.11): Re-issue tab with per-document `old → new`, version bump and a "Copy re-issue request" button; `GET …/reissue` | Should |
+| FR-23 | What-if preview (§7.11): "Preview impact" on every change mode shows the stale set as an amber dashed ripple, writes nothing, and can be applied or discarded; `POST …/changes/preview`; the store is byte-identical after a preview | Should |
+| FR-24 | Email → proposed change (§7.12) with deterministic grounding checks, an editable proposal list and preview before apply; "Edit fields" mode gives the same flow without a key; `POST /api/extract`, `POST …/changes/draft` | Should (Edit fields), Could (Email) |
+| FR-25 | "Explain" on a finding: runs `explain_finding`; cited answer with a key, fixed-template answer without | Should |
+| FR-26 | Ask evaluation (§10.5): `fixtures/ask_eval.json`, `python -m shipset evaluate --ask [--live]`, fake-model tests in `pytest`, recorded live result | Should |
+| FR-27 | `docs/mcp.md` and `docs/queries.cypher` list the template queries so an agent over MCP can ask the same questions with no Shipset code | Should |
 
-### FR-17 constraints
+### FR-17 to FR-27 constraints
 
-- **Optional extra.** Installed with `pip install -r requirements-ask.txt`; nothing else imports it. Without the extra or without a key, `ask` exits 2 with one line saying what to install and which variable to set. Every other command and the web page work unchanged.
-- **Key handling.** Read from an environment variable only; `.env.example` documents the name; `.env` is git-ignored; the key is never logged or written to the store.
-- **Provider and model** are stated in the README with where to enter the key, as the contest rules require (https://relate.devpost.com/rules). Provider choice is made in the work package, after the compatibility check.
-- **Read-only.** `ask` starts or connects to `relate serve -d data/store --bolt <port> --read-only` on loopback and can never write.
-- **Grounded output.** The answer is shown together with the Cypher and the rows it came from. If the generated Cypher fails or returns nothing, say so; do not answer from the model alone.
-- **Unverified premise.** That `neo4j-graphrag` runs against `relate serve` unmodified comes from the v1.4.0 release notes (https://github.com/relatedb/relate/releases) and has not been run here. The work package starts with a one-hour compatibility check; if it fails, the fallback is a small text-to-Cypher call over the schema from `get_schema`, or the feature is cut.
-- **Video.** If `ask` ships, it must be shown working in the demo video (contest rule for keyed features). If it is not in the video, remove it from the README.
+- **Optional extra.** The keyed parts are installed with `pip install -r requirements-ask.txt` (Python 3.10+). `ask.py` and `extract.py` are imported only inside the handlers that use them. Without the extra or without a key: the CLI exits 2 with one line saying what to install and which variable to set; the API returns 503 `ask_unavailable`; the page shows the unavailable state. Every other command, the deterministic Phase 7 features and the page work unchanged on Python 3.9.
+- **Key handling.** `ANTHROPIC_API_KEY` from the environment only; `.env.example` documents the name; `.env` is git-ignored; the key is never logged, returned by the API, written to the store, or passed to the Relate child process.
+- **Provider and model** are stated in the README with where to enter the key, as the contest rules require (https://relate.devpost.com/rules): Anthropic, `claude-haiku-5-5`, overridable with `SHIPSET_ASK_MODEL`.
+- **Read-only.** Templates run through `GraphStore.read`; `what_if` through a rolled-back transaction; generated Cypher through a validator, `EXPLAIN` and a `--read-only` Bolt server on loopback. Nothing a model produces is executed against the writable connection.
+- **Grounded output.** Every answer is shown with its Cypher and rows. No rows → no model call. Out of scope → a fixed sentence. Every sentence of a model answer must carry at least one citation; a sentence without one is shown greyed with "not cited".
+- **Human in the loop.** `extract` only proposes. A change is written only by the clerk's Apply click through the existing change endpoint.
+- **Premise verified.** `neo4j-graphrag` 1.24.0 ran against `relate serve --bolt --read-only` on 2026-12-04 (live answers recorded in the README). Schema discovery through APOC does not work on Relate, so the schema is passed explicitly.
+- **Video.** Keyed features must be shown working in the demo video (contest rule). Any keyed feature not in the video is removed from the README before submission.
 
 ## 9. Non-functional requirements
 
@@ -423,6 +602,10 @@ Header: shipment tabs with open-finding counts, engine version, actions. Below i
 | NFR-8 Explainability | Every finding carries the Cypher that produced it and the path; no generated text beyond fixed templates | Review |
 | NFR-9 Maintainability | `ruff check` clean; modules follow §7.2 boundaries; public functions have docstrings | CI-style script |
 | NFR-10 Version pinning | Relate 1.5.0 stated in README and `requirements.txt`; a startup check warns on a different engine version | Test |
+| NFR-11 Ask safety | Zero writes from ask, tools, preview and extract; key never in logs, responses or the store | Test: `graph.json` byte-identical after the full ask evaluation and after 3 previews; log scan for the key |
+| NFR-12 Ask latency | Template tool without a model under 200 ms; preview under 500 ms; keyed template answer under 4 s median; fallback answer under 10 s median | Timers in `evaluate --ask` |
+| NFR-13 Ask cost | At most 2 model calls on the template route and 5 on the fallback route; usage shown per answer; the whole live evaluation under US$0.10 | `evaluate --ask --live` report |
+| NFR-14 No key, no regression | With no extra installed, the full test suite, the page and every deterministic Phase 7 feature pass on Python 3.9 | Fresh-clone script |
 
 ## 10. Evaluation
 
@@ -451,11 +634,27 @@ For each scenario change, run full-text search for the old value. Report: docume
 
 | Criterion | Evidence to point at |
 |---|---|
-| Relate and connected context (30) | C1 path query; transactions; committed store; `docs/queries.cypher`; MCP section |
-| Functionality (25) | Evaluation table; change flow in the video |
-| Usefulness (20) | README problem statement with cited costs |
-| Documentation (15) | Template sections; fresh-clone script; pinned version |
-| Creativity (10) | Domain; raw-versus-norm lineage |
+| Relate and connected context (30) | C1 path query; transactions; committed store; `docs/queries.cypher`; MCP section; what-if by transaction rollback; Ask over `relate serve` Bolt; citations that are graph node keys |
+| Functionality (25) | Evaluation table; change flow in the video; ask evaluation table |
+| Usefulness (20) | README problem statement with cited costs; readiness light with the ICC range; re-issue request text; email → change |
+| Documentation (15) | Template sections; fresh-clone script; pinned version; ask evaluation method |
+| Creativity (10) | Domain; raw-versus-norm lineage; answers that light up their own evidence on the cards; preview of a change before it exists |
+
+### 10.5 Ask evaluation (Phase 7)
+
+`fixtures/ask_eval.json` holds at least 24 questions written against the fixture store, each `{id, question, ref, kind: "template" | "fallback" | "out_of_scope" | "no_rows", expect: {tool?, arguments?, keys_any?: [...], keys_all?: [...], answer_has?: [...]}}`. At least 12 template, 6 fallback (questions no template covers, such as "Which shipments use vessel X?" or "How many line items does SHP-004's packing list have?"), 4 out of scope ("What is the freight rate?", "Write me a poem"), 2 that must return no rows.
+
+| Metric | Definition | Target |
+|---|---|---|
+| Route accuracy | Template questions routed to the expected tool with the expected arguments | ≥ 95% |
+| Execution accuracy | Rows contain the expected node keys (`keys_all`, or one of `keys_any`) | ≥ 95% template, ≥ 80% fallback, ≥ 90% overall |
+| Citation coverage | Answer sentences with at least one citation; every cited key appears in the rows | 100% / 100% |
+| Answer grounding | Every identifier and number in the answer text appears in the rows | ≥ 95% |
+| Refusal | Out-of-scope questions get `out_of_scope`; no-rows questions get `no_rows`, with no model answer | 100% |
+| Writes | `graph.json` byte-identical before and after | 0 writes |
+| Cost and latency | Total tokens, cost, median latency per route | Reported |
+
+**Baseline:** the v1 `ask` (text-to-Cypher only, no templates, no repair, no citations) on the same set, run once and recorded. **Modes:** `evaluate --ask` uses a scripted fake model (deterministic, in `pytest`); `evaluate --ask --live` uses the real key, is run by the owner, and its table goes into `research/ask-and-insight.md` and the README.
 
 ## 11. Acceptance criteria for the whole product
 
@@ -467,6 +666,10 @@ For each scenario change, run full-text search for the old value. Report: docume
 6. `pytest` passes; `ruff check` is clean.
 7. The README follows the official template and states mode, reason, model, setup, data location, "no API key", AI assistance and what was built in the contest period.
 8. No real company or personal data anywhere in the repo.
+9. With no key: the readiness lights show SHP-003 and SHP-005 red and the rest green; Preview impact on the SHP-001 scenario shows five stale values in amber and leaves `graph.json` unchanged; the Re-issue tab after the real change lists five documents and copies a request text; a suggestion chip answers with highlighted rows.
+10. With a key: "Why is the draft B/L seal number wrong?" after the SHP-001 change returns a cited answer in under 4 s whose citations light up the stale row and its source on the cards.
+11. With a key: pasting `fixtures/emails/SHP-001.seal.txt` proposes `seal_no → RS47882505` with its quote; preview, then apply, ends in the same state as the Document mode.
+12. `python -m shipset evaluate --ask --live` meets the §10.5 targets and is recorded.
 
 ## 12. Risks
 
@@ -478,3 +681,11 @@ For each scenario change, run full-text search for the old value. Report: docume
 | Graph view cluttered | Medium | Default view hides superseded values and lines; path highlight dims the rest |
 | Domain realism questioned | Low | Field names from DCSA vocabulary; conflict rule from UCP 600 14(d) |
 | Time | High | Phases 4 "Should" items are cut first; fallback is RelDiff, decided at end of Phase 1 |
+| Phase 7 overruns the Dec 11 submission | Medium | Waves (PLAN Phase 7) land deterministic features first, each wave is shippable; keyed parts last. Nothing is dropped from the spec: an unfinished item is hidden behind its unavailable state and listed as "in progress" in the README, never shipped broken |
+| Judges have no key | High | Every deterministic feature is the default path; chips work without a key; the video shows the keyed parts |
+| Model routes to the wrong tool | Medium | Enums and strict schemas; route accuracy measured (§10.5); evidence and Cypher always shown |
+| Generated Cypher writes or loops | Low | Validator, `EXPLAIN`, `--read-only` Bolt, LIMIT injected when missing, 3-repair cap, 20 s timeout |
+| API behaviour differs from the docs | Medium | Every API behaviour in §7.10–§7.12 was run live (`research/ask-and-insight.md`); a WP re-runs the probe first |
+| `relate serve` child left running on Windows | Medium | Started once, stopped in the FastAPI lifespan handler and by `atexit`; free port chosen at start |
+| Dry-run leaks a write | Low | Always-rollback path tested with a byte comparison of `graph.json`; no flush on that path |
+| Demo latency or network failure during recording | Medium | Record keyed shots separately; deterministic chips cover the same story without a network |
