@@ -45,9 +45,8 @@ def test_rebuild_refuses_any_other_path(tmp_path):
     assert (victim / "keep.txt").exists()
 
 
-def test_only_diff_is_unimplemented(capsys):
-    assert main(["diff"]) == 2
-    assert "not implemented yet (see docs/PLAN.md)" in capsys.readouterr().err
+def test_diff_dispatches_to_the_cli_handler():
+    assert build_parser().parse_args(["diff"]).func is cli.cmd_diff
 
 
 def test_serve_options():

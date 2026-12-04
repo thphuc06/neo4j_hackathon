@@ -16,6 +16,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from shipset.checks import persist_findings, run_checks
+from shipset.diff import DiffError, render_store_diff
 from shipset.evaluate import format_table, render_text, run_evaluation
 from shipset.generate import generate_fixtures
 from shipset.ingest import ingest_fixtures
@@ -23,7 +24,6 @@ from shipset.models import SEVERITY_ERROR
 from shipset.store import GraphStore, engine_version_warning
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-NOT_IMPLEMENTED_MESSAGE = "not implemented yet (see docs/PLAN.md)"
 HOST = "127.0.0.1"  # loopback only (NFR-6)
 DEFAULT_PORT = 8000
 COUNT_NODES = "MATCH (n) RETURN count(n) AS n"
@@ -203,9 +203,14 @@ def cmd_serve(args: argparse.Namespace) -> int:
     return 0
 
 
-def _not_implemented(args: argparse.Namespace) -> int:
-    print(NOT_IMPLEMENTED_MESSAGE, file=sys.stderr)
-    return 2
+def cmd_diff(args: argparse.Namespace) -> int:
+    """Show a unified diff of the working graph snapshot against Git HEAD (FR-9)."""
+    try:
+        print(render_store_diff(REPO_ROOT))
+    except DiffError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -233,8 +238,8 @@ def build_parser() -> argparse.ArgumentParser:
     serve.add_argument("--port", type=int, default=DEFAULT_PORT)
     serve.add_argument("--no-browser", action="store_true", help="do not open a browser tab")
     serve.set_defaults(func=cmd_serve)
-    sub.add_parser("diff", help="readable before/after of graph.json against git").set_defaults(
-        func=_not_implemented
+    sub.add_parser("diff", help="compare graph.json with the last Git commit").set_defaults(
+        func=cmd_diff
     )
     return parser
 
