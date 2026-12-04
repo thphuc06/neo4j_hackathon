@@ -45,6 +45,24 @@ Optional, with your own coding agent:
 
 TODO: three example questions for the MCP agent (FR-14). `serve` currently needs `python -m shipset build` first.
 
+## Text-search comparison
+
+`python -m shipset evaluate` runs each fixture change and compares lineage with full-text
+search before corrections. Search uses the longest token from the old source value and
+counts the current matching documents for that shipment and field.
+
+| Shipment | Changed field | Search term | Stale documents in graph | Stale documents found by search | Missed by search |
+|---|---|---|---:|---:|---|
+| SHP-001 | Seal number | `RS19252914` | 5 | 5 | — |
+| SHP-002 | Vessel | `INDIGO` | 4 | 4 | — |
+| SHP-002 | Voyage | `V685E` | 3 | 3 | — |
+| SHP-004 | Gross weight | `15415` | 4 | 1 | Draft bill of lading, packing list, shipping instruction |
+| SHP-004 | Net weight | `14300` | 4 | 2 | Packing list, shipping instruction |
+| SHP-004 | Carton count | `1140` | 4 | 2 | Draft bill of lading, packing list |
+
+Search returns the matching raw values. Each graph finding identifies the authoritative
+source and the replacement value through the document's lineage.
+
 ## Where the data lives
 `data/store/` (Relate directory store, committed). Source fixtures are in `fixtures/`.
 All data is synthetic.

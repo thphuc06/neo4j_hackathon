@@ -24,7 +24,7 @@ from shipset.cli import COUNT_NODES, fixtures_path, persist_all_findings, rebuil
 from shipset.ingest import ingest_fixtures
 from shipset.models import CHECK_NAMES, FINDING_OPEN, Finding
 from shipset.parse import parse_with_warnings
-from shipset.search import SEARCH_VALUES, search_values
+from shipset.search import SEARCH_VALUES, search_documents
 from shipset.store import EXPECTED_RELATE, GraphStore, engine_version, engine_version_warning
 from shipset.views import FINDING_PATHS, SHIPMENT_GRAPH, shipment_view
 
@@ -239,12 +239,10 @@ def create_app(store_path: str | Path) -> FastAPI:
         }
 
     @app.get("/api/search")
-    def search(request: Request, q: str = "") -> list[dict]:
-        return [
-            {"document": hit["key"].rsplit("/", 1)[0], "field": hit["field"], "raw": hit["raw"]}
-            for hit in search_values(store_of(request), q)
-            if hit["current"]
-        ]
+    def search(
+        request: Request, q: str = "", shipment: str | None = None, field: str | None = None
+    ) -> list[dict]:
+        return search_documents(store_of(request), q, shipment=shipment, field=field)
 
     @app.post("/api/reset")
     def reset(request: Request) -> dict:

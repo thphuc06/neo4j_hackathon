@@ -11,6 +11,7 @@ import {
   showFindingPath,
 } from './graph.js';
 import { animateRipple } from './ripple.js';
+import { clearSearchComparison, showSearchComparison } from './search.js';
 
 const $ = id => document.getElementById(id);
 const picker = $('shipment-select');
@@ -87,6 +88,7 @@ function showDefaultDetail() {
 }
 
 function selectFinding(finding) {
+  $('search-comparison')?.removeAttribute('open');
   showFindingPath(cy, finding);
   for (const button of $('findings').querySelectorAll('button')) {
     button.setAttribute('aria-pressed', String(button.dataset.key === finding.key));
@@ -215,6 +217,7 @@ async function refresh(ref, reloadShipments = false) {
   renderPicker();
   renderGraph(cy, graph);
   renderFindings();
+  clearSearchComparison();
   showDefaultDetail();
   showEmpty(!selectedRef ? 'No shipments yet' : '', 'Run python -m shipset build to load the demo fixtures.');
 }
@@ -275,6 +278,7 @@ function submitChange(event) {
     } else if (newFindings.length) {
       selectFinding(newFindings[0]);
     }
+    await showSearchComparison(detail, result);
   }, error => showStatus(error.message, true, dialog.open ? 'change-error' : 'action-status'));
 }
 

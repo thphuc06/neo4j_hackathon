@@ -179,6 +179,9 @@ button:disabled { cursor: default; opacity: .48; }
 .detail summary { cursor: pointer; font-weight: 700; }
 .detail pre { margin: 8px 0 0; padding: 8px; max-height: 270px; overflow: auto; border-radius: 5px; background: var(--navy); color: #e4f4ff; font: 11px/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; }
 .detail .corrected { color: var(--teal); }
+#search-comparison table { width: 100%; border-collapse: collapse; font-size: 12px; }
+#search-comparison th, #search-comparison td { padding: 4px 5px; text-align: left; border-bottom: 1px solid var(--border); }
+#search-comparison thead { background: var(--surface); }
 .corrected-lines { padding: 9px 10px 9px 25px; margin: 12px 0; border-radius: 6px; background: var(--surface); }
 .corrected-lines li + li { margin-top: 4px; }
 

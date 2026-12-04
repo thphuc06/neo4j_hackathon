@@ -37,3 +37,20 @@ def search_values(reader: Reader, term: str, limit: int = DEFAULT_LIMIT) -> list
     if not term:
         return []
     return reader.read(SEARCH_VALUES, {"q": term, "limit": int(limit)})
+
+
+def search_documents(
+    reader: Reader, term: str, *, shipment: str | None = None, field: str | None = None
+) -> list[dict]:
+    """Project current full-text hits, optionally scoped to a shipment and field."""
+    documents = []
+    # Filter after the index limit so the comparison uses the same candidates as evaluation.
+    for hit in search_values(reader, term):
+        document = hit["key"].rsplit("/", 1)[0]
+        if (
+            hit["current"]
+            and (shipment is None or document.startswith(f"{shipment}/"))
+            and (field is None or hit["field"] == field)
+        ):
+            documents.append({"document": document, "field": hit["field"], "raw": hit["raw"]})
+    return documents

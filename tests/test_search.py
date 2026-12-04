@@ -5,7 +5,9 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from fastapi.testclient import TestClient
 
+from shipset.api import create_app
 from shipset.ingest import ingest_fixtures
 from shipset.search import search_values
 from shipset.store import GraphStore
@@ -77,3 +79,51 @@ def test_limit_caps_the_hits(built):
 
 def test_a_blank_term_finds_nothing(built):
     assert search_values(built, "  ") == []
+
+
+@pytest.fixture
+def client(tmp_path):
+    """Serve a disposable store through the in-process API test client."""
+    path = tmp_path / "store"
+    with GraphStore(str(path)) as store:
+        store.apply_schema()
+        ingest_fixtures(store, FIXTURES)
+    with TestClient(create_app(path)) as test_client:
+        yield test_client
+
+
+def test_api_search_scopes_current_hits_by_shipment_and_field(client):
+    broad = client.get("/api/search", params={"q": "kgs"})
+    assert broad.status_code == 200
+    params = {"q": "kgs", "shipment": "SHP-004", "field": "gross_weight_kg"}
+    scoped = client.get("/api/search", params=params)
+    assert scoped.status_code == 200
+    assert scoped.json() == [
+        hit
+        for hit in broad.json()
+        if hit["document"].startswith("SHP-004/") and hit["field"] == "gross_weight_kg"
+    ]
+    assert 0 < len(scoped.json()) < len(broad.json())
+
+
+def test_api_search_keeps_stale_current_copies_and_excludes_the_superseded_source(client):
+    ref = "SHP-001"
+    path = f"/api/shipments/{ref}"
+    params = {"q": "RS19252914", "shipment": ref, "field": "seal_no"}
+    before = client.get("/api/search", params=params).json()
+    assert len(before) == 6
+    scenario = client.get(f"{path}/scenario")
+    change = client.post(f"{path}/changes", json=scenario.json())
+    assert change.status_code == 200
+
+    after = client.get("/api/search", params=params)
+    assert after.status_code == 200
+    source = f"{ref}/container_seal_notice"
+    assert {hit["document"] for hit in after.json()} == {
+        hit["document"] for hit in before if hit["document"] != source
+    }
+    assert {hit["document"] for hit in after.json()} == {
+        f"{ref}/{finding['document_type']}"
+        for finding in change.json()["new_findings"]
+        if finding["check"] == "C1"
+    }
