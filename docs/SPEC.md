@@ -65,7 +65,7 @@ Everything in this table was run on Windows 11 with Relate 1.5.0 and Python 3.13
 | Graph store | Relate, directory store, JSON codec | 1.5.0 (pinned) | Apache-2.0 | Required by the contest; mode justified in §7.1 |
 | Language | Python | 3.9+ (developed on 3.13) | — | `relate-db` minimum |
 | Engine binding | `relate-db` | 1.5.0 | Apache-2.0 | In-process, no server |
-| Web server | FastAPI + Uvicorn | 0.165.x / 0.55.x | MIT / BSD-3 | Small, typed, testable |
+| Web server | FastAPI + Uvicorn | Python-version-dependent pins in `requirements.txt` | MIT / BSD-3 | Small, typed, testable |
 | Graph view | Cytoscape.js, vendored in `web/vendor/` | 3.35.0 | MIT | Maps one-to-one onto Cypher nodes and relationships; works offline |
 | Front end | One HTML page, plain JavaScript modules, no build step | — | — | Nothing for judges to compile |
 | Tests | pytest | current | MIT | — |
@@ -444,7 +444,7 @@ For each scenario change, run full-text search for the old value. Report: docume
 
 ### 10.3 Reproducibility
 
-`scripts/fresh_clone_check.ps1` clones the repo into a temp folder, creates a venv, installs, runs `relate -d data/store --read-only` with one query, runs `build`, `check`, the test suite, and starts and probes the server.
+`scripts/fresh_clone_check.ps1` and `scripts/fresh_clone_check.sh` clone into a temporary folder, install runtime dependencies, query and serve the committed store before building, then install development dependencies, build twice, check findings, evaluate, run pytest and Ruff, and verify a clean checkout.
 
 ### 10.4 Rubric self-check (before submission)
 

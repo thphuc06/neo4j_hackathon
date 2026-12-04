@@ -133,35 +133,32 @@ Developed with Claude Code: research, code and documentation drafts, reviewed by
 MIT
 ```
 
-## Demo video script (1:55)
+## Demo video script (1:58)
 
-| Time | Screen | Narration |
+Record at 1280×720. Prepare the optional API key in the environment before recording; keep secrets off screen. Reset the demo before filming. The owner records, uploads and submits.
+
+| Time | Screen and action | Narration |
 |---|---|---|
-| 0:00–0:10 | Title card, then a bill of lading with one wrong seal number circled | "One wrong seal number on a bill of lading means an amendment fee and a container that waits. The same fact lives in five documents." |
-| 0:10–0:25 | Terminal: `pip install`, `python -m shipset serve`; browser opens | "Shipset keeps a shipment's documents as a graph in Relate, an embedded graph database. Two commands, no API key." |
-| 0:25–0:45 | Graph of one shipment, all green; hover a value to show its `DERIVED_FROM` chain | "Each document states values. Each value points to where it was copied from, back to the booking." |
-| 0:45–1:10 | Paste a new container/seal notice; ripple; five documents turn red; findings list | "The depot sends a new seal number. One path query finds every document still carrying the old one, and shows why." |
-| 1:10–1:25 | Side panel: text search for the old seal number | "Plain search finds the same documents, but not which is the authority or what the value should be. The relationships do." |
-| 1:25–1:40 | Click "apply"; all green; terminal `git diff data/store` | "The correction is one transaction. The store is a folder in the repo, so the change is a readable diff." |
-| 1:40–1:50 | Coding agent over MCP: "Is the draft B/L consistent with the shipping instruction?" and its answer | "Any agent can ask the same store through Relate's MCP server." |
-| 1:50–1:55 | Repo URL, "Built with Relate" in plain text | "Shipset. Context, connected." |
+| 0:00–0:12 | Title, SHP-001 graph | "A changed shipment detail can leave several documents out of date. Shipset traces each statement back to its source." |
+| 0:12–0:22 | Show the two README setup commands and running page | "The committed Relate store runs locally with two commands and no API key for the core." |
+| 0:22–0:42 | Select SHP-001; click Receive change and accept the prefilled notice | "A new seal notice arrives. The graph follows lineage and shows the ripple to stale documents." |
+| 0:42–1:02 | Open comparison, then select a C1 finding to show its path and evidence | "Each finding shows the source, the stale statement and the replacement. Search can find text, but does not identify authority." |
+| 1:02–1:16 | Apply corrections; show green state | "Corrections update the affected documents while retaining their history." |
+| 1:16–1:28 | PowerShell: `python -m shipset diff \| Select-String '^[-+]SHP-001/.*/seal_no'` | "The logical diff shows old and new seal values." |
+| 1:28–1:49 | With key already loaded, run `python -m shipset ask "Which open findings are associated with SHP-003?"`; show Cypher, rows and answer | "Optional Claude Haiku 5.5 translates a question into a read-only query. Here are the two findings and their evidence." |
+| 1:49–1:58 | Repo and MCP guide | "Explore the same graph through Relate's read-only MCP server. Shipset connects the evidence." |
 
-Rules to respect while recording: own footage only, no third-party music or images, no modified Relate logo, no implied Neo4j endorsement (https://relate.devpost.com/rules).
+Use only owned or permitted visuals and audio; follow the [official rules](https://relate.devpost.com/rules). If the keyed shot cannot be included, remove the optional ask feature from the README as required by SPEC FR-17 before submission.
 
 ## Submission checklist
 
-- [ ] Repo public at https://github.com/thphuc06/neo4j_hackathon, first commit dated in the Contest Period
-- [ ] GitHub topic `relate` (required); `relate-neo4j-hackathon` and `relatedb` (recommended)
-- [ ] `data/store/` committed and opens with the pinned Relate version
-- [ ] README follows the template: mode, why, what the graph models, setup and run, where the data lives
-- [ ] README states "no API key needed"
-- [ ] Open-source licence file (MIT)
-- [ ] AI-assistance disclosure and list of third-party tools in README and in the Devpost form
-- [ ] Devpost "Which Relate mode" field set to Directory
-- [ ] Video up to 2 minutes, viewable without login
-- [ ] Fresh clone tested on a second machine or clean folder
-- [ ] Repo stays public and tagged through Dec 17
-- [ ] No real company names, documents or personal data anywhere in the repo
+- [x] Repository public at https://github.com/thphuc06/neo4j_hackathon; first commit `c875074` dated December 4, 2026.
+- [ ] Owner: add required GitHub topic `relate` (currently absent); add recommended `relate-neo4j-hackathon` and `relatedb`.
+- [ ] Complete Gate 5 review, commit and push the final reviewed candidate; verify the public clone, committed store and README.
+- [ ] Owner: record the full working flow including optional keyed `ask`, upload a video no longer than two minutes, and verify it is viewable without login.
+- [ ] Owner: complete Devpost form, select Directory mode, disclose AI assistance and third-party tools, and submit by the evening of December 11 Vietnam time (deadline 09:00 December 12).
+- [ ] Reopen repository and video in a private window; keep the repository public and tagged through December 17.
+- [ ] Confirm no secrets or real personal data appear in the submission or recording.
 
 ## Open questions for the organizers
 

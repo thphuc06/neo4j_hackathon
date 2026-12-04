@@ -137,3 +137,8 @@ Details worth keeping:
   SHP-001, and the two open findings for SHP-003. The final findings query used `ABOUT` for
   the affected value; joining `EVIDENCE` as well can multiply a finding's rows. All eight
   production store file hashes matched before and after the live checks.
+
+## 2026-12-04 Phase 5 verification
+
+- Fresh-clone checks passed on Windows CPython 3.9.25, 3.10.20, 3.11.15, 3.12.13 and 3.13.13 against temporary candidate `8d21ad`; its only difference from accepted local commit `6b2c5f6` was a trailing blank line. Git Bash on Windows passed with 3.13. The public GitHub revision `21a8669` passed a full fresh-clone run. Linux and macOS have not been physically verified.
+- WP5B evaluation returned 4 of 4 errors, zero false positives, three exact stale sets, and zero open findings after each correction. Full pytest and Ruff passed; pytest emitted a Starlette deprecation warning. The evaluation operates on a temporary copy.
