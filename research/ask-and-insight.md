@@ -225,4 +225,19 @@ What the first two runs showed, and the fix for each:
 | "four documents" for a five-document list | Rule 1 asked for at most four sentences | At most five sentences; name every listed item and give the count |
 | A fallback answer stopped mid-word | `stop_reason: max_tokens`: the response held a thinking block of about 1,000 tokens although `thinking` was disabled, because the row's value sat in a block with no number (the shipment key was the primary) | `row_primary_key` picks the most specific key (a value key with `@`); `max_tokens` = 2048; a `max_tokens` stop is never shown (fixed answer or `error` with a notice) |
 
-Still open, for 7D to measure: `trace_value` answers sometimes run a cited restatement onto the sentence before it without a full stop; warm latency is 2.6–8.8 s, above NFR-12's 4 s, mostly answer-call output (the trace answer spent 1,578 output tokens).
+Still open, for 7D to measure (now on Sonnet 5.5, see §11): `trace_value` answers sometimes run a cited restatement onto the sentence before it without a full stop; warm latency is 2.6–8.8 s, above NFR-12's 4 s, mostly answer-call output (the trace answer spent 1,578 output tokens).
+
+## 11. Probe: Sonnet 5.5 agent loop (Ask v3 design, 2026-12-04)
+
+Owner's decision: Ask becomes an agent (the model plans and calls tools; code keeps only the guards) and the model is `claude-sonnet-5-5`. Probe with `anthropic` 2.17.0, two strict tools (`readiness`, `reissue_list`), fake rows, `thinking: {"type": "between_tools"}`, effort low, `tool_choice` auto, a 1,424-token cached system prompt. Question: "Which of SHP-001, SHP-003 and SHP-005 are blocked, and what has to be re-issued for each blocked one?"
+
+| Turn | What came back | ms | Tokens in / out / cache read |
+|---|---|---|---|
+| 0 | one text block (the plan), then six `tool_use` blocks in the same turn: `readiness` and `reissue_list` for each of the three refs | 3736 | 119 / 332 / 1424 |
+| 1 | thirteen text blocks; each fact cited with `search_result_location` whose `source` is the node key we sent inside the `tool_result`'s `search_result` blocks | 4736 | 1474 / 360 / 2214 |
+
+- `search_result` blocks inside `tool_result` content give citations on the final answer, so the agent needs no separate answer call: a one-tool question is two model calls, as in router mode.
+- `thinking: {"type": "between_tools"}` was accepted and returned no thinking blocks at effort low. `{"type": "disabled"}` returns 400 on Sonnet 5.5; forced `tool_choice` returns 400 (API docs), so `auto` with strict tools.
+- Streaming (`client.messages.stream`): the first event came after 1.1–1.6 s; block starts were `text`, then `tool_use`.
+- The answer used Markdown (bold, bullet lists) and two connective sentences without a citation; the agent system prompt asks for plain sentences.
+- Cost of the probe: about 3,600 input, 700 output and 3,600 cache-read tokens, under US$0.02.

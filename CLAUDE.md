@@ -6,7 +6,7 @@ Shipset is an entry for the Relate by Neo4j Hackathon. Read `docs/SPEC.md` befor
 
 - Edit only the files your work package owns. Report anything you need changed elsewhere.
 - Data contracts in `docs/SPEC.md` §7.5 are fixed. Change the SPEC first, with the owner's agreement.
-- No LLM, embedding model, API key or network call in the application. The only exceptions are the optional `shipset/ask.py` and `shipset/extract.py` (SPEC FR-17 to FR-27). They may be imported only inside the `ask`/`extract` handlers of `api.py` and `cli.py`; no other module imports them, and the app, the tests and every deterministic Phase 7 feature (`insights.py`, `ask_tools.py`) work with no key and no extra installed.
+- No LLM, embedding model, API key or network call in the application. The only exceptions are the optional `shipset/ask.py`, `shipset/ask_agent.py` and `shipset/extract.py` (SPEC FR-17 to FR-27). `ask.py` and `extract.py` may be imported only inside the `ask`/`extract` handlers of `api.py` and `cli.py` (and by `ask_eval.py` inside its live path); `ask_agent.py` only by `ask.py`; no other module imports them, and the app, the tests and every deterministic Phase 7 feature (`insights.py`, `ask_tools.py`) work with no key and no extra installed.
 - Phase 7 (SPEC §7.10–§7.12, PLAN Phase 7): read `research/ask-and-insight.md` first. Do not shrink or replace a feature; report blockers with evidence.
 - All data is synthetic. Never add a real company name, document or person.
 - Do not commit or push unless the owner asks.
@@ -40,12 +40,14 @@ These were run on this machine. Trust them over memory and over the bundled skil
 
 Try any Cypher construct not listed here in a scratch store first, and record what you learn in `docs/relate-notes.md`.
 
-## Claude API: verified behaviour (anthropic 2.17.0, `claude-haiku-5-5`, 2026-12-04)
+## Claude API: verified behaviour (anthropic 2.17.0, `claude-haiku-5-5` and `claude-sonnet-5-5`, 2026-12-04)
 
 - `search_result` content blocks with `citations: {"enabled": true}` come back as text blocks whose citations have `type == "search_result_location"` and `.source` equal to the `source` we sent. Send graph node keys as `source`.
 - Citations cannot be combined with `output_config.format` (400). Never send cited text back in a user turn.
 - Strict tools: `"strict": true` with `additionalProperties: false` and full `required`; use `tool_choice` auto. Forced choice is model-dependent.
 - Effort: `output_config={"effort": "low"}`. Prompt caching needs a static prefix of at least 512 tokens on Haiku 5.5.
+- Default model is `claude-sonnet-5-5` (owner's choice, 2026-12-04). On Sonnet 5.5: `thinking: {"type": "disabled"}` and forced `tool_choice` return 400; send `{"type": "between_tools"}` (thinking off) and `tool_choice` auto. Use `ask.thinking_for(model)`; never hard-code a thinking setting.
+- `search_result` blocks inside `tool_result` content are cited in the final answer like top-level ones (Sonnet 5.5, verified). Parallel tool calls arrive as several `tool_use` blocks in one turn; answer each with a `tool_result` in one user message. Append assistant turns unchanged (thinking blocks included); never edit earlier turns.
 - Tests never call the real API: inject a fake client. Live runs use the owner's `ANTHROPIC_API_KEY` from the environment and never print it.
 
 ## Conventions

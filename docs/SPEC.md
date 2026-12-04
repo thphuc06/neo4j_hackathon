@@ -74,7 +74,7 @@ Everything in this table was run on Windows 11 with Relate 1.5.0 and Python 3.13
 | Lint/format | ruff | current | MIT | — |
 | CLI for judges | `relate` binary | 1.5.0 | Apache-2.0 | Explore the committed store |
 | Optional: LLM SDK | `anthropic` | 2.17.0 (`requirements-ask.txt`) | MIT | Strict tool use, structured outputs, `search_result` citations, prompt caching (§7.10) |
-| Optional: model | Claude Haiku 5.5, `claude-haiku-5-5` | — | — | Cheapest current model ($0.10 / $0.50 per MTok); accepts forced `tool_choice`; low latency for a live demo |
+| Optional: model | Claude Sonnet 5.5, `claude-sonnet-5-5` (any model via `SHIPSET_ASK_MODEL`, e.g. `claude-haiku-5-5`) | — | — | Plans multi-step questions and calls tools in parallel (verified 2026-12-04: six parallel tool calls in one turn, citations from `search_result` blocks in `tool_result`); $2 / $10 per MTok, cache reads $0.10. Owner's choice, 2026-12-04 |
 | Optional: text-to-Cypher | `neo4j-graphrag` `Text2CypherRetriever` | 1.24.0 | Apache-2.0 | Fallback route only, over read-only Bolt (§7.10) |
 | Optional: Bolt driver | `neo4j` | 6.4.1 | Apache-2.0 | Connects to `relate serve --bolt --read-only` |
 
@@ -207,11 +207,12 @@ relate serve -d data/store --mcp stdio --read-only   (agent, no code of ours)
 | `cli.py` | Command line | all above |
 | `insights.py` (Phase 7) | Readiness, re-issue list, what-if preview, replacement document from current values. No model | store, change, generate, checks |
 | `ask_tools.py` (Phase 7) | Template catalogue: named read-only Cypher + JSON schema per tool; runs a tool against `GraphStore` and returns rows with node keys. No model | store |
-| `ask.py` (optional) | Router, text-to-Cypher fallback with repair loop, cited answer, Bolt reader | ask_tools, `anthropic`, `neo4j`, `neo4j-graphrag` |
+| `ask.py` (optional) | `AskEngine`: agent mode (default, §7.10.2) and router mode (v2: router, text-to-Cypher fallback with repair loop, cited answer); Bolt reader | ask_tools, ask_agent, `anthropic`, `neo4j`, `neo4j-graphrag` |
+| `ask_agent.py` (optional, Phase 7 wave 3) | The agent loop of §7.10.2: tool definitions for the agent, tool execution, steps, final cited answer. Imported only by `ask.py`; gets the client, store and reader from it | ask_tools, search, ask (helpers) |
 | `extract.py` (optional) | Supplier email → proposed field changes (structured output), validated against the graph | `anthropic`, store (read) |
 | `ask_eval.py` (Phase 7) | Ask evaluation over `fixtures/ask_eval.json` | ask_tools, ask |
 
-Import rule: no module imports `ask.py` or `extract.py` at module level. `api.py` and `cli.py` import them inside the handler that needs them and turn `ImportError` or a missing key into the "unavailable" response (§7.10).
+Import rule: no module imports `ask.py`, `ask_agent.py` or `extract.py` at module level (`ask.py` may import `ask_agent.py`). `api.py` and `cli.py` import them inside the handler that needs them and turn `ImportError` or a missing key into the "unavailable" response (§7.10).
 
 ### 7.3 Graph model
 
@@ -351,11 +352,20 @@ def suggestions(store, ref: str | None) -> list[dict]: ...    # [{text, tool, ar
 
 # ask.py (optional; imports anthropic, neo4j, neo4j_graphrag at module level)
 def status() -> dict: ...                       # {available, reason, model, provider}
+def thinking_for(model: str) -> dict | None: ...  # the "thinking off" setting for that model (§7.10.2)
 class AskEngine:
-    def __init__(self, store, store_path, *, client=None, model=None): ...  # client injectable for fakes
-    def ask(self, question: str, ref: str | None = None) -> dict: ...       # Ask JSON
+    def __init__(self, store, store_path, *, client=None, model=None,
+                 mode: str = "agent"): ...       # "agent" (§7.10.2) or "router" (v2); client injectable
+    def ask(self, question: str, ref: str | None = None, *, mode: str | None = None,
+            on_event=None) -> dict: ...          # Ask JSON; mode None = the engine's; on_event(dict)
+                                                 # gets each §7.10.3 event; its errors are ignored
     def restart_reader(self) -> None: ...       # after /api/reset
     def close(self) -> None: ...                # stops relate serve
+
+# ask_agent.py (optional; imported only by ask.py)
+def agent_tools(store) -> list[dict]: ...       # template tools + run_cypher + search_text + cannot_answer
+def run_agent(*, client, model, store, reader, question, ref, usage, on_event=None) -> dict: ...
+    # returns the agent part of Ask JSON: status, steps, rows, node_keys, path_keys, answer, notice?
 
 # extract.py (optional)
 def status() -> dict: ...
@@ -423,7 +433,8 @@ Either transaction fails as a whole. A failure leaves the store as it was.
 | `POST /api/shipments/{ref}/changes/draft` | Phase 7, no key. Body `{document_type, fields: {field: raw}, lines?: {"<no>": {cartons?, net_kg?, gross_kg?}}}`. Returns `{type, text}`: the replacement source document rendered from the current graph values with the given fields replaced (§7.11) |
 | `GET /api/ask/status` | Phase 7. `{available, reason, model, provider}`; `reason` is one of `ok`, `no_extra`, `no_key`, `no_relate_binary` |
 | `GET /api/ask/suggestions?ref=` | Phase 7, no key. Up to five suggested questions for the current state, each with the template it routes to (§7.10) |
-| `POST /api/ask` | Phase 7. Body `{question, ref?}`. Ask JSON (§7.10). 503 with `{error: "ask_unavailable", detail: reason}` when unavailable |
+| `POST /api/ask` | Phase 7. Body `{question, ref?, mode?}` (`mode`: `agent` default, or `router`). Ask JSON (§7.10). 503 with `{error: "ask_unavailable", detail: reason}` when unavailable |
+| `POST /api/ask/stream` | Phase 7 wave 3. Same body. `text/event-stream`: one `event: <type>` / `data: <json>` pair per §7.10.3 event as it happens, ending with `answer` (the full Ask JSON) or `error`. Same 400/404/503 rules as `/api/ask`, given before the stream starts |
 | `POST /api/tools/{name}` | Phase 7, no key. Runs one template tool with JSON arguments; returns Ask JSON with `route: "template"` and a fixed-template answer. Used by suggestion chips and "Explain" when no key is set |
 | `POST /api/extract` | Phase 7, optional key. Body `{ref, text}`. Extract JSON (§7.12). 503 when unavailable; 502 `bad_gateway` when the model call fails or returns output that does not fit the schema |
 | `GET /` | The web page |
@@ -455,6 +466,7 @@ Phase 7 additions (§7.10–§7.12 define the data behind them):
 - **Readiness light** on every shipment tab: green "Ready", amber "Review", red "Not ready", with the open-error count. The guidance bar starts with the readiness sentence. A small "Why it matters" link opens a one-paragraph note with the ICC range (§5) and the caveat that Shipset checks cross-document consistency, not a bank's examination.
 - **Right panel tabs:** Findings · Ask · Re-issue.
 - **Ask tab:** question box (Enter submits); up to five suggestion chips chosen from the current state; an answer card with the answer text and numbered citation chips after each cited sentence. Hovering a chip lifts that row on the cards; when the answer arrives, every cited row and the lineage between cited rows are highlighted with the existing highlight style and the rest dimmed. Under the answer: an evidence table (the rows), a collapsible Cypher block with a route badge ("Template · trace_value", or "Generated Cypher · 1 repair"), the repair attempts when there were any, and a footer badge "Claude Haiku 5.5 · your key · 1.2 s · 2,340 tokens". "Graph has no rows for this" and "Out of scope" are distinct, calm states with suggestions, never a model guess.
+- **Agent trace** (wave 3): the keyed Ask tab uses `/api/ask/stream` and shows the agent's work as it happens, above the answer card. It starts with a "Planning…" line, then the plan sentence. Each model turn is one row of step chips; calls made in the same turn sit side by side under a small "in parallel" label. Each chip shows the tool name and its main arguments (e.g. "readiness · SHP-003"), then the row count and time, with a status colour: ok, empty or error. A `run_cypher` chip opens its Cypher; an error chip shows the database's message, and the next chip shows the repair. Hovering or clicking a chip highlights that step's rows on the cards. The final answer card is the one above; its footer adds "N steps · M tool calls". With the stream, the first event appears within the first model call.
 - **Without a key** the Ask tab says what to set, and chips still work: they call the template tool directly and show the rows and a fixed-template answer, with the same highlight.
 - **Explain** button on the finding detail: runs `explain_finding` and shows the cited answer (or the fixed-template answer without a key) in the Ask tab.
 - **Re-issue tab:** one block per affected document, with version `vN → vN+1` and its fields `old → new` (struck-through old value, green new value); C3 and C4 items say what to check instead of a value. "Copy re-issue request" copies the fixed-template text to the clipboard. Updates after a change and empties after corrections.
@@ -464,6 +476,8 @@ Phase 7 additions (§7.10–§7.12 define the data behind them):
 ### 7.10 Ask engine (Phase 7, optional key)
 
 Goal: answer a clerk's question about the graph with an answer whose every claim points at a node on screen. Design rule from the research (§5): **templates first, generated Cypher only as a fallback, the database corrects the generator, the model never answers from memory.**
+
+Two modes share the tools, the reader, the citations and the guards. **Agent mode** (default since wave 3, §7.10.2) lets the model plan: it calls any number of tools, in parallel or one after another, reads their results and decides the next step, then answers with citations. **Router mode** (v2, below) makes one routing decision and runs a fixed pipeline; it stays for the evaluation's comparison (§10.5) and as `mode: "router"`. Code decides only what must hold every time (read-only, grounded, cited, within budget); the model decides how to answer.
 
 ```
 question ──► Router (Claude, strict tools) ──┬─► template tool ──► ask_tools.run (GraphStore, in-process) ─┐
@@ -475,6 +489,8 @@ question ──► Router (Claude, strict tools) ──┬─► template tool �
                                                           └─ some ─► Answer (Claude, search_result blocks,
                                                                      citations) ─► segments + cited keys
 ```
+
+**Router mode (v2).**
 
 **Router.** One Messages call. Tools: the eleven template tools (§7.10.1), `text_to_cypher {question}` and `cannot_answer {reason}`. Every tool has `"strict": true`, `additionalProperties: false`, all properties `required`, and enums for `ref` (shipment refs read from the store at start), `document_type` (§6.2) and `field` (§6.5), so arguments are grounded by construction. `tool_choice` is `{"type": "auto"}` (forced `{"type": "tool"}` was verified on Haiku 5.5 only; auto works on every model). A reply without a `tool_use` block counts as `cannot_answer`. The system prompt holds the domain glossary (what each document and field is, what "stale", "source", "copy" mean), one line per tool on when to use it, and the current shipment `ref` from the page when given. It carries `cache_control: {"type": "ephemeral"}` and is padded with the glossary to at least 512 tokens (Haiku 5.5 minimum cacheable prefix); the second call reports `usage.cache_read_input_tokens > 0`.
 
@@ -501,9 +517,11 @@ Every call sends `thinking: {"type": "disabled"}` and `output_config: {"effort":
  "cypher": "MATCH ...", "params": {}, "rows": [{}], "node_keys": ["..."], "path_keys": ["..."],
  "answer": {"text": "...", "segments": [{"text": "...", "cites": ["SHP-001/draft_bl/seal_no@1"]}]},
  "attempts": [{"cypher": "...", "outcome": "error | empty | ok", "feedback": "..."}],
- "model": "claude-haiku-5-5", "usage": {"input_tokens": 0, "output_tokens": 0, "cache_read_input_tokens": 0},
+ "model": "claude-sonnet-5-5", "usage": {"input_tokens": 0, "output_tokens": 0, "cache_read_input_tokens": 0},
  "elapsed_ms": 0}
 ```
+
+In agent mode `route` is `"agent"`, `tool` is the tool name when the agent used exactly one distinct tool and `null` otherwise, `cypher`/`params` are those of the last `run_cypher` step (or the only template step) and `null` otherwise, `rows` is every row of every step in order (each step also keeps its own), `node_keys` and `path_keys` are the unions over the steps, and `attempts` lists the `run_cypher` steps as `{cypher, outcome, feedback}`. Agent mode adds `"mode": "agent"` and `steps` (§7.10.2); router mode adds `"mode": "router"` and no `steps`.
 
 `answer.segments` without a key, or for `no_rows` / `out_of_scope`, hold one fixed-template sentence with `cites: []`.
 
@@ -530,6 +548,44 @@ Each tool is a module-level constant: name, one-line description for the router,
 | `readiness` | `ref` (or `"all"`) | Is it ready to present? | §7.11 readiness rows |
 | `compare_shipments` | `ref_a`, `ref_b`, `document_type` | How do two shipments differ? | fields whose norm differs |
 | `what_if` | `ref`, `document_type`, `field`, `new_raw` | What would go stale if this changed? | preview stale set (§7.11), `preview: true` |
+
+#### 7.10.2 Agent mode (Ask v3, default; `ask_agent.py`)
+
+One tool-use loop with the configured model (default `claude-sonnet-5-5`). The model plans, calls tools, reads the results and decides the next step; code runs the tools and enforces the guards. Verified live on Sonnet 5.5 (`research/ask-and-insight.md` §11): one turn of six parallel tool calls, then a cited answer.
+
+**Tools** (`agent_tools(store)`; every tool `"strict": true`, `additionalProperties: false`, all properties `required`, enums filled from the store as in §7.10.1):
+
+| Tool | Arguments | Runs |
+|---|---|---|
+| the eleven template tools | as §7.10.1 | `ask_tools.run_tool` in-process |
+| `run_cypher` | `cypher`, `purpose` (one line, shown on the step chip) | Agent-written Cypher: `validate_cypher` → `inject_limit` → `EXPLAIN` on the live Bolt reader (UNRECOGNIZED notices are errors) → run with the 20 s timeout. On a problem the tool result is `is_error: true` with the problem text; on zero rows it carries `empty_feedback` (direction hint and unknown literals). The model repairs by calling it again. No `neo4j-graphrag` in this mode |
+| `search_text` | `term`, `ref` (enum of refs or `"any"`) | `search.search_values` full-text over `Value.raw` (finds where a string is written) |
+| `cannot_answer` | `reason` | Ends the loop with `out_of_scope` |
+
+**System prompt** (static, `cache_control` ephemeral, at least 512 tokens): the glossary; the schema from `schema_from_store` and the examples from `example_texts` (for `run_cypher`); when to use which tool; how to plan ("say in one sentence what you will look up; call independent tools in the same turn; call a tool that needs an earlier result after it; aggregate with Cypher (`count`, `collect`, `sum`) or across tool results"); the answer rules of router mode (cite every claim, at most five sentences unless listing, name every listed item, plain sentences with no Markdown and no `name: value` lines, say plainly what the results do not show); "never answer from memory: if no tool can answer, call `cannot_answer`". The user turn holds the page ref sentence and the question.
+
+**Loop.** `tool_choice: {"type": "auto"}`; `thinking: thinking_for(model)` (Sonnet 5.5: `{"type": "between_tools"}`; Haiku 5.5: `{"type": "disabled"}`; any other model: omitted); `output_config: {"effort": "low"}`; `max_tokens` 4096. Each turn: append the assistant content unchanged (text, thinking and `tool_use` blocks; the transcript is append-only), run every `tool_use` of the turn in order, append one user message with one `tool_result` per call. A tool result with rows is a list of `search_result` blocks built by `build_search_results` for that tool's rows (sources are node keys, citations enabled; at most 20 blocks per result and 60 per question). Empty results and errors are a text block. The loop ends when a turn has no `tool_use` (`end_turn`) or at the budget.
+
+**Budget and guards (code, not the model):** at most 6 model calls and 16 tool calls per question; a tool call over the budget gets an `is_error` result saying the budget is spent; at the model-call budget the run ends with `status: "error"`, the rows so far and a notice. Final text from a turn that made no tool call in the whole run → `out_of_scope` (the model never answers from memory). Every tool call returned no rows → `no_rows` with the fixed sentence and suggestions (the model's text is not shown). `stop_reason: "max_tokens"` → never shown: error with notice. The final text pastes result lines (`copies_result_lines`) → one more turn with the fixed reminder if the budget allows, else error with notice. Every cited `source` must be a key the run returned; others are dropped.
+
+**Steps.** `steps` in Ask JSON, in order: `{n, turn, kind: "plan" | "tool", text?, tool?, arguments?, purpose?, cypher?, status: "ok" | "empty" | "error", rows: [...], row_count, node_keys: [...], path_keys: [...], error?, ms}`. A `plan` step is the model's text before the tool calls of a turn (thinking text is not shown). Steps with the same `turn` ran in parallel.
+
+**Ask JSON `answer`** is the final turn's text blocks mapped with `segments_of` (citations → node keys), exactly as in router mode.
+
+#### 7.10.3 Ask events (`on_event`, `/api/ask/stream`)
+
+Each event is a JSON object with `type`:
+
+| `type` | When | Fields |
+|---|---|---|
+| `start` | before the first model call | `question`, `ref`, `mode`, `model` |
+| `plan` | after a model turn that has text before its tool calls | `turn`, `text` |
+| `step_start` | before a tool runs | `n`, `turn`, `tool`, `arguments`, `purpose?` |
+| `step_end` | after it | the full step object (§7.10.2) |
+| `answer` | at the end | the full Ask JSON |
+| `error` | on a failure that produced no Ask JSON | `error`, `detail` |
+
+Router mode emits `start`, one `step_start`/`step_end` for its tool or generated query, then `answer`. Events never carry the key or request text beyond the question.
 
 ### 7.11 Insights (Phase 7, no key, `insights.py`)
 
@@ -571,10 +627,10 @@ A supplier writes "pls note seal changed to RS47882505, cntr same, sorry for lat
 | FR-14 | README documents MCP use: `relate serve -d data/store --mcp stdio --read-only` with three example questions | Should |
 | FR-15 | Findings are persisted as `Finding` nodes so an agent can query them | Should |
 | FR-16 | `POST /api/reset` restores the demo state | Must |
-| FR-17 | Optional `python -m shipset ask "<question>" [--ref REF] [--json] [--store PATH]`: runs the §7.10 engine and prints the route, the Cypher, the rows, the cited answer with `[n]` markers and a key list, the repair attempts and token usage. Read-only. Needs the user's own key | Should |
+| FR-17 | Optional `python -m shipset ask "<question>" [--ref REF] [--json] [--store PATH]`: runs the §7.10 engine (`--mode agent|router`, default agent) and prints each step as it happens (agent mode), the route, the Cypher, the rows, the cited answer with `[n]` markers and a key list, the repair attempts and token usage. Read-only. Needs the user's own key | Should |
 | FR-18 | `ask_tools.py` template catalogue (§7.10.1): eleven tools, each a named Cypher constant with a strict JSON schema, runnable with no key from the API (`POST /api/tools/{name}`) and listed in `docs/queries.cypher` | Must |
-| FR-19 | Ask engine v2 (§7.10): strict-tool router, template route, text-to-Cypher fallback with validation, `EXPLAIN` and at most three generation attempts (two database-grounded repairs), `search_result` citations mapped to node keys, explicit `no_rows` and `out_of_scope` states with no model guess, prompt caching | Should |
-| FR-20 | Ask tab in the page (§7.9): question box, state-driven suggestion chips, cited answer, highlight of cited rows and the lineage between them, evidence table, Cypher block with route badge, attempts, model and usage badge, unavailable state in which chips still work | Should |
+| FR-19 | Ask engine (§7.10): agent mode by default (§7.10.2: the model plans and calls template tools, `run_cypher` and `search_text` in parallel or in sequence, repairs its own Cypher from database feedback, answers with citations, within a code-enforced budget), router mode kept for comparison (strict-tool router, template route, text-to-Cypher fallback with at most three generation attempts); both with `search_result` citations mapped to node keys, explicit `no_rows` and `out_of_scope` states with no model guess, prompt caching, and §7.10.3 events | Should |
+| FR-20 | Ask tab in the page (§7.9): question box, state-driven suggestion chips, the streamed agent trace (plan, parallel step chips that highlight their rows), cited answer, highlight of cited rows and the lineage between them, evidence table, Cypher block with route badge, attempts, model and usage badge, unavailable state in which chips still work | Should |
 | FR-21 | Readiness light (§7.11) on every shipment tab and in the guidance bar, with the ICC context note; `GET /api/readiness` and `…/readiness` | Should |
 | FR-22 | Re-issue list (§7.11): Re-issue tab with per-document `old → new`, version bump and a "Copy re-issue request" button; `GET …/reissue` | Should |
 | FR-23 | What-if preview (§7.11): "Preview impact" on every change mode shows the stale set as an amber dashed ripple, writes nothing, and can be applied or discarded; `POST …/changes/preview`; the store is byte-identical after a preview | Should |
@@ -587,7 +643,7 @@ A supplier writes "pls note seal changed to RS47882505, cntr same, sorry for lat
 
 - **Optional extra.** The keyed parts are installed with `pip install -r requirements-ask.txt` (Python 3.10+). `ask.py` and `extract.py` are imported only inside the handlers that use them. Without the extra or without a key: the CLI exits 2 with one line saying what to install and which variable to set; the API returns 503 `ask_unavailable`; the page shows the unavailable state. Every other command, the deterministic Phase 7 features and the page work unchanged on Python 3.9.
 - **Key handling.** `ANTHROPIC_API_KEY` from the environment only; `.env.example` documents the name; `.env` is git-ignored; the key is never logged, returned by the API, written to the store, or passed to the Relate child process.
-- **Provider and model** are stated in the README with where to enter the key, as the contest rules require (https://relate.devpost.com/rules): Anthropic, `claude-haiku-5-5`, overridable with `SHIPSET_ASK_MODEL`.
+- **Provider and model** are stated in the README with where to enter the key, as the contest rules require (https://relate.devpost.com/rules): Anthropic, `claude-sonnet-5-5`, overridable with `SHIPSET_ASK_MODEL`.
 - **Read-only.** Templates run through `GraphStore.read`; `what_if` through a rolled-back transaction; generated Cypher through a validator, `EXPLAIN` and a `--read-only` Bolt server on loopback. Nothing a model produces is executed against the writable connection.
 - **Grounded output.** Every answer is shown with its Cypher and rows. No rows → no model call. Out of scope → a fixed sentence. Every sentence of a model answer must carry at least one citation; a sentence without one is shown greyed with "not cited".
 - **Human in the loop.** `extract` only proposes. A change is written only by the clerk's Apply click through the existing change endpoint.
@@ -609,8 +665,8 @@ A supplier writes "pls note seal changed to RS47882505, cntr same, sorry for lat
 | NFR-9 Maintainability | `ruff check` clean; modules follow §7.2 boundaries; public functions have docstrings | CI-style script |
 | NFR-10 Version pinning | Relate 1.5.0 stated in README and `requirements.txt`; a startup check warns on a different engine version | Test |
 | NFR-11 Ask safety | Zero writes from ask, tools, preview and extract; key never in logs, responses or the store | Test: `graph.json` byte-identical after the full ask evaluation and after 3 previews; log scan for the key |
-| NFR-12 Ask latency | Template tool without a model under 200 ms; preview under 500 ms; keyed template answer under 4 s median; fallback answer under 10 s median | Timers in `evaluate --ask` |
-| NFR-13 Ask cost | At most 2 model calls on the template route and 5 on the fallback route; usage shown per answer; the whole live evaluation under US$0.10 | `evaluate --ask --live` report |
+| NFR-12 Ask latency | Template tool without a model under 200 ms; preview under 500 ms. Keyed, Sonnet 5.5 (owner's choice; the 4 s target of wave 2 was for Haiku): first stream event at once, first `plan` or `step_start` under 6 s, single-tool answer under 12 s median, multi-step answer under 25 s median | Timers in `evaluate --ask` |
+| NFR-13 Ask cost | Agent mode: at most 6 model calls and 16 tool calls per question. Router mode: at most 2 model calls on the template route and 5 on the fallback route. Usage shown per answer; the whole live evaluation of both modes under US$3 | `evaluate --ask --live` report |
 | NFR-14 No key, no regression | With no extra installed, the full test suite, the page and every deterministic Phase 7 feature pass on Python 3.9 | Fresh-clone script |
 
 ## 10. Evaluation
@@ -648,19 +704,22 @@ For each scenario change, run full-text search for the old value. Report: docume
 
 ### 10.5 Ask evaluation (Phase 7)
 
-`fixtures/ask_eval.json` holds at least 24 questions written against the fixture store, each `{id, question, ref, kind: "template" | "fallback" | "out_of_scope" | "no_rows", expect: {tool?, arguments?, keys_any?: [...], keys_all?: [...], answer_has?: [...]}}`. At least 12 template, 6 fallback (questions no template covers, such as "Which shipments use vessel X?" or "How many line items does SHP-004's packing list have?"), 4 out of scope ("What is the freight rate?", "Write me a poem"), 2 that must return no rows.
+`fixtures/ask_eval.json` holds at least 30 questions written against the fixture store (with the SHP-001 scenario change applied first where `state: "changed"`), each `{id, question, ref, state: "pristine" | "changed", kind: "template" | "fallback" | "multi_step" | "out_of_scope" | "no_rows", expect: {tool?, arguments?, tools_all?: [...], keys_any?: [...], keys_all?: [...], answer_has?: [...]}}`. At least 12 template, 6 fallback (questions no template covers, such as "Which shipments use vessel X?" or "How many line items does SHP-004's packing list have?"), 6 multi-step (need two or more tools or an aggregation across shipments, such as "Which shipments are blocked, and what has to be re-issued for each?", "Which documents copy the seal number, and which of them are stale?", "Do SHP-002 and SHP-006 use the same vessel, and is either blocked?"), 4 out of scope ("What is the freight rate?", "Write me a poem"), 2 that must return no rows.
+
+Both modes run on the same set. For router mode a `multi_step` item counts as answered when its expected keys are in the rows.
 
 | Metric | Definition | Target |
 |---|---|---|
-| Route accuracy | Template questions routed to the expected tool with the expected arguments | ≥ 95% |
-| Execution accuracy | Rows contain the expected node keys (`keys_all`, or one of `keys_any`) | ≥ 95% template, ≥ 80% fallback, ≥ 90% overall |
+| Route accuracy | Template questions: the expected tool with the expected arguments is called (router: chosen; agent: among the steps) | ≥ 95% |
+| Execution accuracy | Rows contain the expected node keys (`keys_all`, or one of `keys_any`) | ≥ 95% template, ≥ 80% fallback, ≥ 80% multi-step (agent), ≥ 90% overall (agent) |
+| Plan quality (agent) | `tools_all` all called; tool calls and model calls per question; share of turns with parallel calls | Reported; multi-step median ≤ 3 model calls |
 | Citation coverage | Answer sentences with at least one citation; every cited key appears in the rows | 100% / 100% |
 | Answer grounding | Every identifier and number in the answer text appears in the rows | ≥ 95% |
 | Refusal | Out-of-scope questions get `out_of_scope`; no-rows questions get `no_rows`, with no model answer | 100% |
 | Writes | `graph.json` byte-identical before and after | 0 writes |
 | Cost and latency | Total tokens, cost, median latency per route | Reported |
 
-**Baseline:** the v1 `ask` (text-to-Cypher only, no templates, no repair, no citations) on the same set, run once and recorded. **Modes:** `evaluate --ask` uses a scripted fake model (deterministic, in `pytest`); `evaluate --ask --live` uses the real key, is run by the owner, and its table goes into `research/ask-and-insight.md` and the README.
+**Baseline:** router mode (v2) on the same set and model; the table shows router and agent side by side per kind. The v1 baseline is the qualitative record in `research/ask-and-insight.md` §7. **Runs:** `evaluate --ask` uses a scripted fake model (deterministic, in `pytest`; the script plays each item's expected tool calls); `evaluate --ask --live [--mode agent|router|both]` uses the real key, is run by the owner or the reviewer, and its table goes into `research/ask-and-insight.md` and the README.
 
 ## 11. Acceptance criteria for the whole product
 
@@ -673,7 +732,7 @@ For each scenario change, run full-text search for the old value. Report: docume
 7. The README follows the official template and states mode, reason, model, setup, data location, "no API key", AI assistance and what was built in the contest period.
 8. No real company or personal data anywhere in the repo.
 9. With no key: the readiness lights show SHP-003 and SHP-005 red and the rest green; Preview impact on the SHP-001 scenario shows five stale values in amber and leaves `graph.json` unchanged; the Re-issue tab after the real change lists five documents and copies a request text; a suggestion chip answers with highlighted rows.
-10. With a key: "Why is the draft B/L seal number wrong?" after the SHP-001 change returns a cited answer in under 4 s whose citations light up the stale row and its source on the cards.
+10. With a key: "Why is the draft B/L seal number wrong?" after the SHP-001 change returns a cited answer in under 12 s whose citations light up the stale row and its source on the cards; "Which shipments are blocked, and what has to be re-issued for each?" shows parallel step chips in the agent trace and a cited answer naming SHP-001, SHP-003 and SHP-005 with their documents.
 11. With a key: pasting `fixtures/emails/SHP-001.seal.txt` proposes `seal_no → RS47882505` with its quote; preview, then apply, ends in the same state as the Document mode.
 12. `python -m shipset evaluate --ask --live` meets the §10.5 targets and is recorded.
 

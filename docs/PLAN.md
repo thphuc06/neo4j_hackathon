@@ -341,6 +341,7 @@ Goal: the clerk does not only see what is wrong. They see whether the set is **r
 2. *Time travel by transaction.* What-if runs the real change engine inside a Relate transaction and rolls it back: an exact preview, not a simulation, and `graph.json` stays byte-identical.
 3. *The database corrects the model.* Generated Cypher is validated, `EXPLAIN`ed and repaired from the database's own error or empty result, at most three times (CypherGuard).
 4. *No key, still useful.* Readiness, re-issue, what-if, suggestion chips and "Edit fields" are deterministic. The model only adds language on top.
+5. *An agent that shows its work* (wave 3, owner's decision Dec 4). Sonnet 5.5 plans, calls graph tools in parallel or in sequence, repairs its own Cypher from the database's feedback, and the page streams each step as a chip that lights up its rows. Code holds only the guarantees: read-only, cited, grounded, within budget.
 
 **Scope rule (owner, Dec 4): no feature in this phase is cut or shrunk.** If time runs short, the order of waves decides what lands first; anything unfinished at Gate 7 stays behind its unavailable state, is not claimed in the README, and is listed as remaining work. Do not replace a feature with a smaller one without the owner's agreement.
 
@@ -356,10 +357,12 @@ Goal: the clerk does not only see what is wrong. They see whether the set is **r
 | 7C Ask engine v2 | `shipset/ask.py`, the `ask` section of `shipset/cli.py`, `tests/test_ask.py`, `requirements-ask.txt`, `.env.example` | 7B | 2 |
 | 7E API | `shipset/api.py`, `tests/test_api.py` | 7A, 7B; 7C and 7G through the SPEC §7.5 interfaces (fakes in tests) | 2 |
 | 7F Web | `web/` (new `web/ask.js`, `web/reissue.js`, `web/preview.js`; edits to `app.js`, `lineage.js`, `ripple.js`, `index.html`, `style.css`) | JSON shapes in SPEC; real endpoints from 7E for the final check | 2 (build against SPEC), 3 (verify against 7E) |
-| 7D Ask evaluation | `fixtures/ask_eval.json`, `shipset/ask_eval.py`, `tests/test_ask_eval.py`, the `evaluate` section of `shipset/cli.py` | 7B, 7C | 3 |
-| 7H Docs and video script | `README.md`, `docs/mcp.md`, `research/recommendation.md` (video script, checklist), `docs/screenshots/` | all | 4 |
+| 7I Ask agent engine | `shipset/ask_agent.py` (new), `shipset/ask.py`, `shipset/extract.py` (model default and thinking only), the `ask` section of `shipset/cli.py`, `tests/test_ask_agent.py` (new), `tests/test_ask.py`, `tests/test_extract.py`, `.env.example`, `requirements-ask.txt` | 7C, 7B | 3 |
+| 7J Agent trace: API stream and web | `shipset/api.py`, `tests/test_api.py`, `web/ask.js`, `web/style.css`, `web/index.html` | SPEC §7.10.2–§7.10.3 shapes (fake engine in tests); 7I for the final browser check | 3 |
+| 7D Ask evaluation | `fixtures/ask_eval.json`, `shipset/ask_eval.py`, `tests/test_ask_eval.py`, the `evaluate` section of `shipset/cli.py` | 7B, 7I | 4 |
+| 7H Docs and video script | `README.md`, `docs/mcp.md`, `research/recommendation.md` (video script, checklist), `docs/screenshots/` | all | 5 |
 
-Waves: 1 = Dec 5; 2 = Dec 6–7; 3 = Dec 8; 4 and Gate 7 = Dec 9. Packages in one wave own disjoint files and run in parallel. `cli.py` has two owners in different waves (7C wave 2, 7D wave 3), never at the same time.
+Waves: 1 and 2 done Dec 4; 3 = Dec 5–6 (7I and 7J in parallel); 4 = Dec 7; 5 and Gate 7 = Dec 8–9. Packages in one wave own disjoint files and run in parallel. `cli.py` has owners in different waves (7C wave 2, 7I wave 3 for `ask`, 7D wave 4 for `evaluate`), never at the same time. Wave 3+ packages are implemented by Codex from the briefs in `briefs/` (not committed) and reviewed by Claude.
 
 ### 7A Insights core
 
@@ -439,14 +442,39 @@ Acceptance:
 
 Answer card: a "not cited" tag marks only a whole sentence with no citation; a cited span and its connecting words count as one sentence.
 
-### 7D Ask evaluation
+### 7I Ask agent engine
 
-`fixtures/ask_eval.json` (at least 24 items per SPEC §10.5), `ask_eval.run(store, *, engine)`, `python -m shipset evaluate --ask [--live]`. The fake-model mode scripts the router's tool choice from the item's `expect` so the pipeline, not the model, is tested in `pytest`. The live mode prints the §10.5 table with cost and latency.
+SPEC §7.10.2 and §7.10.3. New `ask_agent.py` with `agent_tools(store)` and `run_agent(...)`; `AskEngine(..., mode="agent")` default, `mode="router"` runs the existing v2 path unchanged; `ask(question, ref, *, on_event=None)` emits events in both modes. `thinking_for(model)`; default model `claude-sonnet-5-5` in `ask.py` and `extract.py`, both using `thinking_for`. Reuse, do not copy: `validate_cypher`, `inject_limit`, `_unrecognized`, `empty_feedback`, `schema_from_store`, `example_texts`, `build_search_results`, `segments_of`, `copies_result_lines`, `_Usage`, `_create`, the `Reader`, `search.search_values`, `ask_tools.run_tool`/`tool_definitions`. CLI: `--mode agent|router`, prints steps as events arrive.
 
 Acceptance:
-- [ ] `evaluate --ask` (fake) passes in `pytest`
-- [ ] Baseline (v1 behaviour: fallback route only, no repair) and v2 recorded live on the same set in `research/ask-and-insight.md`
-- [ ] v2 meets SPEC §10.5 targets, or the gap is reported with the failing items; `graph.json` byte-identical after the run
+- [ ] Fake-client tests: one-tool question in 2 model calls; a turn with several parallel `tool_use` blocks gets one user message with one `tool_result` each, in order; a dependent second turn; `run_cypher` error → `is_error` result → repaired call; `run_cypher` with zero rows carries the direction hint; `cannot_answer` → `out_of_scope`; a final answer with no tool call in the run → `out_of_scope`; all tools empty → `no_rows` with suggestions and the model's text not shown; budget of 6 model calls and 16 tool calls enforced; `max_tokens` → not shown; pasted result lines → one reminder turn; citations of unknown sources dropped
+- [ ] `tool_result` content is `search_result` blocks whose `source` values are node keys; assistant content is appended unchanged (a thinking block from the fake survives into the next request)
+- [ ] Events: the exact §7.10.3 sequence for a two-turn run, and for router mode
+- [ ] `thinking_for`: Sonnet 5.5 `between_tools`, Haiku 5.5 `disabled`, other models omitted; no request carries `tool_choice` other than auto
+- [ ] Router mode: every existing `tests/test_ask.py` test still passes with `mode="router"`
+- [ ] A fake `run_cypher` with `CREATE`, `CALL`, `;`, a comment or `LOAD CSV` never reaches the driver
+- [ ] No test calls the real API; `pytest -q` green with the extra absent; ruff clean
+- [ ] Live (reviewer): the §11 item 10 questions on Sonnet 5.5, results in `research/ask-and-insight.md`
+
+### 7J Agent trace: API stream and web
+
+SPEC §7.8 (`POST /api/ask/stream`, `mode` in the body), §7.9 "Agent trace", §7.10.3. The API runs `engine.ask(..., on_event=...)` on a worker thread and streams Server-Sent Events; validation errors and 503 come before the stream starts. The page reads the stream with `fetch` and a `ReadableStream` reader (EventSource cannot POST), renders the plan and step chips live, groups chips by `turn`, highlights a step's `node_keys` and `path_keys` on hover and click with the existing highlight, then renders the answer card as today. Without a key nothing changes.
+
+Acceptance:
+- [ ] API tests with a fake engine that emits events: content type `text/event-stream`, events in order, ends with `answer`; an engine exception mid-stream ends with an `error` event carrying no key or traceback; 400/404/503 before the stream; `mode` validated (`agent` or `router`)
+- [ ] The key never appears in the stream (dummy key scan)
+- [ ] `/api/ask` still returns plain Ask JSON (with `steps` when the engine gives them)
+- [ ] Web: plan line, parallel chips grouped under "in parallel", status colours, `run_cypher` chip opens its Cypher, error chip shows the message, chip hover/click highlights its rows, footer "N steps · M tool calls"; a stream that fails mid-way shows a calm error state; no console errors
+- [ ] Checked in the browser at 1280×720 (reviewer, with 7I and the owner's key): the multi-step question of SPEC §11 item 10 shows parallel chips and a cited answer
+
+### 7D Ask evaluation
+
+`fixtures/ask_eval.json` (at least 30 items per SPEC §10.5, including 6 multi-step), `ask_eval.run(store, *, engine)`, `python -m shipset evaluate --ask [--live] [--mode agent|router|both]`. The fake-model mode scripts each item's expected tool calls (agent: the turns of `tool_use` blocks and a cited final answer; router: the router's choice) so the pipeline, not the model, is tested in `pytest`. The live mode prints the §10.5 table per mode and kind, with cost and latency.
+
+Acceptance:
+- [ ] `evaluate --ask` (fake, both modes) passes in `pytest`
+- [ ] Router (v2) and agent (v3) recorded live on the same set and model in `research/ask-and-insight.md`
+- [ ] Agent mode meets SPEC §10.5 targets, or the gap is reported with the failing items; `graph.json` byte-identical after the run
 
 ### 7H Docs and video script
 
