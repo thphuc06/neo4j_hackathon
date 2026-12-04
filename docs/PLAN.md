@@ -72,36 +72,36 @@ Goal: six shipments in the store, every issued value linked to its source.
 - Container numbers satisfy ISO 6346 except the planted invalid one.
 - Plant the errors and write the three change documents listed in SPEC §6.4.
 - Write `fixtures/expected/errors.json` and `fixtures/expected/changes.json`: for each planted error the shipment, check id, document type and field; for each change the exact list of `(document type, field)` that must be reported stale. Compute these from the generator's own model and the lineage table, not by running the checks.
-- `generate(out_dir, seed=42, shipments=6)` and `generate_scale(out_dir, shipments=200)`.
+- `generate_fixtures(out_dir, seed=42)` and `generate_scale_set(out_dir, shipments=200)`; in-memory model `build_shipments(seed=42, count=6)`; `labels.render_value(fmt, norm)` writes a norm in a document's own format.
 
 Acceptance:
-- [ ] Two runs give byte-identical output
-- [ ] 6 × 9 = 54 documents, 3 change files, 2 expected files
-- [ ] No real company name: every organisation name comes from an invented list in the module
-- [ ] At least four fields appear in different raw formats across document types within one shipment while normalising equal
+- [x] Two runs give byte-identical output
+- [x] 6 × 9 = 54 documents, 3 change files, 2 expected files
+- [x] No real company name: every organisation name comes from an invented list in the module
+- [x] At least four fields appear in different raw formats across document types within one shipment while normalising equal
 
 ### WP 1B: normaliser and lineage
 
-- `normalize(field, raw) -> str` per SPEC §6.6; `kind_of(field)`.
+- `normalize(field, raw) -> str` per SPEC §6.6; `field_kind(field)`; `iso6346_check_digit(first10)`.
 - `iso6346_valid(number) -> bool`; verify against three known-valid and three invalid numbers.
 - `LINEAGE: dict[(doc_type, field), (doc_type, field)]` per SPEC §7.4 covering every issued field; `upstream_of`, `downstream_of`, `source_of` (follow to the source document).
 - Aggregated lineage for totals (`packing_list.net_weight_kg` from tally lines) is marked with a flag, not a special case in callers.
 
 Acceptance:
-- [ ] Table-driven tests: at least 30 normalisation cases, including each row of SPEC §6.6
-- [ ] Lineage is acyclic, every chain ends at a `source` document, maximum depth 3
-- [ ] Every `(issued type, field)` that the generator emits has a lineage entry (test reads `labels.py`)
+- [x] Table-driven tests: at least 30 normalisation cases, including each row of SPEC §6.6
+- [x] Lineage is acyclic, every chain ends at a `source` document, maximum depth 3
+- [x] Every `(issued type, field)` that the generator emits has a lineage entry (test reads `labels.py`)
 
 ### WP 1C: parser
 
-- `parse_document(text, shipment_ref=None) -> ParsedDocument`; detects the type from the title line; reads labelled fields and the line table using `labels.py`.
+- `parse_document(text, shipment_ref) -> ParsedDocument` (warnings via `parse_with_warnings`); detects the type from the title line; reads labelled fields and the line table using `labels.py`.
 - Combined fields are split (`CNTR/SEAL: X / Y` gives two fields).
 - Unknown labels are kept in a `warnings` list, never dropped silently; missing required fields raise `ParseError` naming the field.
 
 Acceptance:
-- [ ] One hand-written sample per document type parses to the expected `ParsedDocument`
-- [ ] After 1A lands: all 54 generated documents parse with zero warnings
-- [ ] Round trip: generator model → text → parse → normalise equals the generator model's normalised values
+- [x] One hand-written sample per document type parses to the expected `ParsedDocument`
+- [x] After 1A lands: all 54 generated documents parse with zero warnings
+- [x] Round trip: generator model → text → parse → normalise equals the generator model's normalised values
 
 ### WP 1D: ingest and build
 
@@ -111,15 +111,17 @@ Acceptance:
 - Fill `docs/queries.cypher` with eight named, commented queries (document set of a shipment; where a value came from; who else states this container number; lineage depth per field; values per document; line totals; shared parties across shipments; current versus superseded counts).
 
 Acceptance:
-- [ ] `relate -d data/store --read-only -c "MATCH (s:Shipment) RETURN count(s) AS n"` returns 6
-- [ ] Every issued current `Value` has a `DERIVED_FROM*1..3` path to a value of a `source` document (query returns zero exceptions)
-- [ ] Exactly one `current: true` value per document and field
-- [ ] No node has 200 or more outgoing relationships
-- [ ] Two consecutive builds give byte-identical `data/store/graph.json` (NFR-3)
-- [ ] `build` finishes in under 10 s
-- [ ] All eight queries in `docs/queries.cypher` run through the `relate` CLI
+- [x] `relate -d data/store --read-only -c "MATCH (s:Shipment) RETURN count(s) AS n"` returns 6
+- [x] Every issued current `Value` has a `DERIVED_FROM*1..3` path to a value of a `source` document (query returns zero exceptions)
+- [x] Exactly one `current: true` value per document and field
+- [x] No node has 200 or more outgoing relationships
+- [x] Two consecutive builds give byte-identical `data/store/graph.json` (NFR-3)
+- [x] `build` finishes in under 10 s
+- [x] All eight queries in `docs/queries.cypher` run through the `relate` CLI
 
 **Gate 1 (also the fallback decision):** all 1D boxes ticked by the end of Dec 6. If parsing or lineage is still unstable for more than three document types, stop and switch to RelDiff (`research/ideas.md`), reusing the scaffold.
+
+Gate 1 passed on Dec 4 (all nine document types parse with zero warnings; no fallback). Build: 6 shipments, 572 nodes, 324 `DERIVED_FROM`, 0.2 s; a fresh clone opens the store read-only.
 
 ---
 

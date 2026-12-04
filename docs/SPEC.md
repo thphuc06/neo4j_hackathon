@@ -119,6 +119,8 @@ One UTF-8 text file per document under `fixtures/shipments/<ref>/<type>.txt`. Ea
 | Planted errors | `SHP-003` (one conflict, one totals error), `SHP-005` (one invalid container number, one conflict) | Yes |
 | `fixtures/changes/*.txt` | Three replacement source documents (new seal number for SHP-001; new vessel and voyage for SHP-002; changed tally for SHP-004) | Yes |
 | `fixtures/expected/*.json` | Ground truth: every planted error and, per change, the exact set of values that must be reported stale | Yes |
+
+The SHP-004 tally change alters cartons. `invoice_amount` is copied from the sales contract, which does not change, so it is not reported stale; re-pricing is out of scope.
 | Scale set (200 shipments) | Generated on demand for the performance test | No |
 
 ### 6.5 Canonical fields
@@ -317,6 +319,12 @@ RETURN d.type AS document, v.field AS field, v.raw AS says, new.raw AS should_sa
 ```
 
 When C1 and C2 both describe the same value, report C1 only.
+
+Reporting rules (decided 2026-12-04, after Phase 1 review), so that each planted error gives exactly one finding:
+
+- **C2** is reported once per wrong value: about the current value whose `norm` differs from the value it is `DERIVED_FROM` (the downstream copy), with the upstream value as evidence. Two source documents that state the same field with different `norm` (for example `shipper` in the booking confirmation and the sales contract) give one finding about the later document in §6.2 order.
+- **C3** gives one finding per document and field, about that document's stated total `Value`. `says` is the stated total; `expected` is null, because the check cannot tell whether the total or a line is wrong. The message gives the line sum and, when lines differ from the upstream document's lines, the line numbers.
+- **C4** gives one finding per shipment, about the `container_no` value of the `container_seal_notice`. Issued documents that copy the same number are evidence, not separate findings.
 
 ### 7.7 Change flow
 

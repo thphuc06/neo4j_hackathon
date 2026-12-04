@@ -33,3 +33,33 @@ Everything stated in the Phase 0 brief matched what we saw. Details worth keepin
 - `CREATE FULLTEXT INDEX value_raw IF NOT EXISTS FOR (v:Value) ON EACH [v.raw]` works, and
   `CALL db.index.fulltext.queryNodes('value_raw', 'MSKU') YIELD node RETURN node.key` returns hits.
 - Two `build` runs on an empty (schema only) store produce byte-identical `graph.json`.
+
+## 2026-12-04 Phase 1 (ingest and build)
+
+Tried in a scratch store before use; all behaved as in Neo4j:
+
+- `CREATE` then `MATCH` of the same node in a later statement of one `autocommit = False`
+  transaction.
+- `UNWIND $list AS m` over a list of maps, with `m.key` in `CREATE` and `MATCH`.
+- `MERGE ... ON CREATE SET` and `ON MATCH SET`. A `MERGE` repeated for the same key inside one
+  `UNWIND` creates one node.
+- A relationship property named `as` (`{as: n.as}`, `r.as`) works without backticks.
+- `WHERE NOT EXISTS { MATCH (v)-[:DERIVED_FROM*1..3]->(:Value)<-[:STATES]-(:Document {role: 'source'}) }`
+  and `WHERE NOT (v)-[:DERIVED_FROM*1..3]->(:Value)`.
+- `COUNT { (d)-[:STATES]->() }`, `*0..3`, `length(p)`, `[n IN nodes(p) | n.key]`,
+  `sum(CASE WHEN ...)`, `WITH ... WHERE` as a HAVING, `count(DISTINCT)`, `collect(DISTINCT)`,
+  `toFloat`, `toInteger`, `round(x*100)/100`, `labels(n)[0]`, `split(s, '/')[0]`,
+  `ORDER BY` on an alias.
+
+Details worth keeping:
+
+- `collect()` without `ORDER BY` returned rows in reverse creation order in one probe. Never rely
+  on its order; sort first.
+- `relate -c` prints one JSON object per row without `--json`, and
+  `{"data": [...], "timings": ...}` with it.
+- A full rebuild from the same fixtures is byte-identical in every file of the store, not only
+  `graph.json`. The WAL segment name follows the commit count (`wal/00000002.log` became
+  `wal/00000008.log` once six shipment transactions were added), so stage deletions and
+  additions under `wal/` together (`git add -A data/store`).
+- A local `git clone` of the repo opens `data/store` with `--read-only` and answers queries,
+  without running `build` (FR-12).
