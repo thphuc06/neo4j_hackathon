@@ -110,19 +110,36 @@ function clearReview() {
   notice(reviewStatus, '');
 }
 
-export function renderEvidenceAnswer(target, result, openSourceCase) {
+export function renderEvidenceAnswer(target, result, openSourceCase, graph = {}) {
+  // graph.onCite(key) focuses a cited node; graph.onHover(key | null) previews it.
   const response = element('div', '', 'evidence-answer-text');
   const cited = new Map();
+  const bind = (control, key) => {
+    if (!graph.onCite) return control;
+    control.addEventListener('pointerenter', () => graph.onHover?.(key));
+    control.addEventListener('pointerleave', () => graph.onHover?.(null));
+    control.addEventListener('focus', () => graph.onHover?.(key));
+    control.addEventListener('blur', () => graph.onHover?.(null));
+    return control;
+  };
   for (const segment of result.segments) {
     const line = element('span', segment.text.replace(/\*\*([^*\n]+)\*\*/g, '$1'));
     for (const key of segment.cites) {
       const source = result.sources[key];
       if (!source) continue;
       if (!cited.has(key)) cited.set(key, cited.size + 1);
-      const link = sourceLink({ source_url: source.url }, `[${cited.get(key)}]`);
-      link.className = 'evidence-answer-cite';
+      let link;
+      if (graph.onCite) {
+        link = element('button', String(cited.get(key)), 'evidence-answer-cite is-graph');
+        link.type = 'button';
+        link.addEventListener('click', () => graph.onCite(key));
+        link.setAttribute('aria-label', `Show source ${cited.get(key)} in the graph: ${source.title}`);
+      } else {
+        link = sourceLink({ source_url: source.url }, `[${cited.get(key)}]`);
+        link.className = 'evidence-answer-cite';
+      }
       link.title = source.title;
-      line.append(' ', link);
+      line.append(' ', bind(link, key));
     }
     response.append(line);
   }
@@ -133,7 +150,13 @@ export function renderEvidenceAnswer(target, result, openSourceCase) {
       const source = result.sources[key];
       const label = source.title + (source.page ? ` · page ${source.page}` : '');
       const row = element('li');
-      if (source.url) {
+      if (graph.onCite) {
+        const show = element('button', label, 'linkish evidence-answer-show');
+        show.type = 'button';
+        show.addEventListener('click', () => graph.onCite(key));
+        row.append(bind(show, key));
+        if (source.url) row.append(sourceLink({ source_url: source.url }, 'PDF'));
+      } else if (source.url) {
         row.append(sourceLink({ source_url: source.url }, label));
       } else {
         const button = element('button', label, 'linkish');

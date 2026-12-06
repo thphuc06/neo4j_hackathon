@@ -28,7 +28,7 @@ function label(node) {
   if (node.label === 'SealObservation') return props.seal_no;
   if (node.label === 'AggregateObservation') return props.label || 'Published figure';
   if (node.label === 'SlotObservation') return `Slot ${props.slot}`;
-  if (node.label === 'Decision') return `${{ confirmed: 'Linked', proposed: 'Review', rejected: 'Rejected' }[props.status] || 'Decision'} #${props.seq}`;
+  if (node.label === 'Decision') return `→ ${props.container_no || 'no link'}`;
   return props.name || props.number || node.key;
 }
 
@@ -43,7 +43,13 @@ function subtitle(node) {
   }
   if (node.label === 'AggregateObservation') return `${node.props.value} ${node.props.unit || ''}`.trim();
   if (node.label === 'SlotObservation') return `Figure 6 · ${node.props.raw_amount} ${node.props.unit}`;
-  if (node.label === 'Decision') return String(node.props.method || '').replace('rule:two-channel-v1', 'rule · ID + weight').replace(/^llm:claude-(.+)\+verify$/, '$1 + verifier').replace('human:reviewer', 'reviewer');
+  if (node.label === 'Decision') {
+    const status = { confirmed: 'Linked', proposed: 'Review', rejected: 'Rejected' }[node.props.status] || 'Decision';
+    const method = String(node.props.method || '');
+    const by = method.startsWith('rule:') ? 'ID + weight' : method.startsWith('llm:') ? 'Haiku + verifier'
+      : method.startsWith('human:') ? 'reviewer' : method;
+    return `${status} · ${by}`;
+  }
   return '';
 }
 

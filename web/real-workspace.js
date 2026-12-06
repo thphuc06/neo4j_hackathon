@@ -31,6 +31,8 @@ let asking = false;
 let inspected = null;
 let data;
 let adjudicatorReady = false;
+let citeView = null;
+let traceGuide = '';
 
 function caseLayout({ groups }, dimensions) {
   const positions = new Map();
@@ -102,7 +104,93 @@ function buildGraph() {
 }
 
 function draw() {
-  canvas.draw({ filter: caseKey, relation: relationSelect.value, keys: highlight, comparisons, trace });
+  const view = citeView && citeView.keys === highlight ? citeView.view : undefined;
+  $('graph-canvas').classList.toggle('is-citing', Boolean(view));
+  canvas.draw({ filter: caseKey, relation: relationSelect.value, keys: highlight, comparisons, trace, view });
+}
+
+// After an answer: light the whole evidence path, number the cited nodes like the citations,
+// and send comets from each cited source along the path.
+function evidencePath(result, order) {
+  const keys = new Set(), numbers = new Map(), tones = { ok: [], warn: [], bad: [] };
+  const groups = new Map();
+  const comparisonsOut = [];
+  const add = (group, key) => {
+    if (!key || !data.nodes.has(key)) return;
+    keys.add(key);
+    if (!groups.has(group)) groups.set(group, new Set([group]));
+    groups.get(group).add(key);
+  };
+  for (const key of order) {
+    add(key, key);
+    numbers.set(key, `[${order.indexOf(key) + 1}]`);
+  }
+  const subjects = new Set(result.steps.map(step => step.arguments.container_no).filter(Boolean));
+  const details_ = [...details.values()];
+  for (const key of order) {
+    const node = data.nodes.get(key);
+    if (node?.label !== 'Decision') continue;
+    for (const detail of details_) {
+      const cell = cellFor(detail, key);
+      if (cell) subjects.add(cell.stub);
+    }
+  }
+  for (const detail of details_) {
+    for (const subject of subjects) {
+      const cell = detail.resolution?.cells.find(item => item.stub === subject
+        || item.current?.container_no === subject || item.rule.container_no === subject);
+      const target = cell ? (cell.current?.container_no || cell.rule.container_no) : subject;
+      for (const row of detail.weights) {
+        if (![target, subject].includes(row.container_no) && ![target, subject].includes(row.container_id)) continue;
+        const group = order.includes(row.document_key) ? row.document_key : order[0];
+        add(group, row.key);
+        if (row.container_no) add(group, `${detail.case.key}/${row.container_no}`);
+      }
+      if (!cell) continue;
+      const focus = linkFocus(cell);
+      const group = order.find(key => key === cell.current?.key) || order.find(key => key === cell.document_key) || order[0];
+      for (const key of focus.keys) add(group, key);
+      if (cell.slot) add(group, cell.slot.document_key);
+      if (focus.comparison) comparisonsOut.push(focus.comparison);
+      if (cell.current) (cell.state === 'linked' ? tones.ok : tones.warn).push(cell.current.key);
+      const candidate = cell.rule.candidates.find(item => item.container_no === target);
+      if (cell.slot && candidate && Math.abs(candidate.slot_delta_kg ?? 0) > detail.resolution.rule.tolerance_kg) {
+        tones.bad.push(cell.slot.key);
+      }
+    }
+  }
+  return { keys: [...keys], numbers, tones, groups, comparisons: comparisonsOut };
+}
+
+function showEvidencePath(result) {
+  const order = [];
+  for (const segment of result.segments) for (const key of segment.cites) {
+    if (data?.nodes.has(key) && !order.includes(key)) order.push(key);
+  }
+  if (!order.length) return null;
+  if (caseKey && order.some(key => !data.owners.get(key).has(caseKey))) selectCase('');
+  const path = evidencePath(result, order);
+  inspected = null;
+  clearTrace();
+  highlight = path.keys;
+  comparisons = path.comparisons.slice(0, 2);
+  citeView = { keys: highlight, view: {
+    rows: [], reveal: [], edges: [], swap: new Set(), hops: path.numbers,
+    ok: new Set(path.tones.ok), warn: new Set(path.tones.warn), bad: new Set(path.tones.bad),
+  } };
+  canvas.clearFocus({ preserveCamera: true });
+  relationSelect.value = '';
+  draw();
+  canvas.fitKeys(highlight);
+  const lit = new Set(highlight);
+  const edges = data.edges.filter(edge => lit.has(edge.from.key) && lit.has(edge.to.key));
+  order.forEach((key, index) => setTimeout(() => {
+    canvas.pulse([key]);
+    const group = path.groups.get(key) || new Set([key]);
+    edges.filter(edge => group.has(edge.from.key) || group.has(edge.to.key))
+      .forEach((edge, step) => setTimeout(() => canvas.comet(edge.id, 'cite', 900), step * 70));
+  }, 650 + index * 520));
+  return path;
 }
 
 function scope() {
@@ -174,7 +262,7 @@ function focusRecords(recordKeys, comparison) {
   inspected = null;
   if (!comparison) clearTrace();
   highlight = recordKeys.filter(key => data.nodes.has(key));
-  comparisons = comparison ? [comparison] : [];
+  comparisons = comparison ? [].concat(comparison).filter(Boolean) : [];
   canvas.clearFocus();
   relationSelect.value = '';
   draw();
@@ -231,18 +319,51 @@ function openFinding(item, detail, isolate = false) {
     return;
   }
   clearTrace();
+  let keys = item.records.flatMap(record => [record.key, record.document_key]);
+  let pairs = item.comparison ? [item.comparison] : [];
   if (isolate) {
     const [cargo, plan] = item.records;
+    const cell = item.linkCell;
     trace = new Map([
       [cargo.document_key, { x: -162, y: -90 }], [plan.document_key, { x: 162, y: -90 }],
       [cargo.key, { x: -162, y: 65 }], [plan.key, { x: 162, y: 65 }],
     ]);
+    traceGuide = '2 sources · 2 weight records · Review candidate';
+    if (cell?.slot && cell.current) {
+      // Three sources, one slot: the B/L, the plan and NTSB Figure 6 meet at one decision.
+      trace = new Map([
+        [cargo.document_key, { x: -270, y: -115 }], [cell.slot.document_key, { x: 0, y: -115 }],
+        [plan.document_key, { x: 270, y: -115 }],
+        [cargo.key, { x: -270, y: 20 }], [plan.key, { x: 270, y: 20 }], [cell.slot.key, { x: 0, y: 110 }],
+        [`${detail.case.key}/${cargo.container_no}`, { x: -270, y: 200 }], [cell.current.key, { x: 270, y: 200 }],
+      ]);
+      keys = [...trace.keys()].filter(Boolean);
+      const candidate = cell.rule.candidates.find(row => row.key === cargo.key);
+      const agrees = candidate && Math.abs(candidate.slot_delta_kg) <= detail.resolution.rule.tolerance_kg;
+      pairs = [item.comparison, {
+        a: cargo.key, b: cell.slot.key, tone: agrees ? 'ok' : 'bad',
+        caption: { mark: `${cell.slot.raw_amount} t ${agrees ? '=' : '≠'} ${(cargo.kg / 1000).toLocaleString('en')} t`,
+          text: 'Figure 6 weight at the same slot compared with the B/L cargo weight' },
+      }];
+      traceGuide = `3 sources · ID fits · Figure 6 ${agrees ? 'agrees' : 'disagrees'} · ${cell.state === 'linked' ? 'linked' : 'link in review'}`;
+    }
     canvas.resetTrace();
     $('trace-vgm').textContent = 'Show case graph';
     $('trace-vgm').setAttribute('aria-pressed', 'true');
     renderGuide();
   }
-  focusRecords(item.records.flatMap(record => [record.key, record.document_key]), item.comparison);
+  focusRecords(keys, pairs);
+  const cell = item.linkCell;
+  if (isolate && cell?.slot && cell.current) {
+    const tone = pairs[1]?.tone;
+    citeView = { keys: highlight, view: {
+      rows: [], reveal: [], edges: [], swap: new Set(), hops: new Map(),
+      ok: new Set(cell.state === 'linked' ? [cell.current.key] : []),
+      warn: new Set(cell.state === 'linked' ? [] : [cell.current.key]),
+      bad: new Set(tone === 'bad' ? [cell.slot.key] : []),
+    } };
+    draw();
+  }
   showRecords($('detail'), item.title, item.records, detail,
     item.candidate ? 'The plan identifier is partial. Confirm the container before using the comparison.' : item.summary);
   if (item.linkCell) {
@@ -361,7 +482,7 @@ function renderNavigation() {
 
 function renderGuide() {
   if (trace) {
-    $('guide-text').textContent = '2 sources · 2 weight records · Review candidate';
+    $('guide-text').textContent = traceGuide;
     return;
   }
   const selected = scope();
@@ -506,15 +627,21 @@ $('ask-form').addEventListener('submit', async event => {
   asking = true;
   $('ask-submit').disabled = true;
   const target = $('ask-out');
-  target.textContent = 'Looking up evidence…';
+  const thinking = element('div', '', 'ask-thinking');
+  thinking.append(element('span', '', 'ask-thinking-dot'), element('span', 'Tracing the question through the evidence graph'));
+  target.replaceChildren(thinking);
   try {
     const result = await postJson('/api/evidence/ask', { question, case_key: caseKey || null });
-    renderEvidenceAnswer(target, result, selectCase);
-    const citedKeys = Object.keys(result.sources).filter(key => data?.nodes.has(key));
-    if (citedKeys.length) {
-      if (caseKey && citedKeys.some(key => !data.owners.get(key).has(caseKey))) selectCase('');
-      focusRecords(citedKeys);
-    }
+    let path = null;
+    renderEvidenceAnswer(target, result, selectCase, {
+      onCite: key => {
+        if (!data?.nodes.has(key)) return;
+        canvas.visit(key);
+        canvas.pulse([...(path?.groups.get(key) || [key])]);
+      },
+      onHover: key => { if (key && data?.nodes.has(key)) canvas.pulse([...(path?.groups.get(key) || [key])]); },
+    });
+    path = showEvidencePath(result);
   } catch (error) {
     target.textContent = error.message;
   } finally {
