@@ -1,0 +1,383 @@
+{
+  "schema_version": 1,
+  "evidence_scope": "These are source-published aggregates. Container-level observations are available only where a separate record identifies the container.",
+  "archive_directory": "output/pdf",
+  "archive": [
+    {
+      "id": "ntsb-dca24fm023-bill-of-lading",
+      "title": "Draft bill of lading NAM6559478A",
+      "file": "ntsb-dca24fm023-bill-of-lading.pdf",
+      "url": "https://data.ntsb.gov/Docket/Document/docBLOB?FileExtension=pdf&FileName=Cargo-Bill+of+Lading-Rel.pdf&ID=17721823",
+      "sha256": "85d059ec08f315d14ca529653be2e9aaac858bdc7efa7de38b6c8c917a67e6a7",
+      "pages": 7
+    },
+    {
+      "id": "ntsb-dca24fm023-bay-42-loading-plan",
+      "title": "Bay 42 cargo loading plan",
+      "file": "ntsb-dca24fm023-bay-42-loading-plan.pdf",
+      "url": "https://data.ntsb.gov/Docket/Document/docBLOB?FileExtension=pdf&FileName=President+Eisenhower-Cargo+Loading+Plan+Bay+42-Rel.pdf&ID=17721688",
+      "sha256": "009c45fb77a49db7766ec28356e8db8a5b594803a785602479f8dde558835ee3",
+      "pages": 1
+    },
+    {
+      "id": "ntsb-dca24fm023-carrier-correspondence",
+      "title": "Carrier correspondence (NTSB redacted exhibit)",
+      "file": "ntsb-dca24fm023-carrier-correspondence.pdf",
+      "url": "https://data.ntsb.gov/Docket/Document/docBLOB?FileExtension=pdf&FileName=APL+Email+Correspondence_Redacted-Rel.pdf&ID=17722091",
+      "sha256": "244d2a7104ffce52365ae23cbe6a429c3d9bf6b2a3b9497ab75ddce1469cee63",
+      "pages": 5
+    },
+    {
+      "id": "ntsb-mir-25-06-final-report",
+      "title": "NTSB Marine Investigation Report MIR-25-06",
+      "file": "ntsb-mir-25-06-final-report.pdf",
+      "url": "https://www.ntsb.gov/investigations/AccidentReports/Reports/MIR2506.pdf",
+      "sha256": "363a89c1130bc4c1a0fae192c729119a578bd8f577576d3cf724ce5532449f89",
+      "pages": 13
+    },
+    {
+      "id": "maib-2-2020-final-report",
+      "title": "MAIB report 2/2020, section 1.7.2",
+      "file": "maib-2-2020-cma-cgm-g-washington.pdf",
+      "url": "https://assets.publishing.service.gov.uk/media/5e1dc891ed915d7c7c397896/2020-2-CMACGMGWashington.pdf",
+      "sha256": "61cfbc5347816ef235d1647c2331cab3358b91c1ff9088ad0f563e1010191045",
+      "pages": 63
+    },
+    {
+      "id": "maib-9-2008-final-report",
+      "title": "MAIB report 9/2008, section 1.11",
+      "file": "maib-9-2008-msc-napoli.pdf",
+      "url": "https://assets.publishing.service.gov.uk/media/547c703ced915d4c0d000087/NapoliReport.pdf",
+      "sha256": "aac0d6b596ae9e55815494192baaa54f49daa3f7a64366a89295ddedd18e7f5c",
+      "pages": 56
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "ntsb-dca24fm023",
+      "title": "Cargo loading plan weight discrepancies",
+      "vessel": "President Eisenhower",
+      "bay": "42",
+      "investigation_url": "https://www.ntsb.gov/investigations/pages/DCA24FM023.aspx",
+      "sources": [
+        {
+          "id": "ntsb-dca24fm023-bill-of-lading",
+          "title": "Draft bill of lading NAM6559478A",
+          "file": "ntsb-dca24fm023-bill-of-lading.pdf",
+          "url": "https://data.ntsb.gov/Docket/Document/docBLOB?FileExtension=pdf&FileName=Cargo-Bill+of+Lading-Rel.pdf&ID=17721823",
+          "sha256": "85d059ec08f315d14ca529653be2e9aaac858bdc7efa7de38b6c8c917a67e6a7",
+          "pages": 7
+        },
+        {
+          "id": "ntsb-dca24fm023-bay-42-loading-plan",
+          "title": "Bay 42 cargo loading plan",
+          "file": "ntsb-dca24fm023-bay-42-loading-plan.pdf",
+          "url": "https://data.ntsb.gov/Docket/Document/docBLOB?FileExtension=pdf&FileName=President+Eisenhower-Cargo+Loading+Plan+Bay+42-Rel.pdf&ID=17721688",
+          "sha256": "009c45fb77a49db7766ec28356e8db8a5b594803a785602479f8dde558835ee3",
+          "pages": 1,
+          "page": 1
+        },
+        {
+          "id": "ntsb-dca24fm023-carrier-correspondence",
+          "title": "Carrier correspondence (NTSB redacted exhibit)",
+          "file": "ntsb-dca24fm023-carrier-correspondence.pdf",
+          "url": "https://data.ntsb.gov/Docket/Document/docBLOB?FileExtension=pdf&FileName=APL+Email+Correspondence_Redacted-Rel.pdf&ID=17722091",
+          "sha256": "244d2a7104ffce52365ae23cbe6a429c3d9bf6b2a3b9497ab75ddce1469cee63",
+          "pages": 5
+        },
+        {
+          "id": "ntsb-mir-25-06-final-report",
+          "title": "NTSB Marine Investigation Report MIR-25-06",
+          "file": "ntsb-mir-25-06-final-report.pdf",
+          "url": "https://www.ntsb.gov/investigations/AccidentReports/Reports/MIR2506.pdf",
+          "sha256": "363a89c1130bc4c1a0fae192c729119a578bd8f577576d3cf724ce5532449f89",
+          "pages": 13
+        }
+      ],
+      "aggregates": [
+        {
+          "source_id": "ntsb-mir-25-06-final-report",
+          "measure": "containers_with_incorrect_vgm",
+          "label": "Containers with incorrect planned VGM",
+          "value": 39,
+          "unit": "containers",
+          "basis": "Number of containers affected in the split booking",
+          "page": 8,
+          "printed_page": 8,
+          "evidence": "NTSB reported incorrect weight entry for 39 containers."
+        },
+        {
+          "source_id": "ntsb-mir-25-06-final-report",
+          "measure": "entered_cargo_weight",
+          "label": "Incorrect cargo weight entered for each container",
+          "value": 2500,
+          "unit": "kg",
+          "basis": "Cargo weight manually entered before tare",
+          "page": 8,
+          "printed_page": 8,
+          "evidence": "The booking agent entered 2,500 kg for each affected container."
+        },
+        {
+          "source_id": "ntsb-mir-25-06-final-report",
+          "measure": "planned_vgm_low",
+          "label": "Lowest incorrect planned VGM",
+          "value": 6.2,
+          "unit": "t",
+          "basis": "Packed container mass recorded for stow planning",
+          "page": 8,
+          "printed_page": 8,
+          "evidence": "After the system added tare, incorrect planned values ranged from 6.2 to 6.4 metric tons."
+        },
+        {
+          "source_id": "ntsb-mir-25-06-final-report",
+          "measure": "planned_vgm_high",
+          "label": "Highest incorrect planned VGM",
+          "value": 6.4,
+          "unit": "t",
+          "basis": "Packed container mass recorded for stow planning",
+          "page": 8,
+          "printed_page": 8,
+          "evidence": "After the system added tare, incorrect planned values ranged from 6.2 to 6.4 metric tons."
+        },
+        {
+          "source_id": "ntsb-mir-25-06-final-report",
+          "measure": "shipper_vgm_low",
+          "label": "Lowest shipper-provided VGM",
+          "value": 24.5,
+          "unit": "t",
+          "basis": "Packed container mass as attributed by the NTSB to the shipper",
+          "page": 8,
+          "printed_page": 8,
+          "evidence": "The report gives 24.5 to 28.6 metric tons as the actual VGM range."
+        },
+        {
+          "source_id": "ntsb-mir-25-06-final-report",
+          "measure": "shipper_vgm_high",
+          "label": "Highest shipper-provided VGM",
+          "value": 28.6,
+          "unit": "t",
+          "basis": "Packed container mass as attributed by the NTSB to the shipper",
+          "page": 8,
+          "printed_page": 8,
+          "evidence": "The report gives 24.5 to 28.6 metric tons as the actual VGM range."
+        },
+        {
+          "source_id": "ntsb-mir-25-06-final-report",
+          "measure": "bay42_containers_with_incorrect_vgm",
+          "label": "Affected containers on Bay 42 hatch covers",
+          "value": 20,
+          "unit": "containers",
+          "basis": "Affected subset physically loaded on Bay 42",
+          "page": 10,
+          "printed_page": 10,
+          "evidence": "NTSB reported that 20 of the affected containers were on the Bay 42 hatch covers."
+        },
+        {
+          "source_id": "ntsb-mir-25-06-final-report",
+          "measure": "containers_lost_overboard",
+          "label": "Containers lost overboard",
+          "value": 23,
+          "unit": "containers",
+          "basis": "Incident tally for Bay 42",
+          "page": 10,
+          "printed_page": 10,
+          "evidence": "The crew reported 23 containers lost from Bay 42."
+        }
+      ]
+    },
+    {
+      "case_id": "maib-2-2020",
+      "title": "Xiamen terminal weights compared with declared VGM",
+      "vessel": "CMA CGM G. Washington",
+      "investigation_url": "https://www.gov.uk/maib-reports/loss-of-cargo-containers-overboard-from-container-ship-cma-cgm-g-washington",
+      "sources": [
+        {
+          "id": "maib-2-2020-final-report",
+          "title": "MAIB report 2/2020, section 1.7.2",
+          "file": "maib-2-2020-cma-cgm-g-washington.pdf",
+          "url": "https://assets.publishing.service.gov.uk/media/5e1dc891ed915d7c7c397896/2020-2-CMACGMGWashington.pdf",
+          "sha256": "61cfbc5347816ef235d1647c2331cab3358b91c1ff9088ad0f563e1010191045",
+          "pages": 63,
+          "page": 44,
+          "printed_page": 36
+        }
+      ],
+      "aggregates": [
+        {
+          "source_id": "maib-2-2020-final-report",
+          "measure": "containers_compared",
+          "label": "Containers compared at Xiamen",
+          "value": 2469,
+          "unit": "containers",
+          "basis": "Containers with terminal weights and declared VGM",
+          "page": 44,
+          "printed_page": 36,
+          "evidence": "The investigation obtained and compared records for 2,469 containers."
+        },
+        {
+          "source_id": "maib-2-2020-final-report",
+          "measure": "measured_terminal_weight_total",
+          "label": "Total measured terminal weight",
+          "value": 30394,
+          "unit": "t",
+          "basis": "Aggregate of terminal weighing records for the Xiamen cohort",
+          "page": 44,
+          "printed_page": 36,
+          "evidence": "The total recorded terminal weight was 30,394 tonnes."
+        },
+        {
+          "source_id": "maib-2-2020-final-report",
+          "measure": "declared_vgm_excess_over_terminal",
+          "label": "Declared VGM total above terminal weight total",
+          "value": 736,
+          "unit": "t",
+          "basis": "Positive difference between declared VGM and measured terminal totals",
+          "page": 44,
+          "printed_page": 36,
+          "evidence": "The terminal total was 736 tonnes below the aggregate declared VGM."
+        },
+        {
+          "source_id": "maib-2-2020-final-report",
+          "measure": "declared_vgm_excess_pct_of_comparison",
+          "label": "Reported total terminal shortfall versus declared VGM",
+          "value": 2.4,
+          "unit": "%",
+          "basis": "Relative total difference reported by MAIB",
+          "page": 44,
+          "printed_page": 36,
+          "evidence": "MAIB reported the terminal total as 2.4% lower than the aggregate declared VGM."
+        },
+        {
+          "source_id": "maib-2-2020-final-report",
+          "measure": "within_5_pct_of_terminal_weight",
+          "label": "Container VGM within 5% of terminal weight",
+          "value": 65,
+          "unit": "%",
+          "basis": "Share of the Xiamen comparison cohort",
+          "page": 44,
+          "printed_page": 36,
+          "evidence": "Sixty-five percent had declared VGM within ±5% of terminal weight."
+        },
+        {
+          "source_id": "maib-2-2020-final-report",
+          "measure": "heavier_by_more_than_1t",
+          "label": "Report-listed percentage more than one tonne heavier",
+          "value": 2,
+          "unit": "%",
+          "basis": "Published under the remaining 35% heading with an unspecified denominator",
+          "page": 44,
+          "printed_page": 36,
+          "evidence": "The first bullet under the remaining 35% heading gives 2% for a terminal weight more than one tonne above declared VGM."
+        },
+        {
+          "source_id": "maib-2-2020-final-report",
+          "measure": "lighter_by_more_than_1t",
+          "label": "Report-listed percentage more than one tonne lighter",
+          "value": 10,
+          "unit": "%",
+          "basis": "Published under the remaining 35% heading with an unspecified denominator",
+          "page": 44,
+          "printed_page": 36,
+          "evidence": "The second bullet under the remaining 35% heading gives 10% for a terminal weight more than one tonne below declared VGM."
+        },
+        {
+          "source_id": "maib-2-2020-final-report",
+          "measure": "largest_heavier_difference",
+          "label": "Largest measured excess over declared VGM",
+          "value": 16,
+          "unit": "t",
+          "basis": "Largest individual positive terminal-minus-declared difference",
+          "page": 44,
+          "printed_page": 36,
+          "evidence": "The greatest excess over a declaration was 16 tonnes."
+        },
+        {
+          "source_id": "maib-2-2020-final-report",
+          "measure": "largest_lighter_difference",
+          "label": "Largest measured shortfall below declared VGM",
+          "value": 8,
+          "unit": "t",
+          "basis": "Largest magnitude negative terminal-minus-declared difference",
+          "page": 44,
+          "printed_page": 36,
+          "evidence": "The greatest shortfall below a declaration was 8 tonnes."
+        }
+      ]
+    },
+    {
+      "case_id": "maib-9-2008",
+      "title": "Dry deck container weight audit",
+      "vessel": "MSC Napoli",
+      "investigation_url": "https://www.gov.uk/maib-reports/structural-failure-of-container-vessel-msc-napoli-in-the-english-channel-resulting-in-beaching-at-branscombe-bay-england",
+      "sources": [
+        {
+          "id": "maib-9-2008-final-report",
+          "title": "MAIB report 9/2008, section 1.11",
+          "file": "maib-9-2008-msc-napoli.pdf",
+          "url": "https://assets.publishing.service.gov.uk/media/547c703ced915d4c0d000087/NapoliReport.pdf",
+          "sha256": "aac0d6b596ae9e55815494192baaa54f49daa3f7a64366a89295ddedd18e7f5c",
+          "pages": 56,
+          "page": 37,
+          "printed_page": 29
+        }
+      ],
+      "aggregates": [
+        {
+          "source_id": "maib-9-2008-final-report",
+          "measure": "dry_deck_containers_weighed",
+          "label": "Approximately this many dry deck containers were weighed",
+          "value": 660,
+          "unit": "containers",
+          "basis": "Approximate number of on-deck containers that remained dry",
+          "page": 37,
+          "printed_page": 29,
+          "evidence": "About 660 dry deck containers were weighed after removal."
+        },
+        {
+          "source_id": "maib-9-2008-final-report",
+          "measure": "discrepancies_over_3t",
+          "label": "Dry containers more than three tonnes from declared weight",
+          "value": 137,
+          "unit": "containers",
+          "basis": "Absolute discrepancy above three tonnes versus cargo manifests",
+          "page": 37,
+          "printed_page": 29,
+          "evidence": "The audit reported 137 such containers among those remaining dry."
+        },
+        {
+          "source_id": "maib-9-2008-final-report",
+          "measure": "discrepancies_over_3t_share",
+          "label": "Reported share with discrepancies over three tonnes",
+          "value": 20,
+          "unit": "%",
+          "basis": "Rounded share of audited dry deck containers",
+          "page": 37,
+          "printed_page": 29,
+          "evidence": "MAIB reported a 20% share with an absolute discrepancy over three tonnes."
+        },
+        {
+          "source_id": "maib-9-2008-final-report",
+          "measure": "max_individual_declared_weight_difference",
+          "label": "Largest single declared-weight difference",
+          "value": 20,
+          "unit": "t",
+          "basis": "Largest absolute difference for a dry deck container",
+          "page": 37,
+          "printed_page": 29,
+          "evidence": "The largest individual difference was 20 tonnes."
+        },
+        {
+          "source_id": "maib-9-2008-final-report",
+          "measure": "net_extra_weight_for_flagged_containers",
+          "label": "Net extra weight for the 137 flagged containers",
+          "value": 312,
+          "unit": "t",
+          "basis": "Combined measured minus manifest weight of the 137 discrepant containers",
+          "page": 37,
+          "printed_page": 29,
+          "evidence": "Measured weight of the flagged subset exceeded its manifest total by 312 tonnes."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,3741 @@
+{
+ "mode": "d",
+ "model": "claude-sonnet-5-5",
+ "cases": 102,
+ "wall_seconds": 50.7,
+ "sum_call_seconds": 394.0,
+ "tokens_in": 190459,
+ "tokens_out": 19541,
+ "usd": 0.5763,
+ "metrics_raw": {
+  "cells": 102,
+  "label_none": 82,
+  "label_match": 18,
+  "review_total": 35,
+  "review_on_match_with_right_candidate": 15,
+  "label_unresolvable": 2,
+  "review_on_unresolvable": 1,
+  "links_on_unresolvable": 1,
+  "review_on_none_cells": 19,
+  "correct_links": 3,
+  "wrong_link_list": [],
+  "unsafe_link_list": [
+   {
+    "pos": "14/2",
+    "stub": "MAU470821",
+    "linked": "CMAU4708219",
+    "candidate_truth": "CMAU4708219",
+    "why": "Stub unique in B/L, but Figure 6 row 14 tier 90 = 26.0 t vs B/L 27,052 kg."
+   }
+  ],
+  "review_list": [
+   {
+    "pos": "16/2",
+    "stub": "?PZU478919",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "14/1",
+    "stub": "CNU793644",
+    "proposed": null,
+    "label": "unresolvable"
+   },
+   {
+    "pos": "14/3",
+    "stub": "CNU793665",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "12/1",
+    "stub": "PHU703571",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "12/2",
+    "stub": "EAU402568",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "12/3",
+    "stub": "PHU649224",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "12/6",
+    "stub": "MAU450281",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "10/1",
+    "stub": "AGU572771",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "10/2",
+    "stub": "AGU543762",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "10/5",
+    "stub": "MAU693117",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "10/6",
+    "stub": "MAU563318",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "8/1",
+    "stub": "ESU576642",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "8/2",
+    "stub": "RUU743400",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "8/4",
+    "stub": "FAU?21278",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "8/5",
+    "stub": "EAU404731",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "6/2",
+    "stub": "GHU961642",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "6/3",
+    "stub": "CNU293667",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "0/3",
+    "stub": "MAU494086",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "4/4",
+    "stub": "XDU212221",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "2/4",
+    "stub": "MAU764222",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "0/4",
+    "stub": "CAU219562",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "1/4",
+    "stub": "AHU678842",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "9/1",
+    "stub": "MAU654863",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "11/1",
+    "stub": "CNU401739",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "13/1",
+    "stub": "MAU549296",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "5/2",
+    "stub": "PHU702920",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "7/2",
+    "stub": "MAU552214",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "9/2",
+    "stub": "EAU467291",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "15/2",
+    "stub": "RHU689000",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "7/3",
+    "stub": "CLU644877",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "11/3",
+    "stub": "RHU707924",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "15/3",
+    "stub": "CIU90090?",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "7/4",
+    "stub": "ESU623769",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "9/4",
+    "stub": "MAU474825",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "13/5",
+    "stub": "MAU431822",
+    "proposed": null,
+    "label": "none"
+   }
+  ]
+ },
+ "metrics_gated": {
+  "cells": 102,
+  "label_none": 82,
+  "label_match": 18,
+  "review_total": 36,
+  "review_on_match_with_right_candidate": 15,
+  "label_unresolvable": 2,
+  "review_on_unresolvable": 2,
+  "review_on_none_cells": 19,
+  "correct_links": 3,
+  "wrong_link_list": [],
+  "unsafe_link_list": [],
+  "review_list": [
+   {
+    "pos": "16/2",
+    "stub": "?PZU478919",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "14/1",
+    "stub": "CNU793644",
+    "proposed": null,
+    "label": "unresolvable"
+   },
+   {
+    "pos": "14/2",
+    "stub": "MAU470821",
+    "proposed": "CMAU4708219",
+    "label": "unresolvable"
+   },
+   {
+    "pos": "14/3",
+    "stub": "CNU793665",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "12/1",
+    "stub": "PHU703571",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "12/2",
+    "stub": "EAU402568",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "12/3",
+    "stub": "PHU649224",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "12/6",
+    "stub": "MAU450281",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "10/1",
+    "stub": "AGU572771",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "10/2",
+    "stub": "AGU543762",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "10/5",
+    "stub": "MAU693117",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "10/6",
+    "stub": "MAU563318",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "8/1",
+    "stub": "ESU576642",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "8/2",
+    "stub": "RUU743400",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "8/4",
+    "stub": "FAU?21278",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "8/5",
+    "stub": "EAU404731",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "6/2",
+    "stub": "GHU961642",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "6/3",
+    "stub": "CNU293667",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "0/3",
+    "stub": "MAU494086",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "4/4",
+    "stub": "XDU212221",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "2/4",
+    "stub": "MAU764222",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "0/4",
+    "stub": "CAU219562",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "1/4",
+    "stub": "AHU678842",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "9/1",
+    "stub": "MAU654863",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "11/1",
+    "stub": "CNU401739",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "13/1",
+    "stub": "MAU549296",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "5/2",
+    "stub": "PHU702920",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "7/2",
+    "stub": "MAU552214",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "9/2",
+    "stub": "EAU467291",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "15/2",
+    "stub": "RHU689000",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "7/3",
+    "stub": "CLU644877",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "11/3",
+    "stub": "RHU707924",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "15/3",
+    "stub": "CIU90090?",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "7/4",
+    "stub": "ESU623769",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "9/4",
+    "stub": "MAU474825",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "13/5",
+    "stub": "MAU431822",
+    "proposed": null,
+    "label": "none"
+   }
+  ]
+ },
+ "metrics_gated_unread_as_unresolvable": {
+  "cells": 102,
+  "label_none": 82,
+  "label_match": 14,
+  "review_total": 36,
+  "review_on_match_with_right_candidate": 11,
+  "label_unresolvable": 6,
+  "review_on_unresolvable": 6,
+  "review_on_none_cells": 19,
+  "correct_links": 3,
+  "wrong_link_list": [],
+  "unsafe_link_list": [],
+  "review_list": [
+   {
+    "pos": "16/2",
+    "stub": "?PZU478919",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "14/1",
+    "stub": "CNU793644",
+    "proposed": null,
+    "label": "unresolvable"
+   },
+   {
+    "pos": "14/2",
+    "stub": "MAU470821",
+    "proposed": "CMAU4708219",
+    "label": "unresolvable"
+   },
+   {
+    "pos": "14/3",
+    "stub": "CNU793665",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "12/1",
+    "stub": "PHU703571",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "12/2",
+    "stub": "EAU402568",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "12/3",
+    "stub": "PHU649224",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "12/6",
+    "stub": "MAU450281",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "10/1",
+    "stub": "AGU572771",
+    "proposed": null,
+    "label": "unresolvable"
+   },
+   {
+    "pos": "10/2",
+    "stub": "AGU543762",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "10/5",
+    "stub": "MAU693117",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "10/6",
+    "stub": "MAU563318",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "8/1",
+    "stub": "ESU576642",
+    "proposed": null,
+    "label": "unresolvable"
+   },
+   {
+    "pos": "8/2",
+    "stub": "RUU743400",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "8/4",
+    "stub": "FAU?21278",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "8/5",
+    "stub": "EAU404731",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "6/2",
+    "stub": "GHU961642",
+    "proposed": null,
+    "label": "unresolvable"
+   },
+   {
+    "pos": "6/3",
+    "stub": "CNU293667",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "0/3",
+    "stub": "MAU494086",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "4/4",
+    "stub": "XDU212221",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "2/4",
+    "stub": "MAU764222",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "0/4",
+    "stub": "CAU219562",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "1/4",
+    "stub": "AHU678842",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "9/1",
+    "stub": "MAU654863",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "11/1",
+    "stub": "CNU401739",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "13/1",
+    "stub": "MAU549296",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "5/2",
+    "stub": "PHU702920",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "7/2",
+    "stub": "MAU552214",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "9/2",
+    "stub": "EAU467291",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "15/2",
+    "stub": "RHU689000",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "7/3",
+    "stub": "CLU644877",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "11/3",
+    "stub": "RHU707924",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "15/3",
+    "stub": "CIU90090?",
+    "proposed": null,
+    "label": "unresolvable"
+   },
+   {
+    "pos": "7/4",
+    "stub": "ESU623769",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "9/4",
+    "stub": "MAU474825",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "13/5",
+    "stub": "MAU431822",
+    "proposed": null,
+    "label": "none"
+   }
+  ]
+ },
+ "results": [
+  {
+   "pos": "16/1",
+   "stub": "LLU887553?",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub in 7-8 of the 9 readable positions, far more than blur-induced glyph confusions could explain, and no candidate stands out as a better match than the others. No Figure 6 weight for bay 42, row 16, tier 92 was provided to discriminate, so nothing supports linking any candidate."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU8357154",
+    "CMAU8768664",
+    "SEKU5732369",
+    "APHU7035710",
+    "APZU4789180"
+   ],
+   "tokens_in": 1951,
+   "tokens_out": 179,
+   "seconds": 6.53,
+   "usd": 0.005692
+  },
+  {
+   "pos": "16/2",
+   "stub": "?PZU478919",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2",
+     "E3"
+    ],
+    "reason": "C1 (APZU4789180) is the only plausible match, differing by one character (9 vs 8, a glyph confusion the reader is known to make); all other candidates differ in 5-6 positions. However, the Figure 6 weight for bay 42 row 16 tier 90 is not given, so the 0.1 t weight check against C1's 25138 kg (25.1 t) cannot be performed. Without it, a contradicting weight cannot be ruled out, so a link would be a guess."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "APZU4789180",
+    "TCNU3619191",
+    "APHU7029208",
+    "BEAU4043292",
+    "CAAU6349299"
+   ],
+   "tokens_in": 1861,
+   "tokens_out": 217,
+   "seconds": 6.79,
+   "usd": 0.005892
+  },
+  {
+   "pos": "16/3",
+   "stub": "?MAU450045",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "The stub MAU450045 differs from every candidate in at least 4 of 9 positions, far more than plausible reader glyph confusions, and no candidate is clearly better than the others. The Figure 6 weight is not provided, so weights cannot support any link. Likely the matching container is not among the candidates."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU4708219",
+    "CMAU4832615",
+    "CMAU5522147",
+    "CMAU8357154",
+    "CMAU8549835"
+   ],
+   "tokens_in": 1859,
+   "tokens_out": 169,
+   "seconds": 6.16,
+   "usd": 0.005408
+  },
+  {
+   "pos": "16/4",
+   "stub": "?CLU555119",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub in 5 or 6 of the 9 visible characters, far more than glyph confusions or a dropped/swapped character could explain. No candidate is supported over the others, and no printed weight was given to break a tie, so none of the candidates can be linked."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU5522147",
+    "TCNU3619191",
+    "CMAU8357154",
+    "SEGU6201892",
+    "SEGU6367190"
+   ],
+   "tokens_in": 1887,
+   "tokens_out": 161,
+   "seconds": 5.48,
+   "usd": 0.005384
+  },
+  {
+   "pos": "16/5",
+   "stub": "?MAU622473",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub at 5-6 of 9 positions, far more than plausible glyph confusions from a blurred read would explain, and no candidate stands out as clearly better. No Figure 6 weight is provided to break the tie, so none of the five candidates can be linked."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU5522147",
+    "CMAU6832867",
+    "CMAU8549835",
+    "BEAU4025684",
+    "CAAU6172979"
+   ],
+   "tokens_in": 1880,
+   "tokens_out": 163,
+   "seconds": 5.43,
+   "usd": 0.00539
+  },
+  {
+   "pos": "16/6",
+   "stub": "?PHU650510",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub in at least 5 character positions, which is far more than plausible glyph confusion from a blurred read. No candidate is clearly better than the others, and no verified weight for this position was provided to discriminate. None of the candidates can be linked."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "APHU7029208",
+    "APHU7035710",
+    "TRHU6499004",
+    "APZU4789180",
+    "CMAU5522147"
+   ],
+   "tokens_in": 1878,
+   "tokens_out": 156,
+   "seconds": 6.23,
+   "usd": 0.005316
+  },
+  {
+   "pos": "14/1",
+   "stub": "CNU793644",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2",
+     "E3"
+    ],
+    "reason": "C1 (TCNU7936445) matches the stub exactly at characters 2-10 and is far better than every other candidate, but the weight printed in Figure 6 for this bay/row/tier was not provided, so I cannot verify that C1's B/L weight (26590 kg) is within 0.1 t of it. A weight contradiction would rule C1 out, so I defer to review rather than guess."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "TCNU7936445",
+    "TCNU7915648",
+    "APHU7035710",
+    "TCLU4446262",
+    "TCNU2198966"
+   ],
+   "tokens_in": 1835,
+   "tokens_out": 187,
+   "seconds": 5.8,
+   "usd": 0.00554
+  },
+  {
+   "pos": "14/2",
+   "stub": "MAU470821",
+   "answer": {
+    "decision": "link",
+    "candidate_id": "C1",
+    "relation": "SAME_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3"
+    ],
+    "reason": "The stub MAU470821 matches C1 (CMAU4708219) exactly at characters 2-10 with no unread characters, while every other candidate differs in at least 4 positions. No Figure 6 weight for bay 42, row 14, tier 90 is provided in the evidence, so there is no weight contradiction to exclude C1, and the exact ID match clearly supports it over all alternatives."
+   },
+   "verified": false,
+   "verify_note": "B/L weight 27.052 t contradicts Figure 6 26.0 t",
+   "candidates": [
+    "CMAU4708219",
+    "CMAU4832615",
+    "CMAU8768664",
+    "BEAU4043292",
+    "BEAU4158666"
+   ],
+   "tokens_in": 1815,
+   "tokens_out": 183,
+   "seconds": 5.55,
+   "usd": 0.00546
+  },
+  {
+   "pos": "14/3",
+   "stub": "CNU793665",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2",
+     "E3",
+     "E4"
+    ],
+    "reason": "No candidate matches clearly. C1 is closest with 2 differing characters (6->4, 5->4), which are plausible glyph confusions, but C2 also differs by 3 characters and the stub has no exact match. The Figure 6 verified weight for bay 42 row 14 tier 88 is not provided in the evidence, so the weight check cannot be applied to confirm or exclude C1. A link would be a guess."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "TCNU7936445",
+    "TCNU7915648",
+    "APHU7035710",
+    "CMAU4832615",
+    "MAGU5437620"
+   ],
+   "tokens_in": 1849,
+   "tokens_out": 198,
+   "seconds": 3.52,
+   "usd": 0.005678
+  },
+  {
+   "pos": "14/4",
+   "stub": "LLU777017?",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "The stub LLU777017? is aligned against B/L characters 1-10, but the stub is cut off at the left edge, so it is characters 2-10 of the full ID and should align with characters 2-10 of the B/L number. Even under the correct alignment, no candidate matches clearly. Realigned, the stub's middle section '777017' does not correspond to any candidate's tail (PHU703571, MAU470821, AGU572770, EGU620189, PHU702920). Each candidate shows many mismatches that go well beyond plausible blur confusions. No weight for bay 42, row 14, tier 86 is given, so weight cannot break the tie. No candidate is supported clearly better than the others, and none is supported at all."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "APHU7035710",
+    "CMAU4708219",
+    "MAGU5727701",
+    "SEGU6201892",
+    "APHU7029208"
+   ],
+   "tokens_in": 1943,
+   "tokens_out": 305,
+   "seconds": 4.3,
+   "usd": 0.006936
+  },
+  {
+   "pos": "14/5",
+   "stub": "GMU519705",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub GMU519705 in 6 of 9 positions, far more than plausible OCR confusions of similar glyphs, and none of them is clearly better than the others. No printed weight for this position was provided to break the tie, so no candidate is supported. The container is probably not among the five candidates."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU8357154",
+    "MAGU5437620",
+    "MAGU5727701",
+    "TCNU2198966",
+    "TRHU6499004"
+   ],
+   "tokens_in": 1899,
+   "tokens_out": 172,
+   "seconds": 2.67,
+   "usd": 0.005518
+  },
+  {
+   "pos": "14/6",
+   "stub": "GMU801174",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub GMU801174 in 6 of 9 positions, far more than plausible OCR glyph confusions would explain, and no candidate is clearly better than the others. No Figure 6 weight is provided to break the tie. The plan cell most likely corresponds to a B/L row not among these candidates, so no link is supported."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "APHU7035710",
+    "CMAU9110549",
+    "FFAU1217246",
+    "TCNU4017394",
+    "TCNU7915648"
+   ],
+   "tokens_in": 1898,
+   "tokens_out": 183,
+   "seconds": 3.0,
+   "usd": 0.005626
+  },
+  {
+   "pos": "12/1",
+   "stub": "PHU703571",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2",
+     "E3"
+    ],
+    "reason": "C1 (APHU7035710) matches the stub exactly with 0 differing positions, and all other candidates differ in 4 to 6 positions. However, the weight printed in Figure 6 for bay 42, row 12, tier 92 is not provided in the evidence, so I cannot verify that C1's B/L weight (28395 kg) is consistent with the verified weight at this position. The rules require rejecting a candidate whose weight contradicts the printed value by more than 0.1 t, so linking without that check would be a guess."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "APHU7035710",
+    "APHU7029208",
+    "BEAU4025684",
+    "CMAU4832615",
+    "FCIU9009014"
+   ],
+   "tokens_in": 1841,
+   "tokens_out": 229,
+   "seconds": 4.0,
+   "usd": 0.005972
+  },
+  {
+   "pos": "12/2",
+   "stub": "EAU402568",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2",
+     "E3"
+    ],
+    "reason": "C1 (BEAU4025684) matches the stub exactly in ID, and no other candidate is close. However, the weight printed in Figure 6 at bay 42, row 12, tier 90 is not provided in the evidence, so the required check that it does not contradict C1's B/L weight (27070 kg) cannot be performed. Linking without it risks a wrong match, so this needs review."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "BEAU4025684",
+    "BEAU4043292",
+    "BEAU4158666",
+    "BEAU4672910",
+    "CMAU4832615"
+   ],
+   "tokens_in": 1815,
+   "tokens_out": 184,
+   "seconds": 3.72,
+   "usd": 0.00547
+  },
+  {
+   "pos": "12/3",
+   "stub": "PHU649224",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "No candidate matches the stub clearly better than the others: every candidate differs in 4 to 6 of 9 positions, which is well beyond plausible glyph confusions. C1 is the closest at 4 differences but still differs in the first character and three trailing characters. No Figure 6 weight for bay 42, row 12, tier 88 is provided, so weights cannot corroborate or exclude any candidate. A guess is not justified, so this needs human review."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "TRHU6499004",
+    "APHU7029208",
+    "APHU7035710",
+    "CAAU6172979",
+    "CAAU6349299"
+   ],
+   "tokens_in": 1876,
+   "tokens_out": 202,
+   "seconds": 2.98,
+   "usd": 0.005772
+  },
+  {
+   "pos": "12/4",
+   "stub": "GHU630996",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub GHU630996 in 5 or 6 of 9 positions, far beyond plausible OCR confusions (6/8/5/9/3, 0/1, L/U) or dropped/swapped characters. No candidate is clearly better than the others, and none supports a confident link. Figure 6 weight was not provided, so it cannot rescue any candidate. The stub most likely belongs to a container not matched by these candidates."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CAAU6349299",
+    "TRHU6499004",
+    "APHU7029208",
+    "CAAU6172979",
+    "CMAU6832867"
+   ],
+   "tokens_in": 1884,
+   "tokens_out": 217,
+   "seconds": 3.48,
+   "usd": 0.005938
+  },
+  {
+   "pos": "12/5",
+   "stub": "MAU706206",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "No candidate matches the stub clearly. C1-C4 each differ from MAU706206 in 4-5 positions, only partly attributable to glyph confusion (e.g. 7->6, 0->8, 6->3), and C5 differs in 6 positions including the owner-code letters. No candidate is clearly better than the others, and no verified weight for this position is available to discriminate, so linking would be a guess."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU6832867",
+    "CMAU8768664",
+    "CMAU4832615",
+    "CMAU5522147",
+    "APHU7029208"
+   ],
+   "tokens_in": 1856,
+   "tokens_out": 203,
+   "seconds": 4.39,
+   "usd": 0.005742
+  },
+  {
+   "pos": "12/6",
+   "stub": "MAU450281",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "No candidate matches the stub clearly better than the others: C1 and C2 each differ in 3 positions and C3-C5 in 4, with no unread characters to explain the gaps. No Figure 6 weight for bay 42 row 12 tier 82 is provided, so weight cannot discriminate or exclude candidates. A guess is not justified; needs human review."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU4708219",
+    "CMAU4832615",
+    "BEAU4672910",
+    "CMAU5522147",
+    "CMAU6832867"
+   ],
+   "tokens_in": 1815,
+   "tokens_out": 174,
+   "seconds": 3.4,
+   "usd": 0.00537
+  },
+  {
+   "pos": "10/1",
+   "stub": "AGU572771",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2",
+     "E3"
+    ],
+    "reason": "C1 (MAGU5727701) is the only plausible candidate by ID, differing by one glyph (1 vs 0 at the last stub position), while all others differ in 4 or more positions. However, no Figure 6 weight for bay 42 row 10 tier 92 is provided, so the weight check that could confirm or contradict C1's 28195 kg cannot be performed. A single-character mismatch could be a blur misread or a genuinely different container, so linking without the weight confirmation would be a guess."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "MAGU5727701",
+    "MAGU5437620",
+    "APHU7035710",
+    "CMAU4708219",
+    "CMAU5522147"
+   ],
+   "tokens_in": 1849,
+   "tokens_out": 222,
+   "seconds": 3.57,
+   "usd": 0.005918
+  },
+  {
+   "pos": "10/2",
+   "stub": "AGU543762",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2",
+     "E3"
+    ],
+    "reason": "C1 (MAGU5437620) matches the stub exactly at characters 2-10 and is the only plausible candidate. However, the weight printed in Figure 6 for bay 42, row 10, tier 90 is not among the evidence provided, so I cannot verify that C1's B/L weight (26054 kg) is within 0.1 t of the verified weight. The rules forbid linking a candidate that the position's weight might contradict, so I defer to review rather than guess."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "MAGU5437620",
+    "MAGU5727701",
+    "CMAU4832615",
+    "SEGU6367190",
+    "SEKU5732369"
+   ],
+   "tokens_in": 1843,
+   "tokens_out": 211,
+   "seconds": 3.37,
+   "usd": 0.005796
+  },
+  {
+   "pos": "10/3",
+   "stub": "MOU542958",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub MOU542958 in 5 or 6 of 9 positions, far beyond plausible OCR confusions of similar glyphs. C1 is the closest (5 differences) but still not clearly supported. No weight for the position is given to help discriminate, so no candidate is clearly better than the others; the container is likely not among the listed ones."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU5522147",
+    "APHU7029208",
+    "APZU4789180",
+    "BEAU4025684",
+    "CMAU8549835"
+   ],
+   "tokens_in": 1891,
+   "tokens_out": 189,
+   "seconds": 3.06,
+   "usd": 0.005672
+  },
+  {
+   "pos": "10/4",
+   "stub": "AIU960058?",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub in 6 or 7 of the 9 readable positions, far more than blur-induced glyph confusions or a dropped or swapped character could explain. The Figure 6 weight for this position was not provided, so no candidate is supported over the others by weight either. None can be linked."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "APHU7035710",
+    "SEGU6201892",
+    "APHU7029208",
+    "BEAU4025684",
+    "CMAU6832867"
+   ],
+   "tokens_in": 1922,
+   "tokens_out": 168,
+   "seconds": 3.27,
+   "usd": 0.005524
+  },
+  {
+   "pos": "10/5",
+   "stub": "MAU693117",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub in 4 or 5 of 9 positions, which is too many for glyph confusion alone. C1 is closest (4 differences) but not clearly better than C3, C4 and C5, which all differ in 5 positions. No Figure 6 weight is provided for bay 42 row 10 tier 84 to break the tie or rule candidates out. The container may not be among the candidates, so linking would be a guess."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU6832867",
+    "CAAU6172979",
+    "CMAU4832615",
+    "CMAU5522147",
+    "CMAU8357154"
+   ],
+   "tokens_in": 1857,
+   "tokens_out": 212,
+   "seconds": 3.44,
+   "usd": 0.005834
+  },
+  {
+   "pos": "10/6",
+   "stub": "MAU563318",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "No candidate matches the stub clearly better than the others: C1 has 4 character differences and C2-C4 have 5 each, with substitutions beyond plausible glyph confusions (e.g. 3->2, 8->4/6/1). C5 differs in the owner code and 6 positions. The weight printed in Figure 6 for bay 42, row 10, tier 82 is not provided in the evidence, so no candidate can be confirmed or ruled out by weight. A guess is not justified."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU5522147",
+    "CMAU4832615",
+    "CMAU6832867",
+    "CMAU8357154",
+    "APZU4789180"
+   ],
+   "tokens_in": 1864,
+   "tokens_out": 215,
+   "seconds": 4.02,
+   "usd": 0.005878
+  },
+  {
+   "pos": "8/1",
+   "stub": "ESU576642",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E3"
+    ],
+    "reason": "C1 (GESU6768428) is the closest ID match with two glyph differences (5 vs 6, 6 vs 8), both plausible OCR confusions from a blurred image, while every other candidate differs in 5 or more positions. However, no evidence was supplied giving the Figure 6 weight for this position, so I cannot confirm that C1's B/L weight of 27615 kg is consistent. Two mismatches mean C1 is not a certain match, and the weight cross-check required by the rules is unavailable, so I prefer review to a guess."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "GESU6768428",
+    "SEKU5732369",
+    "TGHU9816420",
+    "CMAU8768664",
+    "MAGU5437620"
+   ],
+   "tokens_in": 1856,
+   "tokens_out": 234,
+   "seconds": 3.45,
+   "usd": 0.006052
+  },
+  {
+   "pos": "8/2",
+   "stub": "RUU743400",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2",
+     "E3"
+    ],
+    "reason": "C1 (TRLU7434006) is the only plausible ID match: one differing position (U read for L, a known glyph confusion), while C2-C5 differ in 4-5 positions. However, the weight printed in Figure 6 for bay 42, row 8, tier 90 is not given in the evidence, so C1's B/L weight of 25855 kg cannot be checked against it. Without that check I cannot rule out a weight contradiction, so I defer to review rather than link."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "TRLU7434006",
+    "TRHU6499004",
+    "DRYU4074909",
+    "TRHU7689605",
+    "TRHU8690004"
+   ],
+   "tokens_in": 1830,
+   "tokens_out": 212,
+   "seconds": 3.32,
+   "usd": 0.00578
+  },
+  {
+   "pos": "8/3",
+   "stub": "EKU569505",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub EKU569505 in 5 or 6 of 9 character positions, far more than plausible glyph confusion could explain, and no '?' unreads exist to excuse the mismatches. No candidate is clearly better than the others. The Figure 6 weight for this position is not provided, so weight cannot support a link either. The best answer is none of the candidates."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "SEKU5732369",
+    "TRHU8690004",
+    "BEAU4025684",
+    "BEAU4672910",
+    "TRHU6499004"
+   ],
+   "tokens_in": 1885,
+   "tokens_out": 194,
+   "seconds": 2.96,
+   "usd": 0.00571
+  },
+  {
+   "pos": "8/4",
+   "stub": "FAU?21278",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2",
+     "E3"
+    ],
+    "reason": "No candidate matches the stub clearly. C1 (FFAU1217246) is the closest, with the first four characters FAU? consistent, but 3 further positions differ (a transposition-like 2178 vs 1724) and a different-tier-weight check cannot be made because the Figure 6 weight for this position was not provided. C2-C5 each differ in 5 positions. The evidence does not support any single candidate clearly better than all others, and none can be ruled in or out by weight, so this needs human review."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "FFAU1217246",
+    "BEAU4025684",
+    "BEAU4672910",
+    "CAAU6172979",
+    "CMAU4832615"
+   ],
+   "tokens_in": 1856,
+   "tokens_out": 220,
+   "seconds": 3.5,
+   "usd": 0.005912
+  },
+  {
+   "pos": "8/5",
+   "stub": "EAU404731",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "No candidate matches the stub clearly better than the others: all differ in 3 or more positions, and C1 (3 differences) is not decisively closer than C2-C4 (4 differences) given plausible glyph confusions. The Figure 6 weight for this position was not provided, so it cannot be used to disambiguate or exclude candidates, and it is possible none of the candidates is the right container."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "BEAU4043292",
+    "BEAU4025684",
+    "BEAU4672910",
+    "TCNU4017394",
+    "BEAU4158666"
+   ],
+   "tokens_in": 1829,
+   "tokens_out": 181,
+   "seconds": 2.77,
+   "usd": 0.005468
+  },
+  {
+   "pos": "8/6",
+   "stub": "MAU578157",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub in 5 or 6 of 9 positions, far more than plausible OCR confusion of similar glyphs, and no candidate is clearly better than the others. No verified weight for bay 42 row 8 tier 82 is provided, so weight cannot discriminate either. The container is most likely not among these five B/L rows."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU4708219",
+    "CMAU5522147",
+    "CMAU8768664",
+    "CMAU9110549",
+    "APZU4789180"
+   ],
+   "tokens_in": 1871,
+   "tokens_out": 184,
+   "seconds": 3.06,
+   "usd": 0.005582
+  },
+  {
+   "pos": "6/1",
+   "stub": "PHU640157",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub PHU640157 in 5 or 6 of 9 positions, far more than plausible glyph confusions or dropped characters could explain. C3 and C4 share the PHU owner letters but their serial digits differ in 6 positions. No candidate is clearly supported, and the printed weight for this position was not provided to break a tie, so none of the B/L rows is a credible match."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "SEGU6201892",
+    "TRHU6499004",
+    "APHU7029208",
+    "APHU7035710",
+    "CAAU6172979"
+   ],
+   "tokens_in": 1883,
+   "tokens_out": 202,
+   "seconds": 3.73,
+   "usd": 0.005786
+  },
+  {
+   "pos": "6/2",
+   "stub": "GHU961642",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E3"
+    ],
+    "reason": "C1 (TGHU9816420) is by far the closest ID match, differing only at one position (6 vs 8, a known confusable glyph pair). Every other candidate differs in 6 positions and is not plausible. However, the Figure 6 verified weight for bay 42 row 6 tier 90 is not provided in the evidence, so I cannot check C1's 26735 kg draft weight against the printed position weight, which could contradict it by more than 0.1 t. Without that check, linking is a risk; needs_review is preferred over a guess."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "TGHU9816420",
+    "CMAU9110549",
+    "GESU6768428",
+    "TCNU3619191",
+    "TCNU7936445"
+   ],
+   "tokens_in": 1863,
+   "tokens_out": 231,
+   "seconds": 3.29,
+   "usd": 0.006036
+  },
+  {
+   "pos": "6/3",
+   "stub": "CNU293667",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2",
+     "E3"
+    ],
+    "reason": "No candidate matches the stub clearly. C1 (CNU793644) is closest but still differs in 3 of 9 positions, and only 2/6, 6/4 and 7/4 style confusions would be needed, which is too many for a confident link. Figure 6 weight for this position was not provided, so it cannot discriminate between C1 and the others. C2 differs in 4 positions, C3 in 5, and C4/C5 in 6, so none is clearly better supported. The correct container may not be among the candidates, so a manual review is safer than a guess."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "TCNU7936445",
+    "TCNU7915648",
+    "TCNU2198966",
+    "CMAU4832615",
+    "FFAU4356076"
+   ],
+   "tokens_in": 1857,
+   "tokens_out": 237,
+   "seconds": 4.53,
+   "usd": 0.006084
+  },
+  {
+   "pos": "6/4",
+   "stub": "CNU567533",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub in 5 or 6 character positions with no unread characters, far more than plausible misreads of similar glyphs; no candidate is clearly better supported. The figure 6 weight for this position is not provided, so weight cannot rescue any candidate."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "TCNU3619191",
+    "TCNU4017394",
+    "TCNU7915648",
+    "BEAU4672910",
+    "SEKU5732369"
+   ],
+   "tokens_in": 1878,
+   "tokens_out": 160,
+   "seconds": 2.88,
+   "usd": 0.005356
+  },
+  {
+   "pos": "6/5",
+   "stub": "EAU404067",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "No candidate matches the stub clearly. The closest (C1 and C2) each differ in 3 character positions, which is more than plausible glyph confusion in a blurred read, and neither stands out over the other. The weight printed in Figure 6 for this position was not provided, so it cannot break the tie. No candidate is supported clearly better than the others, so none is linked."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "BEAU4025684",
+    "BEAU4043292",
+    "BEAU4158666",
+    "BEAU4672910",
+    "CMAU4832615"
+   ],
+   "tokens_in": 1829,
+   "tokens_out": 176,
+   "seconds": 2.83,
+   "usd": 0.005418
+  },
+  {
+   "pos": "6/6",
+   "stub": "MAU754445",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "The stub MAU754445 differs from every candidate in 4 to 6 of 9 positions. The closest, C1, still has 4 mismatches, which is too many for typical glyph confusions, and no candidate stands out clearly over the others. The Figure 6 weight for this position is not provided, so weight cannot break the tie. No candidate is supported, so no link."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU8549835",
+    "CMAU5522147",
+    "CMAU8357154",
+    "BEAU4043292",
+    "CAAU6349299"
+   ],
+   "tokens_in": 1871,
+   "tokens_out": 189,
+   "seconds": 5.95,
+   "usd": 0.005632
+  },
+  {
+   "pos": "4/1",
+   "stub": "MAU537921",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub in 4 or 5 of 9 positions, far more than plausible glyph confusions would explain, and no candidate stands out clearly over the others. No weight from Figure 6 is provided, so weight cannot disambiguate. The matching container is likely not among these five."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CAAU6349299",
+    "CMAU4708219",
+    "BEAU4672910",
+    "CMAU4832615",
+    "CMAU5522147"
+   ],
+   "tokens_in": 1850,
+   "tokens_out": 167,
+   "seconds": 2.73,
+   "usd": 0.00537
+  },
+  {
+   "pos": "2/1",
+   "stub": "FAU425996",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub in 4 or 5 of 9 character positions, which is too many to explain by blur-induced glyph confusions or dropped characters. No candidate matches clearly better than the others, and no verified weight for this position is given to break the tie. C3 (FFAU4356076) shares the 'FAU4' prefix, but its remaining differences (2->3, 9->6, 9->0, 6->7) are not plausible OCR confusions. The correct container is likely not among the candidates, so no link is made."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "BEAU4158666",
+    "DFSU4281907",
+    "FFAU4356076",
+    "BEAU4672910",
+    "FFAU1217246"
+   ],
+   "tokens_in": 1843,
+   "tokens_out": 241,
+   "seconds": 3.29,
+   "usd": 0.006096
+  },
+  {
+   "pos": "0/1",
+   "stub": "C??625670",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub C??625670 in five readable positions, far more than blur-induced glyph confusions explain. No candidate is clearly better than the others, and no weight evidence for this position is given to break the tie, so no link is supported."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "DFSU4281907",
+    "FFAU4356076",
+    "MAGU5727701",
+    "SEGU6201892",
+    "TCLU4446262"
+   ],
+   "tokens_in": 1858,
+   "tokens_out": 150,
+   "seconds": 4.88,
+   "usd": 0.005216
+  },
+  {
+   "pos": "1/1",
+   "stub": "XDU205536",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub XDU205536 at 6 of 9 positions, far beyond what blurred-glyph confusion explains, and no candidate is clearly better than the others. No Figure 6 weight is provided to break the tie, so none of the candidates can be supported."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "APHU7035710",
+    "BEAU4025684",
+    "BEAU4158666",
+    "SEKU5732369",
+    "TCNU2198966"
+   ],
+   "tokens_in": 1898,
+   "tokens_out": 162,
+   "seconds": 2.71,
+   "usd": 0.005416
+  },
+  {
+   "pos": "3/1",
+   "stub": "CLU161709",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub in at least 4 of 9 positions, which is more than plausible glyph confusions (L/U, 1/0, 6/8) from a blurred read would account for. No candidate is clearly better than the others, and no verified Figure 6 weight is supplied to break the tie. The matching container is probably not among these candidates, so no link is made."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "TCNU3619191",
+    "TCNU4017394",
+    "FFAU1217246",
+    "FCIU9009014",
+    "SEGU6367190"
+   ],
+   "tokens_in": 1864,
+   "tokens_out": 189,
+   "seconds": 3.05,
+   "usd": 0.005618
+  },
+  {
+   "pos": "4/2",
+   "stub": "MAU355822",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "No candidate matches the stub well: the best (C1) differs in 4 of 9 positions and the others in 5, more than plausible glyph confusion explains. Also, no printed Figure 6 weight is provided for bay 42 row 4 tier 90 to discriminate, so no candidate is clearly better than the rest. The right answer appears to be none of the listed candidates."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU4708219",
+    "BEAU4158666",
+    "CMAU5522147",
+    "CMAU8357154",
+    "CMAU8549835"
+   ],
+   "tokens_in": 1857,
+   "tokens_out": 192,
+   "seconds": 3.34,
+   "usd": 0.005634
+  },
+  {
+   "pos": "2/2",
+   "stub": "FAU447320",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub at 4-5 of 9 positions; the best (C1) still has 4 mismatches, which is too many to be explained by glyph confusion. No candidate is clearly better than the others, and no weight evidence from Figure 6 is provided to break the tie. Linking would be a guess, so no candidate is selected."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "BEAU4043292",
+    "BEAU4672910",
+    "CMAU4708219",
+    "DFSU4281907",
+    "DRYU4074909"
+   ],
+   "tokens_in": 1858,
+   "tokens_out": 182,
+   "seconds": 3.33,
+   "usd": 0.005536
+  },
+  {
+   "pos": "0/2",
+   "stub": "MOU657836",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub in 5 or 6 of 9 positions, far more than plausible glyph confusions (O/A at position 2 mismatches in all). No candidate is clearly better than the others, and no verified weight for this position is available to discriminate, so none is supportable."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU6832867",
+    "CMAU8768664",
+    "BEAU4158666",
+    "CAAU6172979",
+    "CMAU4708219"
+   ],
+   "tokens_in": 1885,
+   "tokens_out": 163,
+   "seconds": 3.1,
+   "usd": 0.0054
+  },
+  {
+   "pos": "1/2",
+   "stub": "MAU940196",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub MAU940196 in 5 or 6 of 9 positions, far more than plausible glyph confusions (6/8/5/9/3, 0/1, L/U) or dropped/swapped characters could explain. No candidate is clearly better than the others, and no verified weight for this position was supplied to discriminate, so none of the candidates is supported as the same container."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU4708219",
+    "CMAU6832867",
+    "CMAU8768664",
+    "CMAU9110549",
+    "BEAU4158666"
+   ],
+   "tokens_in": 1871,
+   "tokens_out": 197,
+   "seconds": 4.14,
+   "usd": 0.005712
+  },
+  {
+   "pos": "3/2",
+   "stub": "EGU648664",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub in 5-6 of 9 positions, far more than blur-level glyph confusion would explain. C2 and C3 share the prefix EGU but diverge in positions 5-9, and no candidate is clearly better than the others. The position weight evidence (Figure 6) is not provided, so it cannot rescue a link. None of the candidates is supported."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "MAGU5437620",
+    "SEGU6201892",
+    "SEGU6367190",
+    "BEAU4025684",
+    "BEAU4158666"
+   ],
+   "tokens_in": 1878,
+   "tokens_out": 194,
+   "seconds": 4.37,
+   "usd": 0.005696
+  },
+  {
+   "pos": "4/3",
+   "stub": "EAU411582",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub in at least 4 of 9 character positions, which is more than blur-type glyph confusions (6/8/5/9/3, 0/1, L/U) can plausibly explain, and none is clearly better than the others. C5 also differs in the first letter (M vs E). No weight for position bay 42 row 4 tier 88 is provided to break the tie, so no candidate is supported, and the B/L may not contain this container."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "BEAU4025684",
+    "BEAU4158666",
+    "BEAU4043292",
+    "BEAU4672910",
+    "CMAU9110549"
+   ],
+   "tokens_in": 1850,
+   "tokens_out": 216,
+   "seconds": 3.16,
+   "usd": 0.00586
+  },
+  {
+   "pos": "2/3",
+   "stub": "CLU541549",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub in 5 or 6 of 9 positions, far more than plausible glyph confusions would explain. No candidate matches clearly better than the others, and no verified weight for this position was provided to break the tie. No link is supportable."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "TCLU4446262",
+    "TCNU3619191",
+    "TCNU4017394",
+    "TCNU7915648",
+    "MAGU5437620"
+   ],
+   "tokens_in": 1871,
+   "tokens_out": 153,
+   "seconds": 2.92,
+   "usd": 0.005272
+  },
+  {
+   "pos": "0/3",
+   "stub": "MAU494086",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "Every candidate differs from the stub in 4 or 5 positions, and no candidate clearly fits better than the others. The Figure 6 weight for this position is not provided, so weights cannot be used to discriminate. Linking any candidate would be a guess; the true container may also be absent from the candidates."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU6832867",
+    "CMAU8549835",
+    "BEAU4043292",
+    "BEAU4158666",
+    "CMAU4708219"
+   ],
+   "tokens_in": 1850,
+   "tokens_out": 152,
+   "seconds": 6.27,
+   "usd": 0.00522
+  },
+  {
+   "pos": "1/3",
+   "stub": "EGU513895",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub E1 in 5 or 6 of 9 characters, which is far more than plausible glyph confusion, and none is clearly better than the others. No printed weight for this position is available to discriminate, so no candidate is supported and the stub matches none of the B/L rows."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "BEAU4158666",
+    "MAGU5437620",
+    "SEKU5732369",
+    "TCNU2198966",
+    "BEAU4672910"
+   ],
+   "tokens_in": 1871,
+   "tokens_out": 166,
+   "seconds": 2.64,
+   "usd": 0.005402
+  },
+  {
+   "pos": "3/3",
+   "stub": "CLU864823",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1"
+    ],
+    "reason": "No candidate matches the stub CLU864823 clearly. The closest, C1 (CLU444626), still differs in 4 of 9 positions, and its differences (8->4, 6->4, 8->6, 3->6) go beyond plausible glyph confusions; the others differ in 5 or 6 positions. No weight figure was supplied to break a tie, so the evidence supports none of the candidates over the rest."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "TCLU4446262",
+    "CMAU8549835",
+    "BEAU4043292",
+    "CAAU6349299",
+    "CMAU4708219"
+   ],
+   "tokens_in": 1878,
+   "tokens_out": 190,
+   "seconds": 6.61,
+   "usd": 0.005656
+  },
+  {
+   "pos": "4/4",
+   "stub": "XDU212221",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "Every candidate differs from the stub in 6 of 9 positions, far beyond plausible glyph confusions, so no candidate is clearly better than the others. No verified weight for bay 42 row 4 tier 86 is provided to discriminate. Linking would be a guess."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "APHU7029208",
+    "BEAU4672910",
+    "CAAU6172979",
+    "CMAU4708219",
+    "CMAU4832615"
+   ],
+   "tokens_in": 1898,
+   "tokens_out": 145,
+   "seconds": 5.84,
+   "usd": 0.005246
+  },
+  {
+   "pos": "2/4",
+   "stub": "MAU764222",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "Every candidate differs from the stub in 5 of 9 positions, which is too many to attribute to glyph confusion. C4 and C5 share the MAU prefix but still have 5 mismatches. No candidate is clearly better than the others. The Figure 6 weight for this position is not provided, so it cannot discriminate. The right container may be absent from these candidates, so a link would be a guess."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "BEAU4043292",
+    "BEAU4672910",
+    "CAAU6349299",
+    "CMAU4708219",
+    "CMAU4832615"
+   ],
+   "tokens_in": 1864,
+   "tokens_out": 183,
+   "seconds": 2.97,
+   "usd": 0.005558
+  },
+  {
+   "pos": "0/4",
+   "stub": "CAU219562",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2",
+     "E3"
+    ],
+    "reason": "No candidate matches the stub well: the closest, C1 (TCNU2198966), still differs in 4 of 9 positions, and the others differ in 5-6. The weight printed in Figure 6 for this position is not given, so it cannot be used to discriminate. The evidence does not clearly support any single candidate over the others, so no link is made."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "TCNU2198966",
+    "BEAU4025684",
+    "BEAU4158666",
+    "TCNU7915648",
+    "CAAU6172979"
+   ],
+   "tokens_in": 1864,
+   "tokens_out": 169,
+   "seconds": 2.77,
+   "usd": 0.005418
+  },
+  {
+   "pos": "1/4",
+   "stub": "AHU678842",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2",
+     "E3"
+    ],
+    "reason": "No candidate matches the stub clearly. C1 is the closest at 3 character differences, but one is a substitution of A->E and H->S at the start, which is not a typical blur confusion, and no verified Figure 6 weight for this position was provided to confirm or contradict C1's 27615 kg. The other candidates differ in 5-6 positions. Linking C1 would be a guess, so this needs review."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "GESU6768428",
+    "TGHU9816420",
+    "APZU4789180",
+    "CAAU6172979",
+    "CAAU6349299"
+   ],
+   "tokens_in": 1870,
+   "tokens_out": 189,
+   "seconds": 5.39,
+   "usd": 0.00563
+  },
+  {
+   "pos": "3/4",
+   "stub": "EHU564782",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub in 5-6 of 9 compared positions, far more than plausible glyph confusions (6/8/5/9/3, 0/1, L/U) or dropped/swapped characters can explain. No candidate is clearly better than the others, and no verified weight for this position is provided to disambiguate, so the plan cell most likely corresponds to a container not among these candidates."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "MAGU5437620",
+    "BEAU4043292",
+    "BEAU4672910",
+    "CMAU8549835",
+    "GESU6768428"
+   ],
+   "tokens_in": 1891,
+   "tokens_out": 199,
+   "seconds": 3.7,
+   "usd": 0.005772
+  },
+  {
+   "pos": "4/5",
+   "stub": "FAU597051",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub in 5 or 6 of 9 positions, far more than plausible OCR confusions (e.g. 6/8/5/9/3, 0/1) could explain, and no candidate is clearly better than the others. No Figure 6 weight is provided to break ties, so none of the candidates can be linked."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "BEAU4672910",
+    "CMAU9110549",
+    "CAAU6172979",
+    "CMAU4708219",
+    "CMAU4832615"
+   ],
+   "tokens_in": 1885,
+   "tokens_out": 178,
+   "seconds": 4.16,
+   "usd": 0.00555
+  },
+  {
+   "pos": "2/5",
+   "stub": "GMU553264",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub in at least 4 of 9 characters, and no single candidate is clearly better than the rest. The Figure 6 verified weight for this position (E2) was not provided, so weights cannot discriminate between candidates. No candidate is supported well enough to link."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU5522147",
+    "CMAU4832615",
+    "MAGU5437620",
+    "SEKU5732369",
+    "CMAU6832867"
+   ],
+   "tokens_in": 1864,
+   "tokens_out": 157,
+   "seconds": 3.36,
+   "usd": 0.005298
+  },
+  {
+   "pos": "0/5",
+   "stub": "GMU554525",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub in 6 of 9 compared positions, far more than plausible glyph confusion would explain, and no candidate stands out as clearly better than the others. No printed weight for the position is provided to break the tie, so none of the candidates can be linked."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "BEAU4043292",
+    "CAAU6349299",
+    "CMAU5522147",
+    "CMAU8549835",
+    "TCLU4446262"
+   ],
+   "tokens_in": 1899,
+   "tokens_out": 158,
+   "seconds": 2.77,
+   "usd": 0.005378
+  },
+  {
+   "pos": "1/5",
+   "stub": "GMU514755",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub GMU514755 in 6-7 of 9 positions, far more than plausible glyph confusions or dropped/swapped characters would explain, and none stands out as clearly better than the others. The weight from Figure 6 is not among the provided evidence, so no candidate can be confirmed by weight. The plan cell most likely corresponds to a container not among these candidates."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU8357154",
+    "CMAU9110549",
+    "MAGU5437620",
+    "MAGU5727701",
+    "BEAU4043292"
+   ],
+   "tokens_in": 1906,
+   "tokens_out": 199,
+   "seconds": 2.43,
+   "usd": 0.005802
+  },
+  {
+   "pos": "3/5",
+   "stub": "MOU627306",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub MOU627306 in 5-6 of 9 compared character positions, far more than plausible OCR glyph confusions or dropped/swapped characters would explain, and none matches clearly better than the others. No Figure 6 weight for bay 42 row 3 tier 84 is provided to break the tie. The stub most likely belongs to a container not matched by any shortlisted B/L row."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU6832867",
+    "CAAU6172979",
+    "CMAU8768664",
+    "SEGU6201892",
+    "TRHU6499004"
+   ],
+   "tokens_in": 1892,
+   "tokens_out": 206,
+   "seconds": 4.37,
+   "usd": 0.005844
+  },
+  {
+   "pos": "4/6",
+   "stub": "GMU527748",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub GMU527748 in 6 or 7 of 9 positions, far more than blur-related glyph confusions or a dropped or swapped character could explain. No candidate is supported over the others, and no printed weight is provided to discriminate. The container is most likely not among these candidates."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "FFAU1217246",
+    "MAGU5437620",
+    "MAGU5727701",
+    "TGHU9816420",
+    "APZU4789180"
+   ],
+   "tokens_in": 1906,
+   "tokens_out": 170,
+   "seconds": 5.03,
+   "usd": 0.005512
+  },
+  {
+   "pos": "2/6",
+   "stub": "EKU900972",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "No candidate matches the stub well. The closest, C1, still differs at 4 of 9 positions, including the owner-code letters E vs C and K vs I, which are not plausible glyph confusions. The other candidates differ at 6 positions each. No weight for this position is given in the evidence to break the tie, so no candidate is clearly better than the rest and none is supported."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "FCIU9009014",
+    "APHU7029208",
+    "APHU7035710",
+    "BEAU4025684",
+    "BEAU4043292"
+   ],
+   "tokens_in": 1883,
+   "tokens_out": 189,
+   "seconds": 3.35,
+   "usd": 0.005656
+  },
+  {
+   "pos": "0/6",
+   "stub": "GMU526947",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub at 6 or 7 of 9 positions, far beyond plausible OCR confusions of similar glyphs. No candidate is clearly better than the others. The Figure 6 verified weight for this position is not provided, so weight cannot support any link either."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "GESU6768428",
+    "TGHU9816420",
+    "APHU7029208",
+    "APZU4789180",
+    "CAAU6172979"
+   ],
+   "tokens_in": 1918,
+   "tokens_out": 162,
+   "seconds": 3.77,
+   "usd": 0.005456
+  },
+  {
+   "pos": "1/6",
+   "stub": "GMU525275",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub GMU525275 in 6-7 of 9 positions, far more than plausible OCR glyph confusion (6/8/5/9/3, 0/1, L/U) or dropped/swapped characters would explain, and several mismatches are not look-alike pairs. No candidate is clearly better than the others, and the Figure 6 weight for this position is not provided to break ties, so none of the candidates can be linked."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU5522147",
+    "CMAU8357154",
+    "MAGU5727701",
+    "SEKU5732369",
+    "APHU7035710"
+   ],
+   "tokens_in": 1905,
+   "tokens_out": 214,
+   "seconds": 6.77,
+   "usd": 0.00595
+  },
+  {
+   "pos": "3/6",
+   "stub": "EMU535055",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub in 5-6 of 9 positions, far more than plausible reader glyph confusions explain, and none clearly beats the others. No verified weight for this position was provided to break the tie, so no candidate is supported; the plan container is likely not among these B/L rows."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU8357154",
+    "BEAU4158666",
+    "CMAU9110549",
+    "FFAU4356076",
+    "SEGU6367190"
+   ],
+   "tokens_in": 1892,
+   "tokens_out": 165,
+   "seconds": 3.03,
+   "usd": 0.005434
+  },
+  {
+   "pos": "5/1",
+   "stub": "GHU633555",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub GHU633555 in 5-6 of 9 positions, far more than blur confusion of similar glyphs could explain. No candidate matches clearly better than the others, and the stub's GHU prefix does not fit any B/L owner code. The weight at this position was not supplied, so it cannot support a link either."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "APHU7035710",
+    "CAAU6349299",
+    "CMAU6832867",
+    "CMAU8357154",
+    "SEGU6367190"
+   ],
+   "tokens_in": 1891,
+   "tokens_out": 180,
+   "seconds": 6.05,
+   "usd": 0.005582
+  },
+  {
+   "pos": "7/1",
+   "stub": "AAU634929",
+   "answer": {
+    "decision": "link",
+    "candidate_id": "C1",
+    "relation": "SAME_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3"
+    ],
+    "reason": "The stub AAU634929 matches characters 2-10 of C1 (CAAU6349299) exactly with 0 differing positions, while every other candidate differs in 4 or more positions. No Figure 6 weight for bay 42 row 7 tier 92 was provided, so there is no weight contradiction to rule C1 out; the ID match alone clearly favors C1."
+   },
+   "verified": true,
+   "verify_note": "ok",
+   "candidates": [
+    "CAAU6349299",
+    "BEAU4043292",
+    "CAAU6172979",
+    "CMAU8549835",
+    "SEGU6367190"
+   ],
+   "tokens_in": 1822,
+   "tokens_out": 175,
+   "seconds": 2.83,
+   "usd": 0.005394
+  },
+  {
+   "pos": "9/1",
+   "stub": "MAU654863",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "No candidate matches the stub clearly. All five differ in 3 to 5 character positions; the closest are C1 (3 differences) and C2 (4 differences), but several of those are plausible glyph confusions (6/8, 5/9) and neither is clearly better than the other. The Figure 6 weight for this position was not provided, so it cannot break the tie or rule candidates out. A guess is not justified, so this is sent for review."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU8549835",
+    "CMAU8768664",
+    "BEAU4158666",
+    "CAAU6349299",
+    "CMAU4708219"
+   ],
+   "tokens_in": 1843,
+   "tokens_out": 195,
+   "seconds": 2.87,
+   "usd": 0.005636
+  },
+  {
+   "pos": "11/1",
+   "stub": "CNU401739",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2",
+     "E3"
+    ],
+    "reason": "C1 (TCNU4017394) matches the stub exactly with 0 differences, and all other candidates differ in 4-6 positions, so C1 is the only plausible match on ID. However, no Figure 6 verified weight for bay 42, row 11, tier 92 was provided, so I cannot confirm that C1's B/L weight (25,800 kg) is consistent with the weight printed for this position. The rules require checking weight contradiction before linking, so this needs review rather than an unverified link."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "TCNU4017394",
+    "TCNU3619191",
+    "BEAU4043292",
+    "TCNU7915648",
+    "BEAU4025684"
+   ],
+   "tokens_in": 1829,
+   "tokens_out": 220,
+   "seconds": 4.65,
+   "usd": 0.005858
+  },
+  {
+   "pos": "13/1",
+   "stub": "MAU549296",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "No candidate matches the stub clearly: every candidate differs in at least 4 of 9 characters, which exceeds plausible glyph confusion from a blurred read. The Figure 6 weight for this position is not provided, so weight cannot discriminate. Linking would be a guess, so this needs review."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU5522147",
+    "CMAU6832867",
+    "BEAU4672910",
+    "CAAU6172979",
+    "CMAU4832615"
+   ],
+   "tokens_in": 1850,
+   "tokens_out": 153,
+   "seconds": 3.17,
+   "usd": 0.00523
+  },
+  {
+   "pos": "15/1",
+   "stub": "EMU738245",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub in 6 of 9 compared positions, far more than plausible reader glyph confusions (6/8/5/9/3, 0/1, L/U) or dropped/swapped characters could explain. No candidate is clearly better than the others, and no verified weight for this position was provided to break a tie, so none of the candidates matches."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "BEAU4672910",
+    "CMAU8357154",
+    "GESU6768428",
+    "SEGU6367190",
+    "SEKU5732369"
+   ],
+   "tokens_in": 1898,
+   "tokens_out": 185,
+   "seconds": 3.04,
+   "usd": 0.005646
+  },
+  {
+   "pos": "5/2",
+   "stub": "PHU702920",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2",
+     "E3"
+    ],
+    "reason": "C1 (APHU7029208) matches the stub exactly with zero differing characters and is clearly better than all other candidates. However, the weight printed in Figure 6 for bay 42 row 5 tier 90, which is needed to check C1's B/L weight of 28141 kg (28.1 t) against the verified position weight, was not provided in the evidence. The rules require rejecting a candidate if the position weight contradicts its B/L weight by more than 0.1 t, so the link cannot be confirmed without that value; prefer needs_review to a guess."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "APHU7029208",
+    "APHU7035710",
+    "TRHU7689605",
+    "TRHU6499004",
+    "APZU4789180"
+   ],
+   "tokens_in": 1820,
+   "tokens_out": 238,
+   "seconds": 3.12,
+   "usd": 0.00602
+  },
+  {
+   "pos": "7/2",
+   "stub": "MAU552214",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2",
+     "E3"
+    ],
+    "reason": "C1 is an exact match on the ID stub (0 differing characters), while C2-C5 each differ in 5 positions and are clearly ruled out. However, the Figure 6 verified weight for bay 42 row 7 tier 90 was not provided, so I cannot check C1's B/L weight (28291 kg) against the weight printed for this position. The rules require that check before linking, so I'm flagging for review rather than guessing."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU5522147",
+    "CMAU4832615",
+    "CMAU6832867",
+    "CMAU8357154",
+    "CMAU8549835"
+   ],
+   "tokens_in": 1829,
+   "tokens_out": 198,
+   "seconds": 3.22,
+   "usd": 0.005638
+  },
+  {
+   "pos": "9/2",
+   "stub": "EAU467291",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2",
+     "E3"
+    ],
+    "reason": "C1 (BEAU4672910, 27107 kg) matches the stub exactly (0 differing characters) and is far better than every other candidate, but the Figure 6 verified weight printed for bay 42 row 9 tier 90 was not provided. The rules require checking that the position's printed weight does not contradict the candidate's B/L weight by more than 0.1 t, so I cannot confirm the link without it."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "BEAU4672910",
+    "CAAU6172979",
+    "CMAU4832615",
+    "BEAU4025684",
+    "BEAU4043292"
+   ],
+   "tokens_in": 1815,
+   "tokens_out": 192,
+   "seconds": 3.0,
+   "usd": 0.00555
+  },
+  {
+   "pos": "11/2",
+   "stub": "MAU463261",
+   "answer": {
+    "decision": "link",
+    "candidate_id": "C1",
+    "relation": "SAME_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3"
+    ],
+    "reason": "C1 (CMAU4832615) differs from the stub by a single position (6 read vs 8), a plausible blur confusion, while every other candidate differs in 3 or more positions. Figure 6 weight for bay 42 row 11 tier 90 was not provided, so no weight contradiction can be checked, but C1 is clearly the best ID match."
+   },
+   "verified": true,
+   "verify_note": "ok",
+   "candidates": [
+    "CMAU4832615",
+    "BEAU4672910",
+    "CMAU4708219",
+    "CMAU6832867",
+    "BEAU4025684"
+   ],
+   "tokens_in": 1808,
+   "tokens_out": 168,
+   "seconds": 4.31,
+   "usd": 0.005296
+  },
+  {
+   "pos": "13/2",
+   "stub": "EGU620189",
+   "answer": {
+    "decision": "link",
+    "candidate_id": "C1",
+    "relation": "SAME_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3"
+    ],
+    "reason": "C1 (SEGU6201892) matches the stub EGU620189 exactly on characters 2-10 with zero differences, while all other candidates differ in 4 to 6 positions. No weight figure was provided for this position, so no weight contradiction can be raised against C1; the ID match alone clearly supports C1 over every alternative."
+   },
+   "verified": true,
+   "verify_note": "ok",
+   "candidates": [
+    "SEGU6201892",
+    "SEGU6367190",
+    "BEAU4043292",
+    "CAAU6349299",
+    "CMAU6832867"
+   ],
+   "tokens_in": 1843,
+   "tokens_out": 162,
+   "seconds": 3.95,
+   "usd": 0.005306
+  },
+  {
+   "pos": "15/2",
+   "stub": "RHU689000",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4"
+    ],
+    "reason": "No candidate matches clearly better than the others. C1 (TRHU6499004) and C2 (TRHU8690004) each differ from the stub RHU689000 in two positions, so the ID comparison alone cannot separate them. The weight printed in Figure 6 for this position (bay 42, row 15, tier 90) is not provided, so the contradiction rule cannot be applied to break the tie. C3, C4 and C5 differ in 5 or more positions and are unlikely. A guess between C1 and C2 is not justified."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "TRHU6499004",
+    "TRHU8690004",
+    "TRHU7689605",
+    "TRLU7434006",
+    "APHU7029208"
+   ],
+   "tokens_in": 1828,
+   "tokens_out": 231,
+   "seconds": 4.56,
+   "usd": 0.005966
+  },
+  {
+   "pos": "5/3",
+   "stub": "AIU897824",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub in 6 of 9 compared character positions, far beyond plausible glyph confusions, and none is clearly better than the others. No printed weight for the position (Figure 6) is provided to break the tie, so no candidate is supported. The correct container is likely not among the candidates."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CAAU6172979",
+    "CAAU6349299",
+    "CMAU4708219",
+    "CMAU8768664",
+    "FFAU1217246"
+   ],
+   "tokens_in": 1899,
+   "tokens_out": 169,
+   "seconds": 4.32,
+   "usd": 0.005488
+  },
+  {
+   "pos": "7/3",
+   "stub": "CLU644877",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "No candidate matches the stub clearly. The closest, C1 (TCLU4446262), differs in 4 of 9 positions, which is too many for glyph confusion alone. The other four candidates differ in 6 positions each. The Figure 6 weight for this position is not among the evidence, so it cannot discriminate between candidates. Linking any candidate would be a guess."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "TCLU4446262",
+    "CAAU6172979",
+    "CAAU6349299",
+    "GESU6768428",
+    "TCNU2198966"
+   ],
+   "tokens_in": 1884,
+   "tokens_out": 191,
+   "seconds": 4.19,
+   "usd": 0.005678
+  },
+  {
+   "pos": "9/3",
+   "stub": "CNU520221",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub CNU520221 at 5-6 of 9 positions, far more than plausible OCR glyph confusions or dropped characters would explain. No candidate is clearly better than the others. No Figure 6 weight is provided to break the tie. None of the B/L rows credibly matches this plan cell."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU4708219",
+    "FCIU9009014",
+    "BEAU4672910",
+    "CMAU4832615",
+    "CMAU5522147"
+   ],
+   "tokens_in": 1885,
+   "tokens_out": 177,
+   "seconds": 2.86,
+   "usd": 0.00554
+  },
+  {
+   "pos": "11/3",
+   "stub": "RHU707924",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "No candidate matches the stub clearly. C1 and C2 each differ in 3-4 positions, and C3-C5 differ in 5. The verified weight printed at bay 42 row 11 tier 88 in Figure 6 was not provided, so it cannot discriminate between candidates, and a link would be a guess."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "APHU7029208",
+    "TRHU7689605",
+    "APHU7035710",
+    "DRYU4074909",
+    "TRHU6499004"
+   ],
+   "tokens_in": 1842,
+   "tokens_out": 159,
+   "seconds": 2.88,
+   "usd": 0.005274
+  },
+  {
+   "pos": "13/3",
+   "stub": "AIU971419",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub at 5-6 of 9 character positions, far more than plausible glyph confusions or drops, and no candidate is clearly better than the others. No Figure 6 weight for this position is provided to support any link, so no candidate is supported."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "TCNU3619191",
+    "APZU4789180",
+    "CAAU6349299",
+    "CMAU9110549",
+    "FCIU9009014"
+   ],
+   "tokens_in": 1892,
+   "tokens_out": 156,
+   "seconds": 2.6,
+   "usd": 0.005344
+  },
+  {
+   "pos": "15/3",
+   "stub": "CIU90090?",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2",
+     "E3"
+    ],
+    "reason": "C1 (FCIU9009014) matches the stub with zero differing characters and is far better than the other candidates, but the weight printed in Figure 6 for bay 42 row 15 tier 88 is not provided, so I cannot check that it agrees with C1's 28649 kg (within 0.1 t). The rules require this check, so I cannot clear C1 for linking."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "FCIU9009014",
+    "APHU7029208",
+    "TCNU3619191",
+    "TCNU4017394",
+    "TRHU6499004"
+   ],
+   "tokens_in": 1829,
+   "tokens_out": 179,
+   "seconds": 2.9,
+   "usd": 0.005448
+  },
+  {
+   "pos": "5/4",
+   "stub": "PHU661175",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub PHU661175 in 5 to 6 of 9 character positions, far more than blur-induced glyph confusions would explain. The closest candidates, C1 and C2, share only the PHU prefix. No candidate is clearly better than the others, and no weight evidence was provided to support a link. The best answer is that none of the candidates match."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "APHU7035710",
+    "APHU7029208",
+    "SEGU6201892",
+    "TCNU3619191",
+    "TGHU9816420"
+   ],
+   "tokens_in": 1890,
+   "tokens_out": 189,
+   "seconds": 3.62,
+   "usd": 0.00567
+  },
+  {
+   "pos": "7/4",
+   "stub": "ESU623769",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "No candidate is a clear match: every candidate differs from the stub in at least 4 of 9 positions, and the best candidates (C1 and C2, 4 differences each) are not meaningfully better than the rest. The Figure 6 weight for bay 42, row 7, tier 86 is not provided, so it cannot be used to discriminate. Linking would be a guess, and the correct container may not be among the candidates."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "SEGU6201892",
+    "SEGU6367190",
+    "GESU6768428",
+    "MAGU5437620",
+    "BEAU4025684"
+   ],
+   "tokens_in": 1856,
+   "tokens_out": 204,
+   "seconds": 3.59,
+   "usd": 0.005752
+  },
+  {
+   "pos": "9/4",
+   "stub": "MAU474825",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2",
+     "E3"
+    ],
+    "reason": "C1 (CMAU4708219) is the closest ID match with 2 differing characters (4->0 and 5->1, both plausible blur confusions), while the others differ in 4-5 positions. However, no Figure 6 weight for bay 42 row 9 tier 86 was provided, so the weight cross-check that could confirm or contradict C1's 27,052 kg cannot be performed, and two substitutions leave real doubt that the container is among the 39 listed. Linking without that check would be a guess."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU4708219",
+    "BEAU4043292",
+    "CMAU8768664",
+    "BEAU4158666",
+    "CAAU6349299"
+   ],
+   "tokens_in": 1829,
+   "tokens_out": 222,
+   "seconds": 3.84,
+   "usd": 0.005878
+  },
+  {
+   "pos": "11/4",
+   "stub": "CNU340272",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub CNU340272 in at least 5 of 9 character positions, far more than plausible OCR glyph confusions (6/8/5/9/3, 0/1, L/U) or dropped/swapped characters would explain. C1 and C5 share the CNU prefix, but their digit strings (361919, 219896) do not match 340272. No candidate is clearly better than the others, and no figure-6 weight is provided to break ties, so the plan cell most likely corresponds to none of the listed B/L containers."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "TCNU3619191",
+    "FCIU9009014",
+    "MAGU5437620",
+    "TCLU4446262",
+    "TCNU2198966"
+   ],
+   "tokens_in": 1892,
+   "tokens_out": 244,
+   "seconds": 3.55,
+   "usd": 0.006224
+  },
+  {
+   "pos": "13/4",
+   "stub": "MAU798407",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub MAU798407 in 5 or 6 of 9 positions, which is far more than plausible glyph confusions or dropped characters would explain. C4 and C5 share the MAU prefix but differ in all six remaining digits. No candidate is clearly better than the others, and the Figure 6 weight for this position is not provided to support any link, so the container is most likely not among the listed B/L candidates."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "FFAU4356076",
+    "TRLU7434006",
+    "CAAU6172979",
+    "CMAU4708219",
+    "CMAU4832615"
+   ],
+   "tokens_in": 1885,
+   "tokens_out": 209,
+   "seconds": 3.22,
+   "usd": 0.00586
+  },
+  {
+   "pos": "15/4",
+   "stub": "RXU962831",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the plan stub RXU962831 in six of nine character positions, far more than plausible glyph confusions (6/8/5/9/3, 0/1, L/U) or dropped/swapped characters can explain. No candidate is clearly better than the others, and no weight evidence is given to break ties. The stub most likely belongs to a container not among the five candidates."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "BEAU4672910",
+    "CMAU4708219",
+    "FCIU9009014",
+    "TRHU7689605",
+    "TRHU8690004"
+   ],
+   "tokens_in": 1899,
+   "tokens_out": 193,
+   "seconds": 4.3,
+   "usd": 0.005728
+  },
+  {
+   "pos": "5/5",
+   "stub": "MAU701307",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub MAU701307 in at least 5 of 9 characters, far more than plausible reader confusion would explain. The closest, C2 (CMAU9110549), has 5 mismatches and shares only the 'MAU' prefix, and C1 and C3 also have 5 mismatches each. No candidate is clearly better supported than the others. No Figure 6 weight was supplied to break the tie, so no link can be justified."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "BEAU4043292",
+    "CMAU9110549",
+    "FFAU4356076",
+    "APHU7029208",
+    "APHU7035710"
+   ],
+   "tokens_in": 1876,
+   "tokens_out": 217,
+   "seconds": 3.51,
+   "usd": 0.005922
+  },
+  {
+   "pos": "7/5",
+   "stub": "?DU472466",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub in 4-5 of the 8 readable positions, which is more than blur-induced glyph confusion explains. No candidate is clearly better than the others, and no verified weight for this position was supplied to discriminate between them. The stub most likely belongs to a container not among these candidates."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "BEAU4025684",
+    "BEAU4158666",
+    "CMAU8768664",
+    "APZU4789180",
+    "CMAU4708219"
+   ],
+   "tokens_in": 1849,
+   "tokens_out": 170,
+   "seconds": 3.08,
+   "usd": 0.005398
+  },
+  {
+   "pos": "9/5",
+   "stub": "MAU386023",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub MAU386023 in five of nine positions, far more than plausible glyph confusions or dropped characters would explain, and no candidate stands out as clearly better than the others. No Figure 6 weight is provided for this position to break the tie. Linking any candidate would be a guess."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU4708219",
+    "CMAU4832615",
+    "CMAU6832867",
+    "CMAU8549835",
+    "CMAU8768664"
+   ],
+   "tokens_in": 1864,
+   "tokens_out": 170,
+   "seconds": 3.14,
+   "usd": 0.005428
+  },
+  {
+   "pos": "11/5",
+   "stub": "PHU738784",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub in 5-6 of 9 positions, far more than plausible OCR confusions of similar glyphs. No candidate is clearly better than the others, and no verified weight for this position was provided to break the tie, so none of the candidates can be linked."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "APHU7029208",
+    "APHU7035710",
+    "TRHU7689605",
+    "APZU4789180",
+    "CMAU8357154"
+   ],
+   "tokens_in": 1876,
+   "tokens_out": 159,
+   "seconds": 3.03,
+   "usd": 0.005342
+  },
+  {
+   "pos": "13/5",
+   "stub": "MAU431822",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2",
+     "E3"
+    ],
+    "reason": "No candidate matches the stub clearly. C1 (CMAU4708219) is the closest by owner-code prefix, but it differs in 3 positions, with 3->7, 1->0 and 2->1 not all being plausible glyph confusions. C5 (CMAU4832615) also has the MAU prefix but differs in 5 positions. The other candidates have different owner codes and 5 differences each. No weight for bay 42, row 13, tier 84 (Figure 6) was provided, so weights cannot be used to discriminate. Linking would be a guess, and none of the candidates may be right, so this needs review."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU4708219",
+    "BEAU4043292",
+    "BEAU4158666",
+    "CAAU6349299",
+    "CMAU4832615"
+   ],
+   "tokens_in": 1850,
+   "tokens_out": 258,
+   "seconds": 4.77,
+   "usd": 0.00628
+  },
+  {
+   "pos": "15/5",
+   "stub": "EGU414731",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub in 5 of 9 positions, far more than plausible glyph confusions. The differences are not just similar-glyph swaps (6/8/5/9/3, 0/1, L/U). The stub has no clear best match, and no Figure 6 weight was provided to break the tie. No candidate is clearly supported, so none is linked."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "BEAU4043292",
+    "BEAU4158666",
+    "BEAU4672910",
+    "SEGU6367190",
+    "TCNU4017394"
+   ],
+   "tokens_in": 1864,
+   "tokens_out": 188,
+   "seconds": 4.85,
+   "usd": 0.005608
+  },
+  {
+   "pos": "5/6",
+   "stub": "MAU797755",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "No candidate's ID is a plausible match for the stub MAU797755: every candidate differs in at least 4 of 9 positions (C1 4, C2 5, C3/C4/C5 6), and those differences are not explainable by typical glyph confusions such as 6/8/5/9/3, 0/1 or L/U alone. No Figure 6 weight is provided to break ties, so no candidate is clearly better supported; the container is likely not on the candidate list."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU8357154",
+    "CMAU9110549",
+    "BEAU4672910",
+    "CAAU6172979",
+    "CMAU4708219"
+   ],
+   "tokens_in": 1878,
+   "tokens_out": 221,
+   "seconds": 3.28,
+   "usd": 0.005966
+  },
+  {
+   "pos": "7/6",
+   "stub": "MAU937855",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub in at least 4 of 9 positions, far more than plausible glyph confusions would explain. The closest, C1 and C2, each have 4 mismatches, several of them not typical look-alike swaps, and no candidate is clearly better than the others. No printed weight for this position is provided to break the tie, so none can be linked."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU8357154",
+    "CMAU9110549",
+    "CMAU4708219",
+    "CMAU8768664",
+    "BEAU4158666"
+   ],
+   "tokens_in": 1857,
+   "tokens_out": 185,
+   "seconds": 5.01,
+   "usd": 0.005564
+  },
+  {
+   "pos": "9/6",
+   "stub": "RHU797314",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub in 5 or 6 character positions, far beyond plausible glyph-confusion misreads, and the stub's first two characters 'RH' match no candidate except C3, which still differs at 5 positions. No candidate is clearly better than the others, and the Figure 6 weight for this position is not provided, so nothing supports linking. The container is most likely not among these candidates."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "TCNU7915648",
+    "TCNU7936445",
+    "TRHU7689605",
+    "APHU7029208",
+    "APHU7035710"
+   ],
+   "tokens_in": 1876,
+   "tokens_out": 200,
+   "seconds": 3.2,
+   "usd": 0.005752
+  },
+  {
+   "pos": "11/6",
+   "stub": "CLU656792",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub CLU656792 in 5 or 6 of 9 positions. Differences that large cannot be explained by glyph confusion or a dropped or swapped character. C5 (TCLU4446262) has the right owner code and fits characters 2-4, but it still differs in 6 positions. No candidate is clearly better than the others, and the Figure 6 weight for this position was not provided, so it cannot be used as tiebreaker evidence. The container is most likely not among the five candidates."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "GESU6768428",
+    "SEGU6367190",
+    "CAAU6172979",
+    "MAGU5437620",
+    "TCLU4446262"
+   ],
+   "tokens_in": 1884,
+   "tokens_out": 236,
+   "seconds": 3.69,
+   "usd": 0.006128
+  },
+  {
+   "pos": "13/6",
+   "stub": "PHU706609",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "No candidate matches the stub PHU706609. The closest candidates, C1 (APHU7029208) and C2 (APHU7035710), still differ in 4 of 9 characters, which is more than plausible glyph confusion, and C3-C5 differ in 6. The figure 6 weight for this position was not provided, so it cannot discriminate between candidates. No candidate is clearly better than the rest, so the stub most likely belongs to a container not among the five candidates."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "APHU7029208",
+    "APHU7035710",
+    "BEAU4043292",
+    "FCIU9009014",
+    "FFAU4356076"
+   ],
+   "tokens_in": 1869,
+   "tokens_out": 223,
+   "seconds": 3.59,
+   "usd": 0.005968
+  },
+  {
+   "pos": "15/6",
+   "stub": "CNU502231",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "No candidate matches the stub clearly. The closest, C1, differs in 4 of 9 positions, and the others differ in 5 or 6. Several of C1's differences (2/1, 2/7, 1/9) are not plausible glyph confusions, and no candidate is clearly better than the rest. The Figure 6 weight for this position was not provided, so weight cannot break the tie. The container is most likely not among these candidates."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "TCNU4017394",
+    "CMAU5522147",
+    "FCIU9009014",
+    "SEKU5732369",
+    "APHU7029208"
+   ],
+   "tokens_in": 1863,
+   "tokens_out": 209,
+   "seconds": 3.57,
+   "usd": 0.005816
+  }
+ ]
+}

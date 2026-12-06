@@ -1,0 +1,91 @@
+{
+  "source": {
+    "publisher": "Jawaharlal Nehru Custom House, India",
+    "file_number": "CUS/APR/SCN/1771/2025-Gr (1And1A)-O/o Commr-CUS-Nhava Sheva-I",
+    "document_type": "Show Cause Notice and supporting records",
+    "pdf_url": "https://www.jawaharcustoms.gov.in/pdf/SCN-2025/ADC/SCN%20Neena%20enterprises%20RUDs.pdf"
+  },
+  "shipment": {
+    "bill_of_entry": "3383103",
+    "bill_of_lading": "OOLU2761862930",
+    "origin_port": "Sihanoukville, Cambodia",
+    "destination_port": "Nhava Sheva, India"
+  },
+  "records": [
+    {
+      "id": "packing-list",
+      "type": "packing_list",
+      "document_number": "20250616",
+      "date": "2025-06-16",
+      "printed_page": 110,
+      "pdf_page": 109,
+      "package_count": 804,
+      "package_unit": "bags",
+      "declared_net_weight_kg": 52260,
+      "declared_gross_weight_kg": 53064
+    },
+    {
+      "id": "bill-of-lading",
+      "type": "bill_of_lading",
+      "document_number": "OOLU2761862930",
+      "date": "2025-06-29",
+      "printed_page": 107,
+      "pdf_page": 106,
+      "package_count": 804,
+      "package_unit": "bags",
+      "declared_net_weight_kg": 52260,
+      "declared_gross_weight_kg": 53064,
+      "seals": {
+        "DFSU7485925": "OOLJVC6382",
+        "OOCU8650488": "OOLJVC6383"
+      }
+    },
+    {
+      "id": "gate-in-email",
+      "type": "terminal_operations_email",
+      "date": "2025-07-19",
+      "printed_page": 92,
+      "pdf_page": 91,
+      "gate_in_date": "2025-07-16",
+      "observed_seals": {
+        "DFSU7485925": "OOLJVC6182"
+      }
+    },
+    {
+      "id": "amendment-request",
+      "type": "bill_of_lading_amendment_email",
+      "date": "2025-07-21",
+      "printed_page": 88,
+      "pdf_page": 87,
+      "bill_of_lading": "OOLU2761862930",
+      "summary": "The shipper requested a B/L amendment. The carrier acknowledged the request and said it was checking with its destination team."
+    },
+    {
+      "id": "terminal-incident-report",
+      "type": "terminal_incident_report",
+      "date": "2025-07-26",
+      "printed_page": 89,
+      "pdf_page": 88,
+      "observed_seals": {
+        "DFSU7485925": "OOLJVC6182",
+        "OOCU8650488": "OOLJVC6183"
+      }
+    },
+    {
+      "id": "terminal-follow-up",
+      "type": "terminal_operations_email",
+      "date": "2025-07-26",
+      "printed_page": 91,
+      "pdf_page": 90,
+      "observed_seals": {
+        "DFSU7485925": "OOLJVC6182",
+        "OOCU8650488": "OOLJVC6383"
+      }
+    }
+  ],
+  "evidence_notes": [
+    "DFSU7485925 is the example with corroborating observations. Its B/L shows OOLJVC6382, while the gate-in email, incident report and follow-up email report OOLJVC6182.",
+    "The incident report and follow-up email disagree on the observed seal of OOCU8650488. Keep both observations as evidence.",
+    "The amendment correspondence establishes a request and acknowledgment. A replacement B/L is unverified."
+  ]
+}

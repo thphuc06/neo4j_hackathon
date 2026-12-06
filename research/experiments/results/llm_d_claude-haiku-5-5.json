@@ -1,0 +1,4286 @@
+{
+ "mode": "d",
+ "model": "claude-haiku-5-5",
+ "cases": 102,
+ "wall_seconds": 35.9,
+ "sum_call_seconds": 274.1,
+ "tokens_in": 190459,
+ "tokens_out": 19808,
+ "usd": 0.0289,
+ "metrics_raw": {
+  "cells": 102,
+  "label_none": 82,
+  "review_total": 78,
+  "review_on_none_cells": 68,
+  "label_match": 18,
+  "correct_links": 9,
+  "label_unresolvable": 2,
+  "links_on_unresolvable": 1,
+  "review_on_unresolvable": 1,
+  "review_on_match_with_right_candidate": 9,
+  "wrong_link_list": [],
+  "unsafe_link_list": [
+   {
+    "pos": "14/1",
+    "stub": "CNU793644",
+    "linked": "TCNU7936445",
+    "candidate_truth": "TCNU7936445",
+    "why": "Stub unique in B/L, but Figure 6 row 14 tier 92 = 28.1 t vs B/L 26,590 kg. No B/L row weighs 26.5 t at a deck position in Figure 6, and row 14 total (Table 1, 146.2 t) fits Figure 6 values (146.0 t), not the B/L weights (145.5 t). Sources cannot settle."
+   }
+  ],
+  "review_list": [
+   {
+    "pos": "16/1",
+    "stub": "LLU887553?",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "16/4",
+    "stub": "?CLU555119",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "16/5",
+    "stub": "?MAU622473",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "14/2",
+    "stub": "MAU470821",
+    "proposed": "CMAU4708219",
+    "label": "unresolvable"
+   },
+   {
+    "pos": "14/3",
+    "stub": "CNU793665",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "14/4",
+    "stub": "LLU777017?",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "14/5",
+    "stub": "GMU519705",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "14/6",
+    "stub": "GMU801174",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "12/3",
+    "stub": "PHU649224",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "12/4",
+    "stub": "GHU630996",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "12/5",
+    "stub": "MAU706206",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "12/6",
+    "stub": "MAU450281",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "10/1",
+    "stub": "AGU572771",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "10/3",
+    "stub": "MOU542958",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "10/4",
+    "stub": "AIU960058?",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "10/5",
+    "stub": "MAU693117",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "8/1",
+    "stub": "ESU576642",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "8/4",
+    "stub": "FAU?21278",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "8/5",
+    "stub": "EAU404731",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "8/6",
+    "stub": "MAU578157",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "6/1",
+    "stub": "PHU640157",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "6/2",
+    "stub": "GHU961642",
+    "proposed": "TGHU9816420",
+    "label": "match"
+   },
+   {
+    "pos": "6/4",
+    "stub": "CNU567533",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "6/5",
+    "stub": "EAU404067",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "6/6",
+    "stub": "MAU754445",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "2/1",
+    "stub": "FAU425996",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "0/1",
+    "stub": "C??625670",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "3/1",
+    "stub": "CLU161709",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "4/2",
+    "stub": "MAU355822",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "2/2",
+    "stub": "FAU447320",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "0/2",
+    "stub": "MOU657836",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "3/2",
+    "stub": "EGU648664",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "4/3",
+    "stub": "EAU411582",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "2/3",
+    "stub": "CLU541549",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "1/3",
+    "stub": "EGU513895",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "3/3",
+    "stub": "CLU864823",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "4/4",
+    "stub": "XDU212221",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "2/4",
+    "stub": "MAU764222",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "0/4",
+    "stub": "CAU219562",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "1/4",
+    "stub": "AHU678842",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "3/4",
+    "stub": "EHU564782",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "4/5",
+    "stub": "FAU597051",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "2/5",
+    "stub": "GMU553264",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "0/5",
+    "stub": "GMU554525",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "3/5",
+    "stub": "MOU627306",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "4/6",
+    "stub": "GMU527748",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "2/6",
+    "stub": "EKU900972",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "0/6",
+    "stub": "GMU526947",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "3/6",
+    "stub": "EMU535055",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "5/1",
+    "stub": "GHU633555",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "7/1",
+    "stub": "AAU634929",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "9/1",
+    "stub": "MAU654863",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "13/1",
+    "stub": "MAU549296",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "15/1",
+    "stub": "EMU738245",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "9/2",
+    "stub": "EAU467291",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "11/2",
+    "stub": "MAU463261",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "13/2",
+    "stub": "EGU620189",
+    "proposed": "SEGU6201892",
+    "label": "match"
+   },
+   {
+    "pos": "15/2",
+    "stub": "RHU689000",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "5/3",
+    "stub": "AIU897824",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "7/3",
+    "stub": "CLU644877",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "9/3",
+    "stub": "CNU520221",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "11/3",
+    "stub": "RHU707924",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "13/3",
+    "stub": "AIU971419",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "5/4",
+    "stub": "PHU661175",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "7/4",
+    "stub": "ESU623769",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "9/4",
+    "stub": "MAU474825",
+    "proposed": "CMAU4708219",
+    "label": "none"
+   },
+   {
+    "pos": "11/4",
+    "stub": "CNU340272",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "13/4",
+    "stub": "MAU798407",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "15/4",
+    "stub": "RXU962831",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "7/5",
+    "stub": "?DU472466",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "9/5",
+    "stub": "MAU386023",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "13/5",
+    "stub": "MAU431822",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "15/5",
+    "stub": "EGU414731",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "5/6",
+    "stub": "MAU797755",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "9/6",
+    "stub": "RHU797314",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "11/6",
+    "stub": "CLU656792",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "13/6",
+    "stub": "PHU706609",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "15/6",
+    "stub": "CNU502231",
+    "proposed": null,
+    "label": "none"
+   }
+  ]
+ },
+ "metrics_gated": {
+  "cells": 102,
+  "label_none": 82,
+  "review_total": 79,
+  "review_on_none_cells": 68,
+  "label_match": 18,
+  "correct_links": 9,
+  "label_unresolvable": 2,
+  "review_on_unresolvable": 2,
+  "review_on_match_with_right_candidate": 9,
+  "wrong_link_list": [],
+  "unsafe_link_list": [],
+  "review_list": [
+   {
+    "pos": "16/1",
+    "stub": "LLU887553?",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "16/4",
+    "stub": "?CLU555119",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "16/5",
+    "stub": "?MAU622473",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "14/1",
+    "stub": "CNU793644",
+    "proposed": "TCNU7936445",
+    "label": "unresolvable"
+   },
+   {
+    "pos": "14/2",
+    "stub": "MAU470821",
+    "proposed": "CMAU4708219",
+    "label": "unresolvable"
+   },
+   {
+    "pos": "14/3",
+    "stub": "CNU793665",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "14/4",
+    "stub": "LLU777017?",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "14/5",
+    "stub": "GMU519705",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "14/6",
+    "stub": "GMU801174",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "12/3",
+    "stub": "PHU649224",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "12/4",
+    "stub": "GHU630996",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "12/5",
+    "stub": "MAU706206",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "12/6",
+    "stub": "MAU450281",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "10/1",
+    "stub": "AGU572771",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "10/3",
+    "stub": "MOU542958",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "10/4",
+    "stub": "AIU960058?",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "10/5",
+    "stub": "MAU693117",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "8/1",
+    "stub": "ESU576642",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "8/4",
+    "stub": "FAU?21278",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "8/5",
+    "stub": "EAU404731",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "8/6",
+    "stub": "MAU578157",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "6/1",
+    "stub": "PHU640157",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "6/2",
+    "stub": "GHU961642",
+    "proposed": "TGHU9816420",
+    "label": "match"
+   },
+   {
+    "pos": "6/4",
+    "stub": "CNU567533",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "6/5",
+    "stub": "EAU404067",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "6/6",
+    "stub": "MAU754445",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "2/1",
+    "stub": "FAU425996",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "0/1",
+    "stub": "C??625670",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "3/1",
+    "stub": "CLU161709",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "4/2",
+    "stub": "MAU355822",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "2/2",
+    "stub": "FAU447320",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "0/2",
+    "stub": "MOU657836",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "3/2",
+    "stub": "EGU648664",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "4/3",
+    "stub": "EAU411582",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "2/3",
+    "stub": "CLU541549",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "1/3",
+    "stub": "EGU513895",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "3/3",
+    "stub": "CLU864823",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "4/4",
+    "stub": "XDU212221",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "2/4",
+    "stub": "MAU764222",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "0/4",
+    "stub": "CAU219562",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "1/4",
+    "stub": "AHU678842",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "3/4",
+    "stub": "EHU564782",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "4/5",
+    "stub": "FAU597051",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "2/5",
+    "stub": "GMU553264",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "0/5",
+    "stub": "GMU554525",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "3/5",
+    "stub": "MOU627306",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "4/6",
+    "stub": "GMU527748",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "2/6",
+    "stub": "EKU900972",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "0/6",
+    "stub": "GMU526947",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "3/6",
+    "stub": "EMU535055",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "5/1",
+    "stub": "GHU633555",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "7/1",
+    "stub": "AAU634929",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "9/1",
+    "stub": "MAU654863",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "13/1",
+    "stub": "MAU549296",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "15/1",
+    "stub": "EMU738245",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "9/2",
+    "stub": "EAU467291",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "11/2",
+    "stub": "MAU463261",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "13/2",
+    "stub": "EGU620189",
+    "proposed": "SEGU6201892",
+    "label": "match"
+   },
+   {
+    "pos": "15/2",
+    "stub": "RHU689000",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "5/3",
+    "stub": "AIU897824",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "7/3",
+    "stub": "CLU644877",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "9/3",
+    "stub": "CNU520221",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "11/3",
+    "stub": "RHU707924",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "13/3",
+    "stub": "AIU971419",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "5/4",
+    "stub": "PHU661175",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "7/4",
+    "stub": "ESU623769",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "9/4",
+    "stub": "MAU474825",
+    "proposed": "CMAU4708219",
+    "label": "none"
+   },
+   {
+    "pos": "11/4",
+    "stub": "CNU340272",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "13/4",
+    "stub": "MAU798407",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "15/4",
+    "stub": "RXU962831",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "7/5",
+    "stub": "?DU472466",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "9/5",
+    "stub": "MAU386023",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "13/5",
+    "stub": "MAU431822",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "15/5",
+    "stub": "EGU414731",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "5/6",
+    "stub": "MAU797755",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "9/6",
+    "stub": "RHU797314",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "11/6",
+    "stub": "CLU656792",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "13/6",
+    "stub": "PHU706609",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "15/6",
+    "stub": "CNU502231",
+    "proposed": null,
+    "label": "none"
+   }
+  ]
+ },
+ "metrics_gated_unread_as_unresolvable": {
+  "cells": 102,
+  "label_none": 82,
+  "review_total": 79,
+  "review_on_none_cells": 68,
+  "label_match": 14,
+  "correct_links": 8,
+  "label_unresolvable": 6,
+  "review_on_unresolvable": 5,
+  "review_on_match_with_right_candidate": 6,
+  "links_on_unresolvable": 1,
+  "wrong_link_list": [],
+  "unsafe_link_list": [
+   {
+    "pos": "15/3",
+    "stub": "CIU90090?",
+    "linked": "FCIU9009014",
+    "candidate_truth": "FCIU9009014",
+    "why": "Last digit unreadable; only FCIU9009014 fits; Figure 6 row 15 tier 88 = 28.6 vs 28,649 kg."
+   }
+  ],
+  "review_list": [
+   {
+    "pos": "16/1",
+    "stub": "LLU887553?",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "16/4",
+    "stub": "?CLU555119",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "16/5",
+    "stub": "?MAU622473",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "14/1",
+    "stub": "CNU793644",
+    "proposed": "TCNU7936445",
+    "label": "unresolvable"
+   },
+   {
+    "pos": "14/2",
+    "stub": "MAU470821",
+    "proposed": "CMAU4708219",
+    "label": "unresolvable"
+   },
+   {
+    "pos": "14/3",
+    "stub": "CNU793665",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "14/4",
+    "stub": "LLU777017?",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "14/5",
+    "stub": "GMU519705",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "14/6",
+    "stub": "GMU801174",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "12/3",
+    "stub": "PHU649224",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "12/4",
+    "stub": "GHU630996",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "12/5",
+    "stub": "MAU706206",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "12/6",
+    "stub": "MAU450281",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "10/1",
+    "stub": "AGU572771",
+    "proposed": null,
+    "label": "unresolvable"
+   },
+   {
+    "pos": "10/3",
+    "stub": "MOU542958",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "10/4",
+    "stub": "AIU960058?",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "10/5",
+    "stub": "MAU693117",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "8/1",
+    "stub": "ESU576642",
+    "proposed": null,
+    "label": "unresolvable"
+   },
+   {
+    "pos": "8/4",
+    "stub": "FAU?21278",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "8/5",
+    "stub": "EAU404731",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "8/6",
+    "stub": "MAU578157",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "6/1",
+    "stub": "PHU640157",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "6/2",
+    "stub": "GHU961642",
+    "proposed": "TGHU9816420",
+    "label": "unresolvable"
+   },
+   {
+    "pos": "6/4",
+    "stub": "CNU567533",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "6/5",
+    "stub": "EAU404067",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "6/6",
+    "stub": "MAU754445",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "2/1",
+    "stub": "FAU425996",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "0/1",
+    "stub": "C??625670",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "3/1",
+    "stub": "CLU161709",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "4/2",
+    "stub": "MAU355822",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "2/2",
+    "stub": "FAU447320",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "0/2",
+    "stub": "MOU657836",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "3/2",
+    "stub": "EGU648664",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "4/3",
+    "stub": "EAU411582",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "2/3",
+    "stub": "CLU541549",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "1/3",
+    "stub": "EGU513895",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "3/3",
+    "stub": "CLU864823",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "4/4",
+    "stub": "XDU212221",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "2/4",
+    "stub": "MAU764222",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "0/4",
+    "stub": "CAU219562",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "1/4",
+    "stub": "AHU678842",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "3/4",
+    "stub": "EHU564782",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "4/5",
+    "stub": "FAU597051",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "2/5",
+    "stub": "GMU553264",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "0/5",
+    "stub": "GMU554525",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "3/5",
+    "stub": "MOU627306",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "4/6",
+    "stub": "GMU527748",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "2/6",
+    "stub": "EKU900972",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "0/6",
+    "stub": "GMU526947",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "3/6",
+    "stub": "EMU535055",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "5/1",
+    "stub": "GHU633555",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "7/1",
+    "stub": "AAU634929",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "9/1",
+    "stub": "MAU654863",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "13/1",
+    "stub": "MAU549296",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "15/1",
+    "stub": "EMU738245",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "9/2",
+    "stub": "EAU467291",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "11/2",
+    "stub": "MAU463261",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "13/2",
+    "stub": "EGU620189",
+    "proposed": "SEGU6201892",
+    "label": "match"
+   },
+   {
+    "pos": "15/2",
+    "stub": "RHU689000",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "5/3",
+    "stub": "AIU897824",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "7/3",
+    "stub": "CLU644877",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "9/3",
+    "stub": "CNU520221",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "11/3",
+    "stub": "RHU707924",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "13/3",
+    "stub": "AIU971419",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "5/4",
+    "stub": "PHU661175",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "7/4",
+    "stub": "ESU623769",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "9/4",
+    "stub": "MAU474825",
+    "proposed": "CMAU4708219",
+    "label": "none"
+   },
+   {
+    "pos": "11/4",
+    "stub": "CNU340272",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "13/4",
+    "stub": "MAU798407",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "15/4",
+    "stub": "RXU962831",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "7/5",
+    "stub": "?DU472466",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "9/5",
+    "stub": "MAU386023",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "13/5",
+    "stub": "MAU431822",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "15/5",
+    "stub": "EGU414731",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "5/6",
+    "stub": "MAU797755",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "9/6",
+    "stub": "RHU797314",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "11/6",
+    "stub": "CLU656792",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "13/6",
+    "stub": "PHU706609",
+    "proposed": null,
+    "label": "none"
+   },
+   {
+    "pos": "15/6",
+    "stub": "CNU502231",
+    "proposed": null,
+    "label": "none"
+   }
+  ]
+ },
+ "results": [
+  {
+   "pos": "16/1",
+   "stub": "LLU887553?",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "The plan stub LLU887553? differs from every candidate's B/L identifier in 7 or more of the 10 compared positions, so no candidate is supported as the same container. The stub was read from a blurred image, and the weight at bay 42 row 16 tier 92 cannot be checked against Figure 6 from the evidence provided, so the result cannot be confirmed and needs manual review."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU8357154",
+    "CMAU8768664",
+    "SEKU5732369",
+    "APHU7035710",
+    "APZU4789180"
+   ],
+   "tokens_in": 1951,
+   "tokens_out": 181,
+   "seconds": 6.17,
+   "usd": 0.0002856
+  },
+  {
+   "pos": "16/2",
+   "stub": "?PZU478919",
+   "answer": {
+    "decision": "link",
+    "candidate_id": "C1",
+    "relation": "SAME_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E2",
+     "E3"
+    ],
+    "reason": "Stub PZU478919 matches characters 2-10 of C1 APZU4789180 except one position (9 vs 8), which is consistent with the known glyph confusion between 9 and 8 from the blurred reader output. All other candidates differ in five or more positions, so C1 is clearly the best match. The official report weight at bay 42 row 16 tier 90 was not supplied as evidence, so the weight cross-check could not be performed; this is a limitation but the rules only block linking when a printed weight contradicts the B/L weight."
+   },
+   "verified": true,
+   "verify_note": "ok",
+   "candidates": [
+    "APZU4789180",
+    "TCNU3619191",
+    "APHU7029208",
+    "BEAU4043292",
+    "CAAU6349299"
+   ],
+   "tokens_in": 1861,
+   "tokens_out": 230,
+   "seconds": 6.86,
+   "usd": 0.0003011
+  },
+  {
+   "pos": "16/3",
+   "stub": "?MAU450045",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "Stub MAU450045 mismatches every candidate in 4 to 5 of 9 characters, with no candidate clearly better than the others, so no candidate can be linked. The Figure 6 verified weight for bay 42 row 16 tier 88 was not supplied, so the weight rule cannot be applied to exclude candidates either. Recommend review."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU4708219",
+    "CMAU4832615",
+    "CMAU5522147",
+    "CMAU8357154",
+    "CMAU8549835"
+   ],
+   "tokens_in": 1859,
+   "tokens_out": 168,
+   "seconds": 6.43,
+   "usd": 0.0002699
+  },
+  {
+   "pos": "16/4",
+   "stub": "?CLU555119",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "Every candidate differs from the stub in at least 5 of 9 compared characters, so none is clearly supported; the stub is an unreliable OCR read and no verified weight for bay 42 row 16 tier 86 is provided in the evidence to resolve it, so the case needs human review."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU5522147",
+    "TCNU3619191",
+    "CMAU8357154",
+    "SEGU6201892",
+    "SEGU6367190"
+   ],
+   "tokens_in": 1887,
+   "tokens_out": 148,
+   "seconds": 6.44,
+   "usd": 0.00026270000000000004
+  },
+  {
+   "pos": "16/5",
+   "stub": "?MAU622473",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "The stub ?MAU622473 differs from every candidate in 5 or more positions, so no candidate is clearly supported. The Figure 6 verified weight for bay 42 row 16 tier 84 is not provided in the evidence, so the weight rule cannot be applied to exclude any candidate. Closest matches (C1, C2, C3) each differ in 5 positions and the OCR confusions could explain some but not all of these, so manual review is needed."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU5522147",
+    "CMAU6832867",
+    "CMAU8549835",
+    "BEAU4025684",
+    "CAAU6172979"
+   ],
+   "tokens_in": 1880,
+   "tokens_out": 203,
+   "seconds": 5.94,
+   "usd": 0.0002895
+  },
+  {
+   "pos": "16/6",
+   "stub": "?PHU650510",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "No candidate matches the stub PHU650510 cleanly: C1, C2, C3, C4 and C5 each differ in 5 or more positions of characters 2-10 (C3 differs in 5 positions and C1 in 5, far beyond plausible OCR confusion). The Figure 6 verified weight for bay 42 row 16 tier 82 was not supplied as evidence, so the weight rule cannot be applied; the lack of any close ID match is sufficient to reject all candidates."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "APHU7029208",
+    "APHU7035710",
+    "TRHU6499004",
+    "APZU4789180",
+    "CMAU5522147"
+   ],
+   "tokens_in": 1878,
+   "tokens_out": 220,
+   "seconds": 6.79,
+   "usd": 0.00029780000000000003
+  },
+  {
+   "pos": "14/1",
+   "stub": "CNU793644",
+   "answer": {
+    "decision": "link",
+    "candidate_id": "C1",
+    "relation": "SAME_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3"
+    ],
+    "reason": "Stub CNU793644 matches characters 2-10 of C1 TCNU7936445 exactly with zero differing or unread positions, while every other candidate differs in at least 3 positions. The weight-against-Figure-6 check is not possible because Figure 6 printout is not among the supplied evidence, so the link rests on the ID match alone and the weight cross-check remains unverified."
+   },
+   "verified": false,
+   "verify_note": "B/L weight 26.590 t contradicts Figure 6 28.1 t",
+   "candidates": [
+    "TCNU7936445",
+    "TCNU7915648",
+    "APHU7035710",
+    "TCLU4446262",
+    "TCNU2198966"
+   ],
+   "tokens_in": 1835,
+   "tokens_out": 179,
+   "seconds": 6.55,
+   "usd": 0.000273
+  },
+  {
+   "pos": "14/2",
+   "stub": "MAU470821",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "C1",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2",
+     "E3"
+    ],
+    "reason": "C1 matches the stub exactly on all 9 readable characters (MAU470821), but the verified weight printed in Figure 6 for bay 42 row 14 tier 90 is not among the provided evidence, so the B/L weight of 27052 kg cannot be checked against the 0.1 t tolerance. Linking is withheld until the Figure 6 weight is confirmed."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU4708219",
+    "CMAU4832615",
+    "CMAU8768664",
+    "BEAU4043292",
+    "BEAU4158666"
+   ],
+   "tokens_in": 1815,
+   "tokens_out": 182,
+   "seconds": 6.36,
+   "usd": 0.0002725
+  },
+  {
+   "pos": "14/3",
+   "stub": "CNU793665",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "The stub CNU793665 does not clearly match any candidate: C1 differs at two positions (8:6->4, 9:5->4), C2 at three, and C3, C4, C5 at six each. The best candidate, C1, is a two-character mismatch, which could be an OCR confusion but is not clearly better supported than alternatives, and the bay/row/tier weight figure needed to verify via the investigation report was not supplied in the evidence, so the weight rule cannot be applied. Refer to manual review."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "TCNU7936445",
+    "TCNU7915648",
+    "APHU7035710",
+    "CMAU4832615",
+    "MAGU5437620"
+   ],
+   "tokens_in": 1849,
+   "tokens_out": 220,
+   "seconds": 3.46,
+   "usd": 0.00029489999999999996
+  },
+  {
+   "pos": "14/4",
+   "stub": "LLU777017?",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "The stub LLU777017? differs from every candidate's first ten characters in at least 7 positions, so no candidate is supported clearly better than the others; the required Figure 6 weight at bay 42 row 14 tier 86 is not provided in the evidence, so the weight rule cannot be applied and the match is unresolved."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "APHU7035710",
+    "CMAU4708219",
+    "MAGU5727701",
+    "SEGU6201892",
+    "APHU7029208"
+   ],
+   "tokens_in": 1943,
+   "tokens_out": 160,
+   "seconds": 2.13,
+   "usd": 0.0002743
+  },
+  {
+   "pos": "14/5",
+   "stub": "GMU519705",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "The plan stub GMU519705 differs from every candidate in 6 of 9 compared characters, so no candidate is clearly supported. The official Figure 6 weight for bay 42 row 14 tier 84 is not among the evidence provided, so the weight check cannot be applied. Recommend manual review of the plan cell image and the Figure 6 entry."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU8357154",
+    "MAGU5437620",
+    "MAGU5727701",
+    "TCNU2198966",
+    "TRHU6499004"
+   ],
+   "tokens_in": 1899,
+   "tokens_out": 172,
+   "seconds": 3.05,
+   "usd": 0.0002759
+  },
+  {
+   "pos": "14/6",
+   "stub": "GMU801174",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "Every candidate differs from the plan stub GMU801174 in at least six of nine compared characters, so none is supported by the ID evidence. The official Figure 6 weight for bay 42, row 14, tier 82 is not among the supplied evidence, so the weight rule cannot be checked. With no candidate clearly supported, the case is routed to review rather than linked."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "APHU7035710",
+    "CMAU9110549",
+    "FFAU1217246",
+    "TCNU4017394",
+    "TCNU7915648"
+   ],
+   "tokens_in": 1898,
+   "tokens_out": 174,
+   "seconds": 2.29,
+   "usd": 0.0002768
+  },
+  {
+   "pos": "12/1",
+   "stub": "PHU703571",
+   "answer": {
+    "decision": "link",
+    "candidate_id": "C1",
+    "relation": "SAME_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3"
+    ],
+    "reason": "Stub PHU703571 matches characters 2-10 of candidate APHU7035710 exactly with 0 differing positions and no unread characters; all other candidates differ in at least 4 positions. Figure 6 weight verification at bay 42 row 12 tier 92 was not provided as evidence, so the weight-consistency check could not be confirmed, which weakens the link."
+   },
+   "verified": true,
+   "verify_note": "ok",
+   "candidates": [
+    "APHU7035710",
+    "APHU7029208",
+    "BEAU4025684",
+    "CMAU4832615",
+    "FCIU9009014"
+   ],
+   "tokens_in": 1841,
+   "tokens_out": 176,
+   "seconds": 2.16,
+   "usd": 0.0002721
+  },
+  {
+   "pos": "12/2",
+   "stub": "EAU402568",
+   "answer": {
+    "decision": "link",
+    "candidate_id": "C1",
+    "relation": "SAME_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E2",
+     "E3"
+    ],
+    "reason": "Stub EAU402568 matches characters 2-10 of C1 BEAU4025684 exactly with no differing or unread positions, while all other candidates differ in four or more positions. Weight of 27070 kg cannot be verified against the Figure 6 printed value because it is not provided in the evidence, so the link is based on identifier match alone."
+   },
+   "verified": true,
+   "verify_note": "ok",
+   "candidates": [
+    "BEAU4025684",
+    "BEAU4043292",
+    "BEAU4158666",
+    "BEAU4672910",
+    "CMAU4832615"
+   ],
+   "tokens_in": 1815,
+   "tokens_out": 168,
+   "seconds": 1.86,
+   "usd": 0.0002655
+  },
+  {
+   "pos": "12/3",
+   "stub": "PHU649224",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "The stub PHU649224 does not closely match any candidate: the best candidate C2 (APHU7029208) differs in 5 of 9 compared positions, and C1 differs in 4, which is too many given the OCR confusion caveat. The Figure 6 verified weight for bay 42 row 12 tier 88 is not provided in the evidence, so the weight cross-check cannot be applied to exclude or confirm any candidate. No candidate is clearly better supported, so the safe outcome is needs_review."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "TRHU6499004",
+    "APHU7029208",
+    "APHU7035710",
+    "CAAU6172979",
+    "CAAU6349299"
+   ],
+   "tokens_in": 1876,
+   "tokens_out": 221,
+   "seconds": 3.15,
+   "usd": 0.00029810000000000004
+  },
+  {
+   "pos": "12/4",
+   "stub": "GHU630996",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "Every candidate differs from the plan stub GHU630996 in at least 5 of 9 compared characters, so no candidate is clearly supported. The Figure 6 verified weight for bay 42 row 12 tier 86 was not supplied, so the weight-consistency rule cannot be applied. Escalating for manual review rather than guessing."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CAAU6349299",
+    "TRHU6499004",
+    "APHU7029208",
+    "CAAU6172979",
+    "CMAU6832867"
+   ],
+   "tokens_in": 1884,
+   "tokens_out": 167,
+   "seconds": 2.19,
+   "usd": 0.0002719
+  },
+  {
+   "pos": "12/5",
+   "stub": "MAU706206",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "Stub MAU706206 matches no candidate clearly: C1 differs in 4 positions, C2 in 4, C3 in 5, C4 in 5, C5 in 6, so no candidate is clearly better than the rest. The official report's Figure 6 weight for bay 42 row 12 tier 84 was not supplied, so the weight rule cannot be applied to exclude candidates. Given the stub's OCR uncertainty and the possibility that none of the 39 B/L containers is the target, the case should go to human review rather than a link."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU6832867",
+    "CMAU8768664",
+    "CMAU4832615",
+    "CMAU5522147",
+    "APHU7029208"
+   ],
+   "tokens_in": 1856,
+   "tokens_out": 232,
+   "seconds": 2.32,
+   "usd": 0.0003016
+  },
+  {
+   "pos": "12/6",
+   "stub": "MAU450281",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "The plan stub MAU450281 does not clearly match any candidate: the best candidates C1 and C2 each differ in 3 of 9 characters (C1 differs at positions 5, 7, 8; C2 at 5, 6, 8), and no candidate is clearly better than the others. The official Figure 6 weight for bay 42 row 12 tier 82 is not supplied in the evidence, so the weight rule cannot be applied to exclude any candidate. Given the blurred OCR stub and the possibility that none of the 39 B/L containers is the plan cell, the outcome is undetermined and should be reviewed."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU4708219",
+    "CMAU4832615",
+    "BEAU4672910",
+    "CMAU5522147",
+    "CMAU6832867"
+   ],
+   "tokens_in": 1815,
+   "tokens_out": 258,
+   "seconds": 2.43,
+   "usd": 0.0003105
+  },
+  {
+   "pos": "10/1",
+   "stub": "AGU572771",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "Best stub match C1 (MAGU5727701) differs by one digit (9:1->0) from the stub's characters 2-10, which is within the known OCR confusion set (1/0) but the official Figure 6 weight for bay 42 row 10 tier 92 is not provided in the evidence, so the weight contradiction check cannot be performed and no candidate can be confirmed; referring to review rather than guessing."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "MAGU5727701",
+    "MAGU5437620",
+    "APHU7035710",
+    "CMAU4708219",
+    "CMAU5522147"
+   ],
+   "tokens_in": 1849,
+   "tokens_out": 190,
+   "seconds": 2.08,
+   "usd": 0.0002799
+  },
+  {
+   "pos": "10/2",
+   "stub": "AGU543762",
+   "answer": {
+    "decision": "link",
+    "candidate_id": "C1",
+    "relation": "SAME_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3"
+    ],
+    "reason": "Stub AGU543762 matches characters 2-10 of C1 MAGU5437620 exactly with zero differing positions; other candidates differ in 4 or more positions. Figure 6 weight for bay 42 row 10 tier 90 is not provided in the evidence, so the weight check against C1's 26054 kg (26.1 t) cannot be confirmed and the link should be treated as provisional."
+   },
+   "verified": true,
+   "verify_note": "ok",
+   "candidates": [
+    "MAGU5437620",
+    "MAGU5727701",
+    "CMAU4832615",
+    "SEGU6367190",
+    "SEKU5732369"
+   ],
+   "tokens_in": 1843,
+   "tokens_out": 186,
+   "seconds": 2.56,
+   "usd": 0.0002773
+  },
+  {
+   "pos": "10/3",
+   "stub": "MOU542958",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "The plan stub MOU542958 does not clearly match any candidate: the best candidate (C1, CMAU5522147) differs in 5 of 9 characters, and the stub has no readable weight evidence at this bay row and tier to resolve the ambiguity, so no link can be supported."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU5522147",
+    "APHU7029208",
+    "APZU4789180",
+    "BEAU4025684",
+    "CMAU8549835"
+   ],
+   "tokens_in": 1891,
+   "tokens_out": 149,
+   "seconds": 2.06,
+   "usd": 0.0002636
+  },
+  {
+   "pos": "10/4",
+   "stub": "AIU960058?",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "The plan stub AIU960058? differs from every B/L candidate in at least 6 of 10 readable characters, so none is supported clearly over the others. The official Figure 6 weight for bay 42 row 10 tier 86 is not among the evidence provided, so the weight rule cannot be applied to exclude candidates. Best match is weak and the stub may be misread; the B/L lists 39 containers so no candidate may correspond at all. Route to manual review."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "APHU7035710",
+    "SEGU6201892",
+    "APHU7029208",
+    "BEAU4025684",
+    "CMAU6832867"
+   ],
+   "tokens_in": 1922,
+   "tokens_out": 205,
+   "seconds": 2.24,
+   "usd": 0.00029470000000000006
+  },
+  {
+   "pos": "10/5",
+   "stub": "MAU693117",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "Stub MAU693117 differs from every candidate in 4 or more character positions (best match C1 CMAU6832867 differs in 4 positions, including 9->8 and 1->8 glyph confusions that are plausible reader errors but not a clear match). No candidate is clearly better than the others, and the official Figure 6 weight for bay 42 row 10 tier 84 was not provided, so the weight rule cannot be applied to confirm or exclude any candidate. Prefer human review over a guess."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU6832867",
+    "CAAU6172979",
+    "CMAU4832615",
+    "CMAU5522147",
+    "CMAU8357154"
+   ],
+   "tokens_in": 1857,
+   "tokens_out": 219,
+   "seconds": 2.17,
+   "usd": 0.0002952
+  },
+  {
+   "pos": "10/6",
+   "stub": "MAU563318",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "The plan stub MAU563318 differs from every candidate's characters 2-10 by at least 4 positions, including the strongest near-match C1 (MAU552214, 4 differences), and the stub contains no unread characters; no candidate is supported clearly better than the others, and the stub-to-candidate mismatches are too many to link any row, so none is selected. Figure 6 weight verification was not provided in the evidence, so no weight-based exclusion was applied."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU5522147",
+    "CMAU4832615",
+    "CMAU6832867",
+    "CMAU8357154",
+    "APZU4789180"
+   ],
+   "tokens_in": 1864,
+   "tokens_out": 220,
+   "seconds": 2.3,
+   "usd": 0.0002964
+  },
+  {
+   "pos": "8/1",
+   "stub": "ESU576642",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "Best candidate C1 (GESU6768428) differs from the stub ESU576642 at two positions (4:5->6, 7:6->8), which the blurred-image reader could plausibly confuse, but the verified weight figure for bay 42 row 8 tier 92 is not supplied in the evidence, so the weight-contradiction rule cannot be checked. No candidate is clearly better supported than the others, so the case is referred for review rather than linked."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "GESU6768428",
+    "SEKU5732369",
+    "TGHU9816420",
+    "CMAU8768664",
+    "MAGU5437620"
+   ],
+   "tokens_in": 1856,
+   "tokens_out": 202,
+   "seconds": 2.12,
+   "usd": 0.00028660000000000003
+  },
+  {
+   "pos": "8/2",
+   "stub": "RUU743400",
+   "answer": {
+    "decision": "link",
+    "candidate_id": "C1",
+    "relation": "SAME_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E2",
+     "E3"
+    ],
+    "reason": "Stub RUU743400 matches characters 2-10 of C1 (RLU743400) with only one differing position (2:U->L), a common glyph confusion; C1 is clearly better than all other candidates which differ in four or more positions. The figure 6 weight check is not verifiable from the evidence provided, so this link is tentative."
+   },
+   "verified": true,
+   "verify_note": "ok",
+   "candidates": [
+    "TRLU7434006",
+    "TRHU6499004",
+    "DRYU4074909",
+    "TRHU7689605",
+    "TRHU8690004"
+   ],
+   "tokens_in": 1830,
+   "tokens_out": 164,
+   "seconds": 1.99,
+   "usd": 0.000265
+  },
+  {
+   "pos": "8/3",
+   "stub": "EKU569505",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "The plan stub EKU569505 differs from every candidate's characters 2-10 in at least 5 of 9 positions, so no candidate is supported clearly better than the others. The best comparison (C1, EKU573236) still has 5 mismatches, and the stub's first letter and check digit are missing, so the stub cannot be matched to any listed container. The printed verified weight for bay 42 row 8 tier 88 is not included in the evidence provided, so the weight rule cannot be applied to confirm or exclude any candidate."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "SEKU5732369",
+    "TRHU8690004",
+    "BEAU4025684",
+    "BEAU4672910",
+    "TRHU6499004"
+   ],
+   "tokens_in": 1885,
+   "tokens_out": 224,
+   "seconds": 2.36,
+   "usd": 0.0003005
+  },
+  {
+   "pos": "8/4",
+   "stub": "FAU?21278",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "Stub FAU?21278 does not clearly match any candidate: C1 (FFAU1217246) differs in 3 read positions with one unread, and all other candidates differ in 5 positions. The official Figure 6 verified weight for bay 42 row 8 tier 86 is not supplied as evidence, so the weight contradiction check cannot be applied. Best single-character match is weak, so refer for manual review rather than link."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "FFAU1217246",
+    "BEAU4025684",
+    "BEAU4672910",
+    "CAAU6172979",
+    "CMAU4832615"
+   ],
+   "tokens_in": 1856,
+   "tokens_out": 194,
+   "seconds": 2.27,
+   "usd": 0.00028260000000000004
+  },
+  {
+   "pos": "8/5",
+   "stub": "EAU404731",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "The plan stub EAU404731 does not match any candidate cleanly: C1 BEAU4043292 differs in 3 positions (7:7->3, 8:3->2, 9:1->9), and every other candidate differs in 4 or more positions. The best match, C1, still has multiple differing characters, and the official report's Figure 6 verified weight for bay 42 row 8 tier 84 was not supplied as evidence, so the weight cross-check cannot be applied to exclude or confirm any candidate. No candidate is clearly better supported, so a link cannot be made and the case should be reviewed manually."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "BEAU4043292",
+    "BEAU4025684",
+    "BEAU4672910",
+    "TCNU4017394",
+    "BEAU4158666"
+   ],
+   "tokens_in": 1829,
+   "tokens_out": 253,
+   "seconds": 2.4,
+   "usd": 0.0003094
+  },
+  {
+   "pos": "8/6",
+   "stub": "MAU578157",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "The stub MAU578157 differs from every candidate in at least 5 of 9 compared characters, so no candidate is clearly supported. The official report's Figure 6 weight for bay 42 row 8 tier 82 is not supplied in the evidence, so the weight cross-check cannot be applied. Escalating rather than guessing."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU4708219",
+    "CMAU5522147",
+    "CMAU8768664",
+    "CMAU9110549",
+    "APZU4789180"
+   ],
+   "tokens_in": 1871,
+   "tokens_out": 164,
+   "seconds": 1.99,
+   "usd": 0.00026910000000000004
+  },
+  {
+   "pos": "6/1",
+   "stub": "PHU640157",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "Stub PHU640157 differs from every candidate's characters 2-10 in at least 5 positions, so no candidate is supported by the ID evidence. The official Figure 6 weight for bay 42 row 6 tier 92 is not provided in the evidence, so the weight-consistency rule cannot be applied; the B/L may not contain this container at all. Refer to manual review."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "SEGU6201892",
+    "TRHU6499004",
+    "APHU7029208",
+    "APHU7035710",
+    "CAAU6172979"
+   ],
+   "tokens_in": 1883,
+   "tokens_out": 179,
+   "seconds": 1.99,
+   "usd": 0.00027780000000000003
+  },
+  {
+   "pos": "6/2",
+   "stub": "GHU961642",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "C1",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2",
+     "E3"
+    ],
+    "reason": "Only C1 is a near match (one differing glyph, 6 read as 8 at position 5). The B/L weight for C1 is 26735 kg (26.7 t), but the printed verified weight for bay 42 row 6 tier 90 is not supplied in the evidence, so the weight rule cannot be checked. Given the OCR confusion risk (6/8) and the missing weight confirmation, the link is not clearly supported; refer for review."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "TGHU9816420",
+    "CMAU9110549",
+    "GESU6768428",
+    "TCNU3619191",
+    "TCNU7936445"
+   ],
+   "tokens_in": 1863,
+   "tokens_out": 202,
+   "seconds": 3.41,
+   "usd": 0.0002873
+  },
+  {
+   "pos": "6/3",
+   "stub": "CNU293667",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "The stub CNU293667 differs from every candidate's characters 2-10 in at least three positions (best match C1 CNU793644 has 3 differences, C2 has 4, C3 has 5, C4 and C5 have 6 each), so no candidate is supported clearly better than the others. The plan position weight figure needed to test candidate weights is not supplied in the evidence, so the weight rule cannot be applied; the B/L is also a draft. Given the stub's poor match and the absence of verifying weight evidence, the safest outcome is no link and human review."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "TCNU7936445",
+    "TCNU7915648",
+    "TCNU2198966",
+    "CMAU4832615",
+    "FFAU4356076"
+   ],
+   "tokens_in": 1857,
+   "tokens_out": 233,
+   "seconds": 2.57,
+   "usd": 0.00030220000000000003
+  },
+  {
+   "pos": "6/4",
+   "stub": "CNU567533",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "The stub CNU567533 differs from every candidate's B/L characters 2-10 in at least 5 positions, so no candidate is clearly supported. The printed Figure 6 weight for bay 42 row 6 tier 86 is not included in the evidence provided, so the weight rule cannot be applied to exclude or confirm any candidate. Prefer review to a guess."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "TCNU3619191",
+    "TCNU4017394",
+    "TCNU7915648",
+    "BEAU4672910",
+    "SEKU5732369"
+   ],
+   "tokens_in": 1878,
+   "tokens_out": 177,
+   "seconds": 1.93,
+   "usd": 0.0002763
+  },
+  {
+   "pos": "6/5",
+   "stub": "EAU404067",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "Stub EAU404067 differs from every candidate by at least 3 character positions (C1 has 3 differences, C2 has 3 differences, C3 has 4, C4 has 5, C5 has 5), so no candidate is clearly better supported. The plan cell's weight figure from the official report was not provided in the evidence, so the weight-consistency rule cannot be applied to exclude any candidate. Closest candidates C1 and C2 remain ambiguous and the stub may be misread, so human review is needed."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "BEAU4025684",
+    "BEAU4043292",
+    "BEAU4158666",
+    "BEAU4672910",
+    "CMAU4832615"
+   ],
+   "tokens_in": 1829,
+   "tokens_out": 222,
+   "seconds": 2.31,
+   "usd": 0.0002939
+  },
+  {
+   "pos": "6/6",
+   "stub": "MAU754445",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "The stub MAU754445 differs from every candidate's characters 2-10 in at least four positions (best match C1 MAU854983 with 4 differences, C2 with 5, C3 with 5), so no candidate is clearly better supported. The stub's ambiguous glyphs could explain some differences, but none of the candidates is established as the match, and the Figure 6 verified weight for bay 42 row 6 tier 82 was not supplied, so the weight-consistency rule cannot be checked. Prefer review over guessing."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU8549835",
+    "CMAU5522147",
+    "CMAU8357154",
+    "BEAU4043292",
+    "CAAU6349299"
+   ],
+   "tokens_in": 1871,
+   "tokens_out": 226,
+   "seconds": 3.13,
+   "usd": 0.00030010000000000003
+  },
+  {
+   "pos": "4/1",
+   "stub": "MAU537921",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "Stub MAU537921 differs from every candidate's characters 2-10 in at least 4 positions (best match C2 MAU470821 with 4 differences, C1 with 4 differences), so no candidate is clearly better supported. The official report's Figure 6 weight for bay 42 row 4 tier 92 was not provided, so the weight tie-break cannot be applied. No candidate is supported clearly enough to link."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CAAU6349299",
+    "CMAU4708219",
+    "BEAU4672910",
+    "CMAU4832615",
+    "CMAU5522147"
+   ],
+   "tokens_in": 1850,
+   "tokens_out": 196,
+   "seconds": 2.22,
+   "usd": 0.000283
+  },
+  {
+   "pos": "2/1",
+   "stub": "FAU425996",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "Stub FAU425996 differs from every candidate's characters 2-10 in at least 4 positions, and no candidate is clearly better than the others; the official Figure 6 weight for bay 42 row 2 tier 92 is not provided in the evidence, so the weight rule cannot be applied to exclude candidates. Prefer human review over a guess."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "BEAU4158666",
+    "DFSU4281907",
+    "FFAU4356076",
+    "BEAU4672910",
+    "FFAU1217246"
+   ],
+   "tokens_in": 1843,
+   "tokens_out": 170,
+   "seconds": 2.13,
+   "usd": 0.0002693
+  },
+  {
+   "pos": "0/1",
+   "stub": "C??625670",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "Stub C??625670 matches none of the five B/L candidates clearly; each differs in 5 positions with 2 unread, and the official report weight at bay 42 row 0 tier 92 is not provided, so no candidate can be verified against the weight rule. Recommend manual review of the plan cell image and the report figure."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "DFSU4281907",
+    "FFAU4356076",
+    "MAGU5727701",
+    "SEGU6201892",
+    "TCLU4446262"
+   ],
+   "tokens_in": 1858,
+   "tokens_out": 159,
+   "seconds": 1.79,
+   "usd": 0.0002653
+  },
+  {
+   "pos": "1/1",
+   "stub": "XDU205536",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "Every candidate differs from the plan stub XDU205536 in at least 5 of 9 compared characters, and the best-matching candidates (C1 through C5) show 6 mismatches each, so no candidate is clearly better supported; the printed Figure 6 weight for bay 42 row 1 tier 92 was not supplied, so the weight rule cannot be applied to exclude or confirm any candidate, and the stub is too degraded to link to any listed container."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "APHU7035710",
+    "BEAU4025684",
+    "BEAU4158666",
+    "SEKU5732369",
+    "TCNU2198966"
+   ],
+   "tokens_in": 1898,
+   "tokens_out": 202,
+   "seconds": 2.26,
+   "usd": 0.0002908
+  },
+  {
+   "pos": "3/1",
+   "stub": "CLU161709",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "No candidate is clearly better supported: every candidate differs from the stub CLU161709 in 4 to 6 character positions, so the OCR stub does not reliably match any B/L row. The Figure 6 verified weight for bay 42 row 3 tier 92 is not among the evidence provided, so the weight tie-break rule cannot be applied to exclude candidates. Given the blurred-image reading and the possibility that the container is not among the 39 listed, the case should go to human review rather than a link."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "TCNU3619191",
+    "TCNU4017394",
+    "FFAU1217246",
+    "FCIU9009014",
+    "SEGU6367190"
+   ],
+   "tokens_in": 1864,
+   "tokens_out": 232,
+   "seconds": 2.28,
+   "usd": 0.0003024
+  },
+  {
+   "pos": "4/2",
+   "stub": "MAU355822",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "Stub MAU355822 differs from every candidate in 4 or more character positions (best match C1 CMAU4708219 with 4 differences, C2 with 5, C3 with 5, C4 with 5, C5 with 5), so no candidate is clearly supported over the others. The official Figure 6 verified weight for bay 42 row 4 tier 90 is not supplied in the evidence, so the weight rule cannot be applied to exclude candidates. Given the OCR-blur caveat and the possibility that the container is not on the B/L, the case is referred for manual review rather than linked."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU4708219",
+    "BEAU4158666",
+    "CMAU5522147",
+    "CMAU8357154",
+    "CMAU8549835"
+   ],
+   "tokens_in": 1857,
+   "tokens_out": 247,
+   "seconds": 2.45,
+   "usd": 0.00030920000000000003
+  },
+  {
+   "pos": "2/2",
+   "stub": "FAU447320",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "The stub FAU447320 differs from every candidate in at least 4 of 9 compared characters (best match C1 with 4 differences, C2 and C3 with 5 each), so no candidate is clearly better supported. The printed Figure 6 weight for bay 42 row 2 tier 90 is not among the supplied evidence, so the weight check cannot be applied to exclude or confirm any candidate. Recommend manual review of the plan cell image and the verified weight."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "BEAU4043292",
+    "BEAU4672910",
+    "CMAU4708219",
+    "DFSU4281907",
+    "DRYU4074909"
+   ],
+   "tokens_in": 1858,
+   "tokens_out": 208,
+   "seconds": 3.41,
+   "usd": 0.0002898
+  },
+  {
+   "pos": "0/2",
+   "stub": "MOU657836",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Every candidate differs from the stub MOU657836 in at least 5 of 9 compared positions, so no candidate is clearly supported over the others. The official Figure 6 weight for bay 42 row 0 tier 90 is not supplied in the evidence, so the weight-contradiction rule cannot be applied to narrow the candidates. The B/L may not contain this container at all, so the case is referred for review rather than linked."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU6832867",
+    "CMAU8768664",
+    "BEAU4158666",
+    "CAAU6172979",
+    "CMAU4708219"
+   ],
+   "tokens_in": 1885,
+   "tokens_out": 208,
+   "seconds": 2.21,
+   "usd": 0.0002925
+  },
+  {
+   "pos": "1/2",
+   "stub": "MAU940196",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "Every candidate differs from the stub MAU940196 in at least 5 of 9 compared characters, well beyond plausible OCR confusion (the closest, C4 and C5, still differ in 5 and 6 positions and involve non-confusable glyph swaps like 4->1, 0->1, 9->5). No candidate is clearly supported, and the Figure 6 weight cannot be verified from the supplied evidence, so no link is made."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU4708219",
+    "CMAU6832867",
+    "CMAU8768664",
+    "CMAU9110549",
+    "BEAU4158666"
+   ],
+   "tokens_in": 1871,
+   "tokens_out": 202,
+   "seconds": 2.26,
+   "usd": 0.0002881
+  },
+  {
+   "pos": "3/2",
+   "stub": "EGU648664",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "Stub EGU648664 differs from every candidate's B/L characters 2-10 in at least 5 positions, so no candidate is clearly supported. Plan evidence gives no reliable weight match and the automatic read may confuse similar glyphs, so the decision is deferred to manual review rather than guessing."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "MAGU5437620",
+    "SEGU6201892",
+    "SEGU6367190",
+    "BEAU4025684",
+    "BEAU4158666"
+   ],
+   "tokens_in": 1878,
+   "tokens_out": 156,
+   "seconds": 1.95,
+   "usd": 0.0002658
+  },
+  {
+   "pos": "4/3",
+   "stub": "EAU411582",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Stub EAU411582 differs from every candidate in 4 or more positions (best C1 with 4 differences, C2 with 4), so no candidate is clearly better supported. The official Figure 6 weight for bay 42 row 4 tier 88 is not provided in the evidence, so the weight check cannot be applied to exclude or confirm any candidate. Recommend manual review of the plan cell and the Figure 6 weight for this position."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "BEAU4025684",
+    "BEAU4158666",
+    "BEAU4043292",
+    "BEAU4672910",
+    "CMAU9110549"
+   ],
+   "tokens_in": 1850,
+   "tokens_out": 214,
+   "seconds": 2.39,
+   "usd": 0.000292
+  },
+  {
+   "pos": "2/3",
+   "stub": "CLU541549",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "The stub CLU541549 differs from every candidate in 5 or more character positions, and no candidate matches clearly better than the others. The closest, C1 and C2, still disagree on five characters each. The printed Figure 6 weight for this bay/row/tier is not among the evidence provided, so the weight rule cannot be applied to exclude any candidate. Referring for manual review rather than guessing."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "TCLU4446262",
+    "TCNU3619191",
+    "TCNU4017394",
+    "TCNU7915648",
+    "MAGU5437620"
+   ],
+   "tokens_in": 1871,
+   "tokens_out": 184,
+   "seconds": 2.61,
+   "usd": 0.0002791
+  },
+  {
+   "pos": "0/3",
+   "stub": "MAU494086",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "The plan stub MAU494086 differs from every candidate's B/L characters 2-10 in at least 4 positions, with no candidate close enough to be a plausible OCR confusion match; the B/L lists 39 containers so none may correspond. No Figure 6 weight was provided to corroborate any candidate, so no link is supported."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU6832867",
+    "CMAU8549835",
+    "BEAU4043292",
+    "BEAU4158666",
+    "CMAU4708219"
+   ],
+   "tokens_in": 1850,
+   "tokens_out": 167,
+   "seconds": 2.06,
+   "usd": 0.0002685
+  },
+  {
+   "pos": "1/3",
+   "stub": "EGU513895",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "Stub EGU513895 differs from every candidate's characters 2-10 in at least 5 positions, so no candidate is supported clearly better than the others. The stub is a low-confidence OCR read and the official Figure 6 weight for bay 42 row 1 tier 88 is not provided in the evidence, so the weight check cannot be applied. Route to manual review."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "BEAU4158666",
+    "MAGU5437620",
+    "SEKU5732369",
+    "TCNU2198966",
+    "BEAU4672910"
+   ],
+   "tokens_in": 1871,
+   "tokens_out": 175,
+   "seconds": 1.79,
+   "usd": 0.0002746
+  },
+  {
+   "pos": "3/3",
+   "stub": "CLU864823",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "The plan stub CLU864823 differs from every candidate's B/L characters 2-10 by at least 4 positions, with no candidate clearly better than the others. The official Figure 6 weight for bay 42 row 3 tier 88 is not provided in the evidence, so the weight rule cannot be checked. Prefer needs_review over a guess."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "TCLU4446262",
+    "CMAU8549835",
+    "BEAU4043292",
+    "CAAU6349299",
+    "CMAU4708219"
+   ],
+   "tokens_in": 1878,
+   "tokens_out": 169,
+   "seconds": 2.94,
+   "usd": 0.0002723
+  },
+  {
+   "pos": "4/4",
+   "stub": "XDU212221",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "Stub XDU212221 differs from every candidate's characters 2-10 in 6 positions, so no candidate is clearly supported. The Figure 6 verified weight for bay 42 row 4 tier 86 is not supplied in the evidence, so the weight rule cannot be applied to exclude any candidate. Recommend manual review of the plan cell and Figure 6 weight."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "APHU7029208",
+    "BEAU4672910",
+    "CAAU6172979",
+    "CMAU4708219",
+    "CMAU4832615"
+   ],
+   "tokens_in": 1898,
+   "tokens_out": 181,
+   "seconds": 2.38,
+   "usd": 0.00028030000000000004
+  },
+  {
+   "pos": "2/4",
+   "stub": "MAU764222",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "Stub MAU764222 differs from every candidate in 5 character positions, so no candidate is supported as clearly better; the best ID matches (C4 and C5 share MAU) still differ in multiple positions, and the official Figure 6 weight for bay 42 row 2 tier 86 is not supplied in the evidence, so the weight check cannot be applied. Route to manual review rather than guess."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "BEAU4043292",
+    "BEAU4672910",
+    "CAAU6349299",
+    "CMAU4708219",
+    "CMAU4832615"
+   ],
+   "tokens_in": 1864,
+   "tokens_out": 200,
+   "seconds": 2.43,
+   "usd": 0.00028639999999999997
+  },
+  {
+   "pos": "0/4",
+   "stub": "CAU219562",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "The stub CAU219562 does not clearly match any candidate: every candidate differs in 4 to 6 character positions, and the closest (C1) still has four mismatches in the body of the number, which is beyond what OCR confusion alone plausibly explains. The Figure 6 verified weight for bay 42 row 0 tier 86 is not among the evidence provided, so the weight-based exclusion rule cannot be applied and no candidate can be confirmed. Recommend manual review of the stowage cell image and the official report's Figure 6 value before linking."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "TCNU2198966",
+    "BEAU4025684",
+    "BEAU4158666",
+    "TCNU7915648",
+    "CAAU6172979"
+   ],
+   "tokens_in": 1864,
+   "tokens_out": 235,
+   "seconds": 3.79,
+   "usd": 0.00030389999999999996
+  },
+  {
+   "pos": "1/4",
+   "stub": "AHU678842",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "Stub AHU678842 does not clearly match any candidate: C1 (ESU676842) has 3 differing positions, the others have 5 or more, and no candidate is clearly better than all others. The Figure 6 verified weight for bay 42 row 1 tier 86 is not supplied in the evidence, so the weight rule cannot be applied to exclude or confirm any candidate. Prefer review over guessing."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "GESU6768428",
+    "TGHU9816420",
+    "APZU4789180",
+    "CAAU6172979",
+    "CAAU6349299"
+   ],
+   "tokens_in": 1870,
+   "tokens_out": 191,
+   "seconds": 2.2,
+   "usd": 0.0002825
+  },
+  {
+   "pos": "3/4",
+   "stub": "EHU564782",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "The stub EHU564782 differs from every candidate's characters 2-10 in at least 5 positions, so no candidate is clearly supported. The figure 6 weight for bay 42 row 3 tier 86 is not provided in the evidence, so the weight check cannot be applied to exclude or confirm any candidate. Prefer needs_review over guessing."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "MAGU5437620",
+    "BEAU4043292",
+    "BEAU4672910",
+    "CMAU8549835",
+    "GESU6768428"
+   ],
+   "tokens_in": 1891,
+   "tokens_out": 172,
+   "seconds": 2.78,
+   "usd": 0.0002751
+  },
+  {
+   "pos": "4/5",
+   "stub": "FAU597051",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "Stub FAU597051 differs from every candidate's B/L characters 2-10 in 5 or more positions, so no candidate is clearly supported. The official report's Figure 6 weight for bay 42 row 4 tier 84 is not provided in the evidence, so the weight rule cannot be applied to exclude or confirm any candidate. Best option is manual review of the plan cell and the official report."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "BEAU4672910",
+    "CMAU9110549",
+    "CAAU6172979",
+    "CMAU4708219",
+    "CMAU4832615"
+   ],
+   "tokens_in": 1885,
+   "tokens_out": 185,
+   "seconds": 2.67,
+   "usd": 0.000281
+  },
+  {
+   "pos": "2/5",
+   "stub": "GMU553264",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "Stub GMU553264 differs from every candidate in 4 to 6 character positions, so no candidate is clearly supported. The stub's glyph-confusion pattern (G/C, 5/6/8, 3/2) makes a near-miss plausible but unconfirmed, and the Figure 6 verified weight for bay 42 row 2 tier 84 is not provided among the evidence, so the weight check cannot rule candidates in or out. Refer to manual review."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU5522147",
+    "CMAU4832615",
+    "MAGU5437620",
+    "SEKU5732369",
+    "CMAU6832867"
+   ],
+   "tokens_in": 1864,
+   "tokens_out": 208,
+   "seconds": 2.11,
+   "usd": 0.00029039999999999996
+  },
+  {
+   "pos": "0/5",
+   "stub": "GMU554525",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "The plan stub GMU554525 differs from every candidate's characters 2-10 in six or more positions, with no candidate matching clearly better than the others. The printed verified weight for bay 42 row 0 tier 84 is not provided in the evidence, so the weight-contradiction rule cannot be applied to exclude any candidate. No candidate is supported, so the cell is flagged for manual review."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "BEAU4043292",
+    "CAAU6349299",
+    "CMAU5522147",
+    "CMAU8549835",
+    "TCLU4446262"
+   ],
+   "tokens_in": 1899,
+   "tokens_out": 184,
+   "seconds": 2.11,
+   "usd": 0.00028189999999999997
+  },
+  {
+   "pos": "1/5",
+   "stub": "GMU514755",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "The stub GMU514755 differs from every candidate in 6 or more character positions after alignment (best candidates C1, C2, C3, C4 each differ in 6 positions; C5 differs in 7), so none is supported clearly better than the others. The official report weight for bay 42 row 1 tier 84 is not provided in the evidence, so the weight tie-break rule cannot be applied. Without a clear match, no link is made."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU8357154",
+    "CMAU9110549",
+    "MAGU5437620",
+    "MAGU5727701",
+    "BEAU4043292"
+   ],
+   "tokens_in": 1906,
+   "tokens_out": 191,
+   "seconds": 3.2,
+   "usd": 0.0002861
+  },
+  {
+   "pos": "3/5",
+   "stub": "MOU627306",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "Stub MOU627306 differs from every candidate's characters 2-10 in at least 5 positions, so no candidate is clearly supported. Best partial match C1 (CMAU6832867) still has 5 differing characters, and the official Figure 6 weight for bay 42 row 3 tier 84 is not provided, so the weight check cannot be applied. Escalate for manual review."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU6832867",
+    "CAAU6172979",
+    "CMAU8768664",
+    "SEGU6201892",
+    "TRHU6499004"
+   ],
+   "tokens_in": 1892,
+   "tokens_out": 181,
+   "seconds": 2.14,
+   "usd": 0.0002797
+  },
+  {
+   "pos": "4/6",
+   "stub": "GMU527748",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "Stub GMU527748 differs from every candidate's characters 2-10 in at least 6 of 9 positions, so no candidate is clearly supported. The official Figure 6 weight for bay 42 row 4 tier 82 is not among the evidence provided, so the weight rule cannot be applied to exclude or confirm any candidate. Prefer human review over a guess."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "FFAU1217246",
+    "MAGU5437620",
+    "MAGU5727701",
+    "TGHU9816420",
+    "APZU4789180"
+   ],
+   "tokens_in": 1906,
+   "tokens_out": 177,
+   "seconds": 3.36,
+   "usd": 0.0002791
+  },
+  {
+   "pos": "2/6",
+   "stub": "EKU900972",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "The stub EKU900972 differs from every candidate in 4 to 6 character positions, and no candidate matches the plan cell clearly better than the others. The official Figure 6 weight for bay 42 row 2 tier 82 is not supplied in the evidence, so the weight rule cannot be applied to exclude any candidate. Prefer needs_review over a guess."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "FCIU9009014",
+    "APHU7029208",
+    "APHU7035710",
+    "BEAU4025684",
+    "BEAU4043292"
+   ],
+   "tokens_in": 1883,
+   "tokens_out": 175,
+   "seconds": 2.7,
+   "usd": 0.00027580000000000004
+  },
+  {
+   "pos": "0/6",
+   "stub": "GMU526947",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "Stub GMU526947 differs from every candidate's characters 2-10 in 6 or more positions, so none is supported clearly better than the others. The shipper weight figure from the official report for bay 42 row 0 tier 82 was not supplied, so the weight check cannot be applied to exclude any candidate. The best-matching candidates (C1 and C2, 6 differences each) are not distinguishable from the stub and the B/L may not contain this container at all, so the case is referred for manual review."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "GESU6768428",
+    "TGHU9816420",
+    "APHU7029208",
+    "APZU4789180",
+    "CAAU6172979"
+   ],
+   "tokens_in": 1918,
+   "tokens_out": 215,
+   "seconds": 2.59,
+   "usd": 0.0002993
+  },
+  {
+   "pos": "1/6",
+   "stub": "GMU525275",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "Every candidate differs from the stub GMU525275 in at least 6 of 9 positions (C1 6 diffs, C2 6, C3 6, C4 6, C5 7), so no candidate is supported; the stub's similarity to any B/L entry is too weak to link, and the verified weight from Figure 6 for this bay/row/tier is not provided in the evidence, so the weight rule cannot be checked to support any link."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU5522147",
+    "CMAU8357154",
+    "MAGU5727701",
+    "SEKU5732369",
+    "APHU7035710"
+   ],
+   "tokens_in": 1905,
+   "tokens_out": 192,
+   "seconds": 2.23,
+   "usd": 0.0002865
+  },
+  {
+   "pos": "3/6",
+   "stub": "EMU535055",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "Every candidate differs from the stub EMU535055 in at least 5 of 9 positions, so no candidate is clearly better supported. The stub is an OCR read from a blurred image and may confuse similar glyphs, but even allowing for that, no candidate matches closely enough to link. The Figure 6 verified weight for bay 42 row 3 tier 82 is not among the evidence provided, so the weight cross-check cannot be applied. Escalate for manual review."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU8357154",
+    "BEAU4158666",
+    "CMAU9110549",
+    "FFAU4356076",
+    "SEGU6367190"
+   ],
+   "tokens_in": 1892,
+   "tokens_out": 208,
+   "seconds": 2.76,
+   "usd": 0.0002932
+  },
+  {
+   "pos": "5/1",
+   "stub": "GHU633555",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "Stub GHU633555 differs from every candidate in 5 or more character positions, so no candidate is clearly supported. The Figure 6 verified weight for bay 42 row 5 tier 92 is not among the provided evidence, so the weight check cannot be applied. Escalating for manual review rather than guessing."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "APHU7035710",
+    "CAAU6349299",
+    "CMAU6832867",
+    "CMAU8357154",
+    "SEGU6367190"
+   ],
+   "tokens_in": 1891,
+   "tokens_out": 158,
+   "seconds": 2.01,
+   "usd": 0.0002681
+  },
+  {
+   "pos": "7/1",
+   "stub": "AAU634929",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2",
+     "E3"
+    ],
+    "reason": "C1 CAAU6349299 matches the stub AAU634929 exactly on characters 2-10 with zero differing positions, but no evidence provided gives the Figure 6 verified weight for bay 42 row 7 tier 92 to check it against the B/L weight of 28395 kg (28.4 t); the weight check cannot be completed, so the link is withheld and the case is routed to review. The other candidates differ in four or more positions and are not supported."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CAAU6349299",
+    "BEAU4043292",
+    "CAAU6172979",
+    "CMAU8549835",
+    "SEGU6367190"
+   ],
+   "tokens_in": 1822,
+   "tokens_out": 206,
+   "seconds": 2.29,
+   "usd": 0.00028520000000000005
+  },
+  {
+   "pos": "9/1",
+   "stub": "MAU654863",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "The stub MAU654863 differs from every candidate in at least 3 character positions (C1 has 3 differences, C2 4, C3 5, C4 5, C5 5), and no candidate is clearly better than the others under the ID evidence alone. The Figure 6 verified weight for bay 42 row 9 tier 92 is not provided among the evidence, so the weight check cannot eliminate any candidate. Given the stub may be misread, no link is supported and manual review is needed."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU8549835",
+    "CMAU8768664",
+    "BEAU4158666",
+    "CAAU6349299",
+    "CMAU4708219"
+   ],
+   "tokens_in": 1843,
+   "tokens_out": 212,
+   "seconds": 2.31,
+   "usd": 0.0002903
+  },
+  {
+   "pos": "11/1",
+   "stub": "CNU401739",
+   "answer": {
+    "decision": "link",
+    "candidate_id": "C1",
+    "relation": "SAME_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3"
+    ],
+    "reason": "Stub CNU401739 matches characters 2-10 of TCNU4017394 exactly with zero differing positions and no unreadable characters, while every other candidate has four or more mismatches. The Figure 6 weight check (E2 position data only, no printed weight provided in evidence) could not be verified, so the link rests on the ID match alone; a weight cross-check against Figure 6 is recommended before finalizing."
+   },
+   "verified": true,
+   "verify_note": "ok",
+   "candidates": [
+    "TCNU4017394",
+    "TCNU3619191",
+    "BEAU4043292",
+    "TCNU7915648",
+    "BEAU4025684"
+   ],
+   "tokens_in": 1829,
+   "tokens_out": 189,
+   "seconds": 2.23,
+   "usd": 0.00027739999999999997
+  },
+  {
+   "pos": "13/1",
+   "stub": "MAU549296",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "Every candidate differs from the stub MAU549296 in at least 4 of 9 compared positions; the best match C1 (MAU552214) has 4 mismatches and C2 (MAU683286) has 4, so no candidate is clearly better than the others. The stub is OCR-derived from a blurred image and may confuse similar glyphs, but the exact bay/row/tier weight figure needed to verify against Figure 6 was not supplied in the evidence, so the weight rule cannot be applied. Escalate for manual review."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU5522147",
+    "CMAU6832867",
+    "BEAU4672910",
+    "CAAU6172979",
+    "CMAU4832615"
+   ],
+   "tokens_in": 1850,
+   "tokens_out": 227,
+   "seconds": 2.13,
+   "usd": 0.0002985
+  },
+  {
+   "pos": "15/1",
+   "stub": "EMU738245",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "Every candidate differs from the stub EMU738245 in at least 6 of 9 compared characters, so none is clearly supported. The plan-cell stub is also an unreliable OCR read, and the bay/row/tier weight from the investigation report (Figure 6) is not among the supplied evidence, so the weight tolerance check cannot be applied. Escalating to review rather than guessing."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "BEAU4672910",
+    "CMAU8357154",
+    "GESU6768428",
+    "SEGU6367190",
+    "SEKU5732369"
+   ],
+   "tokens_in": 1898,
+   "tokens_out": 182,
+   "seconds": 2.04,
+   "usd": 0.0002808
+  },
+  {
+   "pos": "5/2",
+   "stub": "PHU702920",
+   "answer": {
+    "decision": "link",
+    "candidate_id": "C1",
+    "relation": "SAME_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E2",
+     "E3"
+    ],
+    "reason": "Stub PHU702920 matches characters 2-10 of C1 APHU7029208 exactly with zero differing positions and zero unread characters, while every other candidate differs in at least four positions. The printed Figure 6 weight for bay 42 row 5 tier 90 is not among the provided evidence, so the weight-contradiction check cannot be applied and this link rests on the ID match alone."
+   },
+   "verified": true,
+   "verify_note": "ok",
+   "candidates": [
+    "APHU7029208",
+    "APHU7035710",
+    "TRHU7689605",
+    "TRHU6499004",
+    "APZU4789180"
+   ],
+   "tokens_in": 1820,
+   "tokens_out": 185,
+   "seconds": 2.03,
+   "usd": 0.0002745
+  },
+  {
+   "pos": "7/2",
+   "stub": "MAU552214",
+   "answer": {
+    "decision": "link",
+    "candidate_id": "C1",
+    "relation": "SAME_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E2",
+     "E3"
+    ],
+    "reason": "Stub MAU552214 matches characters 2-10 of C1 (CMAU5522147) exactly with 0 differing positions and 0 unread characters, while every other candidate differs in 5 positions. The Figure 6 verified weight for bay 42 row 7 tier 90 is not supplied in the evidence, so the weight-contradiction check cannot be performed and the link rests on the ID match alone."
+   },
+   "verified": true,
+   "verify_note": "ok",
+   "candidates": [
+    "CMAU5522147",
+    "CMAU4832615",
+    "CMAU6832867",
+    "CMAU8357154",
+    "CMAU8549835"
+   ],
+   "tokens_in": 1829,
+   "tokens_out": 190,
+   "seconds": 2.24,
+   "usd": 0.0002779
+  },
+  {
+   "pos": "9/2",
+   "stub": "EAU467291",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2",
+     "E3"
+    ],
+    "reason": "C1 BEAU4672910 matches the stub exactly on all 9 readable characters, but the stub omits the owner-code letter and check digit, and the official report weight at bay 42 row 9 tier 90 (Figure 6) was not supplied, so the B/L weight cannot be verified against the required tolerance. Other candidates differ by 4 or more characters. Without the report weight check, the match is not confirmed, so route to review rather than link."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "BEAU4672910",
+    "CAAU6172979",
+    "CMAU4832615",
+    "BEAU4025684",
+    "BEAU4043292"
+   ],
+   "tokens_in": 1815,
+   "tokens_out": 204,
+   "seconds": 2.19,
+   "usd": 0.0002835
+  },
+  {
+   "pos": "11/2",
+   "stub": "MAU463261",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "reason": "No candidate is clearly better than the others: C1 differs from the stub by one glyph (5 vs 8, a plausible misread) but no verified weight for bay 42 row 11 tier 90 is available to confirm or exclude it, and the other candidates differ by three or more positions. The stub is missing the owner-code letter and check digit, so the identification cannot be made with confidence; route to manual review."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU4832615",
+    "BEAU4672910",
+    "CMAU4708219",
+    "CMAU6832867",
+    "BEAU4025684"
+   ],
+   "tokens_in": 1808,
+   "tokens_out": 200,
+   "seconds": 2.29,
+   "usd": 0.0002808
+  },
+  {
+   "pos": "13/2",
+   "stub": "EGU620189",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "C1",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2",
+     "E3"
+    ],
+    "reason": "C1 matches the stub on all 9 readable characters (EGU620189), but the stub is missing the owner-code first letter and check digit, and the official Figure 6 weight for bay 42 row 13 tier 90 is not provided in the evidence, so the weight contradiction test cannot be applied; the other candidates have multiple mismatches. Given the OCR uncertainty and the unverified weight, the link should be reviewed rather than auto-accepted."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "SEGU6201892",
+    "SEGU6367190",
+    "BEAU4043292",
+    "CAAU6349299",
+    "CMAU6832867"
+   ],
+   "tokens_in": 1843,
+   "tokens_out": 206,
+   "seconds": 3.1,
+   "usd": 0.0002873
+  },
+  {
+   "pos": "15/2",
+   "stub": "RHU689000",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "No candidate matches the stub RHU689000 clearly: C1 differs in 2 positions, C2 differs in 2 positions, and C3, C4, C5 each differ in 5 or more positions. The Figure 6 verified weight for bay 42 row 15 tier 90 is not supplied in the evidence, so the weight check cannot be applied to exclude or confirm any candidate. The closest candidates (C1 and C2) are too close to choose one over the other without the weight cross-check, so the case should be reviewed rather than guessed."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "TRHU6499004",
+    "TRHU8690004",
+    "TRHU7689605",
+    "TRLU7434006",
+    "APHU7029208"
+   ],
+   "tokens_in": 1828,
+   "tokens_out": 232,
+   "seconds": 2.47,
+   "usd": 0.0002988
+  },
+  {
+   "pos": "5/3",
+   "stub": "AIU897824",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "Stub AIU897824 differs from every candidate in at least 6 of 9 compared characters, so no candidate is clearly supported; the Figure 6 verified weight for bay 42 row 5 tier 88 is not provided in the evidence, so the weight check cannot be applied. Flagged for manual review rather than guessing."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CAAU6172979",
+    "CAAU6349299",
+    "CMAU4708219",
+    "CMAU8768664",
+    "FFAU1217246"
+   ],
+   "tokens_in": 1899,
+   "tokens_out": 163,
+   "seconds": 1.89,
+   "usd": 0.0002714
+  },
+  {
+   "pos": "7/3",
+   "stub": "CLU644877",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "Stub CLU644877 differs from every candidate in 4 to 6 character positions, and the best match C1 (CLU444626) has 4 mismatches, which is too many to link. The official report's Figure 6 weight for bay 42 row 7 tier 88 is not supplied, so the weight contradiction check cannot be applied. Given the stub's known OCR confusions, the plan cell may correspond to a container not in the 39-row B/L, so the case should go to human review rather than be linked."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "TCLU4446262",
+    "CAAU6172979",
+    "CAAU6349299",
+    "GESU6768428",
+    "TCNU2198966"
+   ],
+   "tokens_in": 1884,
+   "tokens_out": 216,
+   "seconds": 2.28,
+   "usd": 0.0002964
+  },
+  {
+   "pos": "9/3",
+   "stub": "CNU520221",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "Every candidate differs from the stub CNU520221 in 5 or more positions, so the OCR stub does not clearly match any B/L container. The official report weight for bay 42 row 9 tier 88 is not provided in the evidence, so the weight-consistency rule cannot be applied. Evidence does not support linking any candidate; manual review is required."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU4708219",
+    "FCIU9009014",
+    "BEAU4672910",
+    "CMAU4832615",
+    "CMAU5522147"
+   ],
+   "tokens_in": 1885,
+   "tokens_out": 169,
+   "seconds": 1.95,
+   "usd": 0.000273
+  },
+  {
+   "pos": "11/3",
+   "stub": "RHU707924",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "The stub RHU707924 differs from every candidate's characters 2-10 in at least 3 positions, so none is supported clearly better than the others; the official Figure 6 weight for bay 42 row 11 tier 88 is not provided in the evidence, so the weight rule cannot be applied to exclude candidates. Recommend manual review of the plan cell and Figure 6."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "APHU7029208",
+    "TRHU7689605",
+    "APHU7035710",
+    "DRYU4074909",
+    "TRHU6499004"
+   ],
+   "tokens_in": 1842,
+   "tokens_out": 178,
+   "seconds": 2.1,
+   "usd": 0.0002732
+  },
+  {
+   "pos": "13/3",
+   "stub": "AIU971419",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "Stub AIU971419 differs from every candidate in 5 or more character positions, so no candidate is clearly supported; the best-scoring candidate C1 still has 5 mismatches and no verified weight evidence for this bay row/tier is provided, so the position cannot be linked and requires manual review."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "TCNU3619191",
+    "APZU4789180",
+    "CAAU6349299",
+    "CMAU9110549",
+    "FCIU9009014"
+   ],
+   "tokens_in": 1892,
+   "tokens_out": 153,
+   "seconds": 2.03,
+   "usd": 0.00026570000000000006
+  },
+  {
+   "pos": "15/3",
+   "stub": "CIU90090?",
+   "answer": {
+    "decision": "link",
+    "candidate_id": "C1",
+    "relation": "SAME_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E2",
+     "E3"
+    ],
+    "reason": "Stub CIU90090? matches characters 2-10 of FCIU9009014 (CIU900901) with 0 differing positions and only one unread character, while all other candidates differ in 5 positions. Figure 6 weight verification at bay 42 row 15 tier 88 is not provided in the evidence, so the weight cross-check could not be performed."
+   },
+   "verified": true,
+   "verify_note": "ok",
+   "candidates": [
+    "FCIU9009014",
+    "APHU7029208",
+    "TCNU3619191",
+    "TCNU4017394",
+    "TRHU6499004"
+   ],
+   "tokens_in": 1829,
+   "tokens_out": 171,
+   "seconds": 2.85,
+   "usd": 0.00026839999999999996
+  },
+  {
+   "pos": "5/4",
+   "stub": "PHU661175",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "Stub PHU661175 differs from every candidate's characters 2-10 in at least 5 positions, so no candidate is supported clearly better than the others. The official Figure 6 weight for bay 42 row 5 tier 86 is not provided in the evidence, so the weight rule cannot be applied to confirm or exclude any candidate. Prefer review over a guess."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "APHU7035710",
+    "APHU7029208",
+    "SEGU6201892",
+    "TCNU3619191",
+    "TGHU9816420"
+   ],
+   "tokens_in": 1890,
+   "tokens_out": 176,
+   "seconds": 3.08,
+   "usd": 0.000277
+  },
+  {
+   "pos": "7/4",
+   "stub": "ESU623769",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "Stub ESU623769 differs from every candidate's characters 2-10 in at least 4 positions, with no candidate clearly better than the others. The official Figure 6 weight for bay 42 row 7 tier 86 is not supplied in the evidence, so the weight-contradiction rule cannot be applied. Escalating to human review rather than guessing."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "SEGU6201892",
+    "SEGU6367190",
+    "GESU6768428",
+    "MAGU5437620",
+    "BEAU4025684"
+   ],
+   "tokens_in": 1856,
+   "tokens_out": 171,
+   "seconds": 1.94,
+   "usd": 0.00027110000000000003
+  },
+  {
+   "pos": "9/4",
+   "stub": "MAU474825",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "C1",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2",
+     "E3"
+    ],
+    "reason": "Stub MAU474825 best matches C1 (MAU470821) with 2 differing positions (6:4->0, 9:5->1), which could be OCR confusions, but no candidate matches clearly enough and the Figure 6 verified weight for bay 42 row 9 tier 86 was not provided, so the weight check cannot rule candidates in or out. Prefer review over a guess."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU4708219",
+    "BEAU4043292",
+    "CMAU8768664",
+    "BEAU4158666",
+    "CAAU6349299"
+   ],
+   "tokens_in": 1829,
+   "tokens_out": 184,
+   "seconds": 2.16,
+   "usd": 0.00027489999999999996
+  },
+  {
+   "pos": "11/4",
+   "stub": "CNU340272",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "The plan stub CNU340272 does not clearly match any candidate: the closest, C1 (CNU361919), differs in 5 positions, and all others differ in 6. No candidate is supported clearly better than the rest, and the Figure 6 verified weight for bay 42 row 11 tier 86 is not provided in the evidence, so the weight rule cannot be applied to eliminate candidates. Human review is required."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "TCNU3619191",
+    "FCIU9009014",
+    "MAGU5437620",
+    "TCLU4446262",
+    "TCNU2198966"
+   ],
+   "tokens_in": 1892,
+   "tokens_out": 191,
+   "seconds": 2.17,
+   "usd": 0.00028470000000000004
+  },
+  {
+   "pos": "13/4",
+   "stub": "MAU798407",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "The stub MAU798407 differs from every candidate in 5 or more character positions, so no candidate is clearly better supported. The stub's ambiguous glyphs (6/8/5/9/3, 0/1, L/U) could explain some differences, but not the number of mismatches observed. The figure 6 weight at bay 42 row 13 tier 86 is not supplied in the evidence, so the weight cross-check cannot be applied. Human review is needed."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "FFAU4356076",
+    "TRLU7434006",
+    "CAAU6172979",
+    "CMAU4708219",
+    "CMAU4832615"
+   ],
+   "tokens_in": 1885,
+   "tokens_out": 204,
+   "seconds": 2.22,
+   "usd": 0.0002905
+  },
+  {
+   "pos": "15/4",
+   "stub": "RXU962831",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "Every candidate differs from the stub RXU962831 in 6 of 9 compared positions, so no candidate is clearly supported. The Figure 6 verified weight for bay 42 row 15 tier 86 is not among the supplied evidence, so the weight rule cannot be applied to exclude or confirm any candidate. Recommend manual review against the plan image and the official report."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "BEAU4672910",
+    "CMAU4708219",
+    "FCIU9009014",
+    "TRHU7689605",
+    "TRHU8690004"
+   ],
+   "tokens_in": 1899,
+   "tokens_out": 178,
+   "seconds": 1.92,
+   "usd": 0.0002789
+  },
+  {
+   "pos": "5/5",
+   "stub": "MAU701307",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "Stub MAU701307 differs from every candidate's characters 2-10 in at least 5 positions, and the printed verified weight for bay 42 row 5 tier 84 is not provided in the evidence, so no candidate can be confirmed or excluded by weight; no candidate is clearly better supported, so no link is made."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "BEAU4043292",
+    "CMAU9110549",
+    "FFAU4356076",
+    "APHU7029208",
+    "APHU7035710"
+   ],
+   "tokens_in": 1876,
+   "tokens_out": 157,
+   "seconds": 2.05,
+   "usd": 0.0002661
+  },
+  {
+   "pos": "7/5",
+   "stub": "?DU472466",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "Every candidate differs from the stub ?DU472466 in four or more readable positions (best match C1 BEAU4025684 has 4 mismatches, C2 has 4, C3 has 4), so no candidate is clearly better than the others. The printed Figure 6 weight for bay 42 row 7 tier 84 is not among the supplied evidence, so the weight rule cannot be applied to exclude any candidate. Recommend manual review of the plan image and the official report."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "BEAU4025684",
+    "BEAU4158666",
+    "CMAU8768664",
+    "APZU4789180",
+    "CMAU4708219"
+   ],
+   "tokens_in": 1849,
+   "tokens_out": 209,
+   "seconds": 2.24,
+   "usd": 0.0002894
+  },
+  {
+   "pos": "9/5",
+   "stub": "MAU386023",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "The plan stub MAU386023 differs from every candidate's B/L characters 2-10 in 5 positions, with several confusable glyph pairs (3/8/6/9, 0/8) and no candidate matching clearly. The Figure 6 verified weight for bay 42 row 9 tier 84 is not supplied in the evidence, so the weight-contradiction rule cannot be applied. No candidate is clearly better than the others, so this requires human review rather than a link."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU4708219",
+    "CMAU4832615",
+    "CMAU6832867",
+    "CMAU8549835",
+    "CMAU8768664"
+   ],
+   "tokens_in": 1864,
+   "tokens_out": 209,
+   "seconds": 2.17,
+   "usd": 0.00029089999999999997
+  },
+  {
+   "pos": "11/5",
+   "stub": "PHU738784",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "Every candidate differs from the stub PHU738784 in at least 5 of 9 compared characters, far beyond plausible reader confusion (only 6/8/5/9/3, 0/1, L/U-type swaps are tolerated). The closest candidate C1 (PHU702920) differs in five positions including 8->2 and 4->0, so no candidate is supported; the plan position weight verification in Figure 6 was not provided, so the weight rule cannot be applied and no link is made."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "APHU7029208",
+    "APHU7035710",
+    "TRHU7689605",
+    "APZU4789180",
+    "CMAU8357154"
+   ],
+   "tokens_in": 1876,
+   "tokens_out": 217,
+   "seconds": 2.28,
+   "usd": 0.00029610000000000004
+  },
+  {
+   "pos": "13/5",
+   "stub": "MAU431822",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "The plan stub MAU431822 does not match any candidate cleanly: C1 CMAU4708219 differs in 3 positions (5:3->7, 6:1->0, 9:2->1) and the others differ in 5 positions each, so no candidate is clearly better. The verified weight for bay 42 row 13 tier 84 is not provided in the evidence, so the weight rule cannot be applied to exclude or confirm any candidate. Reader confusion (3/7, 1/0, 2/1) could make C1 plausible, but this requires human review of the image and the Figure 6 weight."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU4708219",
+    "BEAU4043292",
+    "BEAU4158666",
+    "CAAU6349299",
+    "CMAU4832615"
+   ],
+   "tokens_in": 1850,
+   "tokens_out": 249,
+   "seconds": 2.42,
+   "usd": 0.0003095
+  },
+  {
+   "pos": "15/5",
+   "stub": "EGU414731",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "The plan stub EGU414731 differs from every candidate's B/L characters 2-10 in five positions, so no candidate is clearly better supported, and the stub's glyph-confusion risk plus the missing check digit leave the match undetermined. The official Figure 6 weight for bay 42 row 15 tier 84 is not supplied, so the weight rule cannot be applied to exclude any candidate; manual review is needed."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "BEAU4043292",
+    "BEAU4158666",
+    "BEAU4672910",
+    "SEGU6367190",
+    "TCNU4017394"
+   ],
+   "tokens_in": 1864,
+   "tokens_out": 194,
+   "seconds": 2.08,
+   "usd": 0.0002834
+  },
+  {
+   "pos": "5/6",
+   "stub": "MAU797755",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "The stub MAU797755 differs from every candidate's B/L characters 2-10 in at least 4 positions, and no candidate matches clearly enough to link. The official Figure 6 weight for bay 42 row 5 tier 82 is not supplied in the evidence, so the weight-contradiction rule cannot be applied to exclude or confirm any candidate. The stub may reflect OCR confusion, but that cannot be resolved here, so the case is routed to review rather than guessed."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU8357154",
+    "CMAU9110549",
+    "BEAU4672910",
+    "CAAU6172979",
+    "CMAU4708219"
+   ],
+   "tokens_in": 1878,
+   "tokens_out": 214,
+   "seconds": 2.21,
+   "usd": 0.0002948
+  },
+  {
+   "pos": "7/6",
+   "stub": "MAU937855",
+   "answer": {
+    "decision": "none",
+    "candidate_id": "NONE",
+    "relation": "DIFFERENT_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "Every candidate differs from the stub MAU937855 in at least four character positions, beyond what the OCR confusion pairs would plausibly explain, so no candidate is supported. The evidence supplied does not include the Figure 6 verified weight for bay 42 row 7 tier 82, so the weight rule cannot be applied to narrow the choice."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU8357154",
+    "CMAU9110549",
+    "CMAU4708219",
+    "CMAU8768664",
+    "BEAU4158666"
+   ],
+   "tokens_in": 1857,
+   "tokens_out": 172,
+   "seconds": 2.18,
+   "usd": 0.00027170000000000004
+  },
+  {
+   "pos": "9/6",
+   "stub": "RHU797314",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "The plan stub RHU797314 differs from every candidate's B/L characters 2-10 in at least 5 positions, so no candidate is clearly supported. The Figure 6 verified weight for bay 42 row 9 tier 82 is not provided in the evidence, so the weight-contradiction check cannot be applied. Escalating to review rather than guessing."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "TCNU7915648",
+    "TCNU7936445",
+    "TRHU7689605",
+    "APHU7029208",
+    "APHU7035710"
+   ],
+   "tokens_in": 1876,
+   "tokens_out": 173,
+   "seconds": 1.94,
+   "usd": 0.00027410000000000005
+  },
+  {
+   "pos": "11/6",
+   "stub": "CLU656792",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "Stub CLU656792 differs from every candidate's B/L characters in at least 5 positions, so no candidate is clearly supported. The Figure 6 verified weight for bay 42 row 11 tier 82 is not supplied in the evidence, so the weight rule cannot be applied to exclude or confirm any candidate. Recommend manual review of the plan cell image and the official report figure."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "GESU6768428",
+    "SEGU6367190",
+    "CAAU6172979",
+    "MAGU5437620",
+    "TCLU4446262"
+   ],
+   "tokens_in": 1884,
+   "tokens_out": 183,
+   "seconds": 2.96,
+   "usd": 0.0002799
+  },
+  {
+   "pos": "13/6",
+   "stub": "PHU706609",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "The plan stub PHU706609 differs from every candidate's B/L characters 2-10 in at least 4 positions, so no candidate is clearly supported. The best match C1 (PHU702920) still has 4 mismatches, and the Figure 6 verified weight for bay 42 row 13 tier 82 was not supplied, so the weight check cannot be applied. Given the blur-induced misreads possible and the B/L holding 39 containers, the correct answer may be none of the candidates; referral to human review is preferred over a guess."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "APHU7029208",
+    "APHU7035710",
+    "BEAU4043292",
+    "FCIU9009014",
+    "FFAU4356076"
+   ],
+   "tokens_in": 1869,
+   "tokens_out": 229,
+   "seconds": 2.88,
+   "usd": 0.00030139999999999995
+  },
+  {
+   "pos": "15/6",
+   "stub": "CNU502231",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2"
+    ],
+    "reason": "The stub CNU502231 differs from every candidate's characters 2-10 in at least 4 positions, so no candidate is clearly supported. The official report's Figure 6 weight for bay 42 row 15 tier 82 is not supplied in the evidence, so the weight check cannot be applied. Best candidate C1 (4 mismatches) is not clearly better than the others under the OCR-confusion tolerance, so the case is routed to review rather than linked."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "TCNU4017394",
+    "CMAU5522147",
+    "FCIU9009014",
+    "SEKU5732369",
+    "APHU7029208"
+   ],
+   "tokens_in": 1863,
+   "tokens_out": 205,
+   "seconds": 2.15,
+   "usd": 0.0002888
+  }
+ ]
+}

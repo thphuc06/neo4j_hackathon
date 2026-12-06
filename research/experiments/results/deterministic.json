@@ -1,0 +1,8981 @@
+{
+ "inputs": {
+  "F_cells": 102,
+  "R16_cells": 16,
+  "bl_rows": 39
+ },
+ "decisions": {
+  "baseline_F": {
+   "16/1": {
+    "decision": "none",
+    "container": null
+   },
+   "16/2": {
+    "decision": "none",
+    "container": null
+   },
+   "16/3": {
+    "decision": "none",
+    "container": null
+   },
+   "16/4": {
+    "decision": "none",
+    "container": null
+   },
+   "16/5": {
+    "decision": "none",
+    "container": null
+   },
+   "16/6": {
+    "decision": "none",
+    "container": null
+   },
+   "14/1": {
+    "decision": "review",
+    "container": "TCNU7936445"
+   },
+   "14/2": {
+    "decision": "review",
+    "container": "CMAU4708219"
+   },
+   "14/3": {
+    "decision": "none",
+    "container": null
+   },
+   "14/4": {
+    "decision": "none",
+    "container": null
+   },
+   "14/5": {
+    "decision": "none",
+    "container": null
+   },
+   "14/6": {
+    "decision": "none",
+    "container": null
+   },
+   "12/1": {
+    "decision": "review",
+    "container": "APHU7035710"
+   },
+   "12/2": {
+    "decision": "review",
+    "container": "BEAU4025684"
+   },
+   "12/3": {
+    "decision": "none",
+    "container": null
+   },
+   "12/4": {
+    "decision": "none",
+    "container": null
+   },
+   "12/5": {
+    "decision": "none",
+    "container": null
+   },
+   "12/6": {
+    "decision": "none",
+    "container": null
+   },
+   "10/1": {
+    "decision": "none",
+    "container": null
+   },
+   "10/2": {
+    "decision": "review",
+    "container": "MAGU5437620"
+   },
+   "10/3": {
+    "decision": "none",
+    "container": null
+   },
+   "10/4": {
+    "decision": "none",
+    "container": null
+   },
+   "10/5": {
+    "decision": "none",
+    "container": null
+   },
+   "10/6": {
+    "decision": "none",
+    "container": null
+   },
+   "8/1": {
+    "decision": "none",
+    "container": null
+   },
+   "8/2": {
+    "decision": "none",
+    "container": null
+   },
+   "8/3": {
+    "decision": "none",
+    "container": null
+   },
+   "8/4": {
+    "decision": "none",
+    "container": null
+   },
+   "8/5": {
+    "decision": "none",
+    "container": null
+   },
+   "8/6": {
+    "decision": "none",
+    "container": null
+   },
+   "6/1": {
+    "decision": "none",
+    "container": null
+   },
+   "6/2": {
+    "decision": "none",
+    "container": null
+   },
+   "6/3": {
+    "decision": "none",
+    "container": null
+   },
+   "6/4": {
+    "decision": "none",
+    "container": null
+   },
+   "6/5": {
+    "decision": "none",
+    "container": null
+   },
+   "6/6": {
+    "decision": "none",
+    "container": null
+   },
+   "4/1": {
+    "decision": "none",
+    "container": null
+   },
+   "2/1": {
+    "decision": "none",
+    "container": null
+   },
+   "0/1": {
+    "decision": "none",
+    "container": null
+   },
+   "1/1": {
+    "decision": "none",
+    "container": null
+   },
+   "3/1": {
+    "decision": "none",
+    "container": null
+   },
+   "4/2": {
+    "decision": "none",
+    "container": null
+   },
+   "2/2": {
+    "decision": "none",
+    "container": null
+   },
+   "0/2": {
+    "decision": "none",
+    "container": null
+   },
+   "1/2": {
+    "decision": "none",
+    "container": null
+   },
+   "3/2": {
+    "decision": "none",
+    "container": null
+   },
+   "4/3": {
+    "decision": "none",
+    "container": null
+   },
+   "2/3": {
+    "decision": "none",
+    "container": null
+   },
+   "0/3": {
+    "decision": "none",
+    "container": null
+   },
+   "1/3": {
+    "decision": "none",
+    "container": null
+   },
+   "3/3": {
+    "decision": "none",
+    "container": null
+   },
+   "4/4": {
+    "decision": "none",
+    "container": null
+   },
+   "2/4": {
+    "decision": "none",
+    "container": null
+   },
+   "0/4": {
+    "decision": "none",
+    "container": null
+   },
+   "1/4": {
+    "decision": "none",
+    "container": null
+   },
+   "3/4": {
+    "decision": "none",
+    "container": null
+   },
+   "4/5": {
+    "decision": "none",
+    "container": null
+   },
+   "2/5": {
+    "decision": "none",
+    "container": null
+   },
+   "0/5": {
+    "decision": "none",
+    "container": null
+   },
+   "1/5": {
+    "decision": "none",
+    "container": null
+   },
+   "3/5": {
+    "decision": "none",
+    "container": null
+   },
+   "4/6": {
+    "decision": "none",
+    "container": null
+   },
+   "2/6": {
+    "decision": "none",
+    "container": null
+   },
+   "0/6": {
+    "decision": "none",
+    "container": null
+   },
+   "1/6": {
+    "decision": "none",
+    "container": null
+   },
+   "3/6": {
+    "decision": "none",
+    "container": null
+   },
+   "5/1": {
+    "decision": "none",
+    "container": null
+   },
+   "7/1": {
+    "decision": "review",
+    "container": "CAAU6349299"
+   },
+   "9/1": {
+    "decision": "none",
+    "container": null
+   },
+   "11/1": {
+    "decision": "review",
+    "container": "TCNU4017394"
+   },
+   "13/1": {
+    "decision": "none",
+    "container": null
+   },
+   "15/1": {
+    "decision": "none",
+    "container": null
+   },
+   "5/2": {
+    "decision": "review",
+    "container": "APHU7029208"
+   },
+   "7/2": {
+    "decision": "review",
+    "container": "CMAU5522147"
+   },
+   "9/2": {
+    "decision": "review",
+    "container": "BEAU4672910"
+   },
+   "11/2": {
+    "decision": "none",
+    "container": null
+   },
+   "13/2": {
+    "decision": "review",
+    "container": "SEGU6201892"
+   },
+   "15/2": {
+    "decision": "none",
+    "container": null
+   },
+   "5/3": {
+    "decision": "none",
+    "container": null
+   },
+   "7/3": {
+    "decision": "none",
+    "container": null
+   },
+   "9/3": {
+    "decision": "none",
+    "container": null
+   },
+   "11/3": {
+    "decision": "none",
+    "container": null
+   },
+   "13/3": {
+    "decision": "none",
+    "container": null
+   },
+   "15/3": {
+    "decision": "none",
+    "container": null
+   },
+   "5/4": {
+    "decision": "none",
+    "container": null
+   },
+   "7/4": {
+    "decision": "none",
+    "container": null
+   },
+   "9/4": {
+    "decision": "none",
+    "container": null
+   },
+   "11/4": {
+    "decision": "none",
+    "container": null
+   },
+   "13/4": {
+    "decision": "none",
+    "container": null
+   },
+   "15/4": {
+    "decision": "none",
+    "container": null
+   },
+   "5/5": {
+    "decision": "none",
+    "container": null
+   },
+   "7/5": {
+    "decision": "none",
+    "container": null
+   },
+   "9/5": {
+    "decision": "none",
+    "container": null
+   },
+   "11/5": {
+    "decision": "none",
+    "container": null
+   },
+   "13/5": {
+    "decision": "none",
+    "container": null
+   },
+   "15/5": {
+    "decision": "none",
+    "container": null
+   },
+   "5/6": {
+    "decision": "none",
+    "container": null
+   },
+   "7/6": {
+    "decision": "none",
+    "container": null
+   },
+   "9/6": {
+    "decision": "none",
+    "container": null
+   },
+   "11/6": {
+    "decision": "none",
+    "container": null
+   },
+   "13/6": {
+    "decision": "none",
+    "container": null
+   },
+   "15/6": {
+    "decision": "none",
+    "container": null
+   }
+  },
+  "baseline_R16": {
+   "14/1": {
+    "decision": "review",
+    "container": "TCNU7936445"
+   },
+   "12/1": {
+    "decision": "review",
+    "container": "APHU7035710"
+   },
+   "16/2": {
+    "decision": "review",
+    "container": "APZU4789180"
+   },
+   "14/2": {
+    "decision": "review",
+    "container": "CMAU4708219"
+   },
+   "12/2": {
+    "decision": "review",
+    "container": "BEAU4025684"
+   },
+   "10/2": {
+    "decision": "review",
+    "container": "MAGU5437620"
+   },
+   "8/2": {
+    "decision": "review",
+    "container": "TRLU7434006"
+   },
+   "7/1": {
+    "decision": "review",
+    "container": "CAAU6349299"
+   },
+   "9/1": {
+    "decision": "review",
+    "container": "CMAU8549835"
+   },
+   "11/1": {
+    "decision": "review",
+    "container": "TCNU4017394"
+   },
+   "5/2": {
+    "decision": "review",
+    "container": "APHU7029208"
+   },
+   "7/2": {
+    "decision": "review",
+    "container": "CMAU5522147"
+   },
+   "9/2": {
+    "decision": "review",
+    "container": "BEAU4672910"
+   },
+   "11/2": {
+    "decision": "review",
+    "container": "CMAU4832615"
+   },
+   "13/2": {
+    "decision": "review",
+    "container": "SEGU6201892"
+   },
+   "15/2": {
+    "decision": "review",
+    "container": "TRHU8690004"
+   }
+  },
+  "b0_id_only_F": {
+   "16/1": {
+    "decision": "none",
+    "container": null
+   },
+   "16/2": {
+    "decision": "none",
+    "container": null
+   },
+   "16/3": {
+    "decision": "none",
+    "container": null
+   },
+   "16/4": {
+    "decision": "none",
+    "container": null
+   },
+   "16/5": {
+    "decision": "none",
+    "container": null
+   },
+   "16/6": {
+    "decision": "none",
+    "container": null
+   },
+   "14/1": {
+    "decision": "link",
+    "container": "TCNU7936445"
+   },
+   "14/2": {
+    "decision": "link",
+    "container": "CMAU4708219"
+   },
+   "14/3": {
+    "decision": "none",
+    "container": null
+   },
+   "14/4": {
+    "decision": "none",
+    "container": null
+   },
+   "14/5": {
+    "decision": "none",
+    "container": null
+   },
+   "14/6": {
+    "decision": "none",
+    "container": null
+   },
+   "12/1": {
+    "decision": "link",
+    "container": "APHU7035710"
+   },
+   "12/2": {
+    "decision": "link",
+    "container": "BEAU4025684"
+   },
+   "12/3": {
+    "decision": "none",
+    "container": null
+   },
+   "12/4": {
+    "decision": "none",
+    "container": null
+   },
+   "12/5": {
+    "decision": "none",
+    "container": null
+   },
+   "12/6": {
+    "decision": "none",
+    "container": null
+   },
+   "10/1": {
+    "decision": "none",
+    "container": null
+   },
+   "10/2": {
+    "decision": "link",
+    "container": "MAGU5437620"
+   },
+   "10/3": {
+    "decision": "none",
+    "container": null
+   },
+   "10/4": {
+    "decision": "none",
+    "container": null
+   },
+   "10/5": {
+    "decision": "none",
+    "container": null
+   },
+   "10/6": {
+    "decision": "none",
+    "container": null
+   },
+   "8/1": {
+    "decision": "none",
+    "container": null
+   },
+   "8/2": {
+    "decision": "none",
+    "container": null
+   },
+   "8/3": {
+    "decision": "none",
+    "container": null
+   },
+   "8/4": {
+    "decision": "none",
+    "container": null
+   },
+   "8/5": {
+    "decision": "none",
+    "container": null
+   },
+   "8/6": {
+    "decision": "none",
+    "container": null
+   },
+   "6/1": {
+    "decision": "none",
+    "container": null
+   },
+   "6/2": {
+    "decision": "none",
+    "container": null
+   },
+   "6/3": {
+    "decision": "none",
+    "container": null
+   },
+   "6/4": {
+    "decision": "none",
+    "container": null
+   },
+   "6/5": {
+    "decision": "none",
+    "container": null
+   },
+   "6/6": {
+    "decision": "none",
+    "container": null
+   },
+   "4/1": {
+    "decision": "none",
+    "container": null
+   },
+   "2/1": {
+    "decision": "none",
+    "container": null
+   },
+   "0/1": {
+    "decision": "none",
+    "container": null
+   },
+   "1/1": {
+    "decision": "none",
+    "container": null
+   },
+   "3/1": {
+    "decision": "none",
+    "container": null
+   },
+   "4/2": {
+    "decision": "none",
+    "container": null
+   },
+   "2/2": {
+    "decision": "none",
+    "container": null
+   },
+   "0/2": {
+    "decision": "none",
+    "container": null
+   },
+   "1/2": {
+    "decision": "none",
+    "container": null
+   },
+   "3/2": {
+    "decision": "none",
+    "container": null
+   },
+   "4/3": {
+    "decision": "none",
+    "container": null
+   },
+   "2/3": {
+    "decision": "none",
+    "container": null
+   },
+   "0/3": {
+    "decision": "none",
+    "container": null
+   },
+   "1/3": {
+    "decision": "none",
+    "container": null
+   },
+   "3/3": {
+    "decision": "none",
+    "container": null
+   },
+   "4/4": {
+    "decision": "none",
+    "container": null
+   },
+   "2/4": {
+    "decision": "none",
+    "container": null
+   },
+   "0/4": {
+    "decision": "none",
+    "container": null
+   },
+   "1/4": {
+    "decision": "none",
+    "container": null
+   },
+   "3/4": {
+    "decision": "none",
+    "container": null
+   },
+   "4/5": {
+    "decision": "none",
+    "container": null
+   },
+   "2/5": {
+    "decision": "none",
+    "container": null
+   },
+   "0/5": {
+    "decision": "none",
+    "container": null
+   },
+   "1/5": {
+    "decision": "none",
+    "container": null
+   },
+   "3/5": {
+    "decision": "none",
+    "container": null
+   },
+   "4/6": {
+    "decision": "none",
+    "container": null
+   },
+   "2/6": {
+    "decision": "none",
+    "container": null
+   },
+   "0/6": {
+    "decision": "none",
+    "container": null
+   },
+   "1/6": {
+    "decision": "none",
+    "container": null
+   },
+   "3/6": {
+    "decision": "none",
+    "container": null
+   },
+   "5/1": {
+    "decision": "none",
+    "container": null
+   },
+   "7/1": {
+    "decision": "link",
+    "container": "CAAU6349299"
+   },
+   "9/1": {
+    "decision": "none",
+    "container": null
+   },
+   "11/1": {
+    "decision": "link",
+    "container": "TCNU4017394"
+   },
+   "13/1": {
+    "decision": "none",
+    "container": null
+   },
+   "15/1": {
+    "decision": "none",
+    "container": null
+   },
+   "5/2": {
+    "decision": "link",
+    "container": "APHU7029208"
+   },
+   "7/2": {
+    "decision": "link",
+    "container": "CMAU5522147"
+   },
+   "9/2": {
+    "decision": "link",
+    "container": "BEAU4672910"
+   },
+   "11/2": {
+    "decision": "none",
+    "container": null
+   },
+   "13/2": {
+    "decision": "link",
+    "container": "SEGU6201892"
+   },
+   "15/2": {
+    "decision": "none",
+    "container": null
+   },
+   "5/3": {
+    "decision": "none",
+    "container": null
+   },
+   "7/3": {
+    "decision": "none",
+    "container": null
+   },
+   "9/3": {
+    "decision": "none",
+    "container": null
+   },
+   "11/3": {
+    "decision": "none",
+    "container": null
+   },
+   "13/3": {
+    "decision": "none",
+    "container": null
+   },
+   "15/3": {
+    "decision": "link",
+    "container": "FCIU9009014"
+   },
+   "5/4": {
+    "decision": "none",
+    "container": null
+   },
+   "7/4": {
+    "decision": "none",
+    "container": null
+   },
+   "9/4": {
+    "decision": "none",
+    "container": null
+   },
+   "11/4": {
+    "decision": "none",
+    "container": null
+   },
+   "13/4": {
+    "decision": "none",
+    "container": null
+   },
+   "15/4": {
+    "decision": "none",
+    "container": null
+   },
+   "5/5": {
+    "decision": "none",
+    "container": null
+   },
+   "7/5": {
+    "decision": "none",
+    "container": null
+   },
+   "9/5": {
+    "decision": "none",
+    "container": null
+   },
+   "11/5": {
+    "decision": "none",
+    "container": null
+   },
+   "13/5": {
+    "decision": "none",
+    "container": null
+   },
+   "15/5": {
+    "decision": "none",
+    "container": null
+   },
+   "5/6": {
+    "decision": "none",
+    "container": null
+   },
+   "7/6": {
+    "decision": "none",
+    "container": null
+   },
+   "9/6": {
+    "decision": "none",
+    "container": null
+   },
+   "11/6": {
+    "decision": "none",
+    "container": null
+   },
+   "13/6": {
+    "decision": "none",
+    "container": null
+   },
+   "15/6": {
+    "decision": "none",
+    "container": null
+   }
+  },
+  "b_F": {
+   "16/1": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "16/2": {
+    "candidates": [
+     {
+      "number": "APZU4789180",
+      "kg_t": 25.138,
+      "tier": "edit1",
+      "mism": 1,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 5,
+      "pts_id": 3.0,
+      "pts_tie": -0.0,
+      "pts_weight": 5.0,
+      "pts_gate": 0.0,
+      "score": 8.0
+     }
+    ],
+    "decision": "review",
+    "container": "APZU4789180",
+    "flags": [],
+    "best_score": 8.0
+   },
+   "16/3": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "16/4": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "16/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "16/6": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "14/1": {
+    "candidates": [
+     {
+      "number": "TCNU7936445",
+      "kg_t": 26.59,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": false,
+      "bl_page": 1,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": -6.0,
+      "pts_gate": 0.0,
+      "score": 2.0
+     },
+     {
+      "number": "APHU7029208",
+      "kg_t": 28.141,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     },
+     {
+      "number": "MAGU5727701",
+      "kg_t": 28.195,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     },
+     {
+      "number": "DRYU4074909",
+      "kg_t": 28.132,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 5,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     }
+    ],
+    "decision": "review",
+    "container": "TCNU7936445",
+    "flags": [
+     "id_fits_but_weight_at_position_contradicts"
+    ],
+    "best_score": 2.0
+   },
+   "14/2": {
+    "candidates": [
+     {
+      "number": "CMAU4708219",
+      "kg_t": 27.052,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": false,
+      "bl_page": 4,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": -6.0,
+      "pts_gate": 0.0,
+      "score": 2.0
+     },
+     {
+      "number": "CMAU4832615",
+      "kg_t": 25.955,
+      "tier": "far",
+      "mism": 4,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     },
+     {
+      "number": "CMAU8549835",
+      "kg_t": 25.946,
+      "tier": "far",
+      "mism": 6,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     },
+     {
+      "number": "MAGU5437620",
+      "kg_t": 26.054,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 1,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     }
+    ],
+    "decision": "review",
+    "container": "CMAU4708219",
+    "flags": [
+     "id_fits_but_weight_at_position_contradicts"
+    ],
+    "best_score": 2.0
+   },
+   "14/3": {
+    "candidates": [
+     {
+      "number": "TCNU7936445",
+      "kg_t": 26.59,
+      "tier": "edit2",
+      "mism": 2,
+      "wild": 0,
+      "in_band": false,
+      "bl_page": 1,
+      "pts_id": 1.5,
+      "pts_tie": -0.0,
+      "pts_weight": -6.0,
+      "pts_gate": -8.0,
+      "score": -12.5
+     }
+    ],
+    "decision": "none",
+    "container": null,
+    "flags": [],
+    "best_score": -12.5
+   },
+   "14/4": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "14/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "14/6": {
+    "candidates": [
+     {
+      "number": "FCIU9009014",
+      "kg_t": 28.649,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 5.0,
+      "pts_gate": -8.0,
+      "score": -7.0
+     }
+    ],
+    "decision": "none",
+    "container": null,
+    "flags": [],
+    "best_score": -7.0
+   },
+   "12/1": {
+    "candidates": [
+     {
+      "number": "APHU7035710",
+      "kg_t": 28.395,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 12.0
+     },
+     {
+      "number": "FFAU1217246",
+      "kg_t": 28.304,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "CAAU6349299",
+      "kg_t": 28.395,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "CMAU5522147",
+      "kg_t": 28.291,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     }
+    ],
+    "decision": "link",
+    "container": "APHU7035710",
+    "flags": [],
+    "best_score": 12.0
+   },
+   "12/2": {
+    "candidates": [
+     {
+      "number": "BEAU4025684",
+      "kg_t": 27.07,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 5,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": 11.84
+     },
+     {
+      "number": "CMAU4708219",
+      "kg_t": 27.052,
+      "tier": "far",
+      "mism": 6,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": -0.16
+     },
+     {
+      "number": "SEGU6201892",
+      "kg_t": 27.052,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": -0.16
+     },
+     {
+      "number": "TRHU8690004",
+      "kg_t": 27.043,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 1,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": -0.16
+     },
+     {
+      "number": "TCNU2198966",
+      "kg_t": 26.98,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": -0.16
+     }
+    ],
+    "decision": "link",
+    "container": "BEAU4025684",
+    "flags": [],
+    "best_score": 11.84
+   },
+   "12/3": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "12/4": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "12/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "12/6": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "10/1": {
+    "candidates": [
+     {
+      "number": "MAGU5727701",
+      "kg_t": 28.195,
+      "tier": "edit1",
+      "mism": 1,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": 3.0,
+      "pts_tie": -0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 7.21
+     },
+     {
+      "number": "APHU7029208",
+      "kg_t": 28.141,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     },
+     {
+      "number": "DRYU4074909",
+      "kg_t": 28.132,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 5,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     }
+    ],
+    "decision": "review",
+    "container": "MAGU5727701",
+    "flags": [],
+    "best_score": 7.21
+   },
+   "10/2": {
+    "candidates": [
+     {
+      "number": "MAGU5437620",
+      "kg_t": 26.054,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 1,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 12.21
+     },
+     {
+      "number": "CMAU4832615",
+      "kg_t": 25.955,
+      "tier": "far",
+      "mism": 6,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     },
+     {
+      "number": "CMAU8549835",
+      "kg_t": 25.946,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     }
+    ],
+    "decision": "link",
+    "container": "MAGU5437620",
+    "flags": [],
+    "best_score": 12.21
+   },
+   "10/3": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "10/4": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "10/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "10/6": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "8/1": {
+    "candidates": [
+     {
+      "number": "GESU6768428",
+      "kg_t": 27.615,
+      "tier": "edit2",
+      "mism": 2,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 1,
+      "pts_id": 1.5,
+      "pts_tie": -0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 5.5
+     },
+     {
+      "number": "TCLU4446262",
+      "kg_t": 27.588,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 5,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "CAAU6172979",
+      "kg_t": 27.624,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 1,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "TCNU3619191",
+      "kg_t": 27.569,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     }
+    ],
+    "decision": "review",
+    "container": "GESU6768428",
+    "flags": [],
+    "best_score": 5.5
+   },
+   "8/2": {
+    "candidates": [
+     {
+      "number": "TRLU7434006",
+      "kg_t": 25.855,
+      "tier": "edit1",
+      "mism": 1,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": 3.0,
+      "pts_tie": -0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 7.21
+     },
+     {
+      "number": "TCNU4017394",
+      "kg_t": 25.8,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     },
+     {
+      "number": "BEAU4158666",
+      "kg_t": 25.791,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     }
+    ],
+    "decision": "review",
+    "container": "TRLU7434006",
+    "flags": [],
+    "best_score": 7.21
+   },
+   "8/3": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "8/4": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "8/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "8/6": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "6/1": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "6/2": {
+    "candidates": [
+     {
+      "number": "TGHU9816420",
+      "kg_t": 26.735,
+      "tier": "edit1",
+      "mism": 1,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": 3.0,
+      "pts_tie": -0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 7.21
+     },
+     {
+      "number": "TCNU7915648",
+      "kg_t": 26.771,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     },
+     {
+      "number": "SEGU6367190",
+      "kg_t": 26.771,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     }
+    ],
+    "decision": "review",
+    "container": "TGHU9816420",
+    "flags": [],
+    "best_score": 7.21
+   },
+   "6/3": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "6/4": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "6/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "6/6": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "4/1": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "2/1": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "0/1": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "1/1": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "3/1": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "4/2": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "2/2": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "0/2": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "1/2": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "3/2": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "4/3": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "2/3": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "0/3": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "1/3": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "3/3": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "4/4": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "2/4": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "0/4": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "1/4": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "3/4": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "4/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "2/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "0/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "1/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "3/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "4/6": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "2/6": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "0/6": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "1/6": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "3/6": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "5/1": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "7/1": {
+    "candidates": [
+     {
+      "number": "CAAU6349299",
+      "kg_t": 28.395,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 12.0
+     },
+     {
+      "number": "FFAU1217246",
+      "kg_t": 28.304,
+      "tier": "far",
+      "mism": 6,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "CMAU5522147",
+      "kg_t": 28.291,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "APHU7035710",
+      "kg_t": 28.395,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     }
+    ],
+    "decision": "link",
+    "container": "CAAU6349299",
+    "flags": [],
+    "best_score": 12.0
+   },
+   "9/1": {
+    "candidates": [
+     {
+      "number": "CMAU8549835",
+      "kg_t": 25.946,
+      "tier": "far",
+      "mism": 3,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "CMAU4832615",
+      "kg_t": 25.955,
+      "tier": "far",
+      "mism": 5,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "TCNU4017394",
+      "kg_t": 25.8,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "TRLU7434006",
+      "kg_t": 25.855,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     }
+    ],
+    "decision": "review",
+    "container": "CMAU8549835",
+    "flags": [],
+    "best_score": 0.0
+   },
+   "11/1": {
+    "candidates": [
+     {
+      "number": "TCNU4017394",
+      "kg_t": 25.8,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 12.21
+     },
+     {
+      "number": "BEAU4158666",
+      "kg_t": 25.791,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     },
+     {
+      "number": "TRLU7434006",
+      "kg_t": 25.855,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     }
+    ],
+    "decision": "link",
+    "container": "TCNU4017394",
+    "flags": [],
+    "best_score": 12.21
+   },
+   "13/1": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "15/1": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "5/2": {
+    "candidates": [
+     {
+      "number": "APHU7029208",
+      "kg_t": 28.141,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 12.21
+     },
+     {
+      "number": "MAGU5727701",
+      "kg_t": 28.195,
+      "tier": "far",
+      "mism": 6,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     },
+     {
+      "number": "DRYU4074909",
+      "kg_t": 28.132,
+      "tier": "far",
+      "mism": 6,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 5,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     }
+    ],
+    "decision": "link",
+    "container": "APHU7029208",
+    "flags": [],
+    "best_score": 12.21
+   },
+   "7/2": {
+    "candidates": [
+     {
+      "number": "CMAU5522147",
+      "kg_t": 28.291,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 12.0
+     },
+     {
+      "number": "FFAU1217246",
+      "kg_t": 28.304,
+      "tier": "far",
+      "mism": 6,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "CAAU6349299",
+      "kg_t": 28.395,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "APHU7035710",
+      "kg_t": 28.395,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     }
+    ],
+    "decision": "link",
+    "container": "CMAU5522147",
+    "flags": [],
+    "best_score": 12.0
+   },
+   "9/2": {
+    "candidates": [
+     {
+      "number": "BEAU4672910",
+      "kg_t": 27.107,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 5,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": 3.6,
+      "pts_gate": 0.0,
+      "score": 11.6
+     },
+     {
+      "number": "BEAU4043292",
+      "kg_t": 27.161,
+      "tier": "far",
+      "mism": 5,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.6,
+      "pts_gate": 0.0,
+      "score": -0.4
+     },
+     {
+      "number": "CMAU4708219",
+      "kg_t": 27.052,
+      "tier": "far",
+      "mism": 5,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.6,
+      "pts_gate": 0.0,
+      "score": -0.4
+     },
+     {
+      "number": "BEAU4025684",
+      "kg_t": 27.07,
+      "tier": "far",
+      "mism": 5,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 5,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.6,
+      "pts_gate": 0.0,
+      "score": -0.4
+     },
+     {
+      "number": "CMAU6832867",
+      "kg_t": 27.161,
+      "tier": "far",
+      "mism": 6,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.6,
+      "pts_gate": 0.0,
+      "score": -0.4
+     }
+    ],
+    "decision": "link",
+    "container": "BEAU4672910",
+    "flags": [],
+    "best_score": 11.6
+   },
+   "11/2": {
+    "candidates": [
+     {
+      "number": "CMAU4832615",
+      "kg_t": 25.955,
+      "tier": "edit1",
+      "mism": 1,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": 3.0,
+      "pts_tie": -0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 7.0
+     },
+     {
+      "number": "CMAU8549835",
+      "kg_t": 25.946,
+      "tier": "far",
+      "mism": 6,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "TCNU4017394",
+      "kg_t": 25.8,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "TRLU7434006",
+      "kg_t": 25.855,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     }
+    ],
+    "decision": "review",
+    "container": "CMAU4832615",
+    "flags": [],
+    "best_score": 7.0
+   },
+   "13/2": {
+    "candidates": [
+     {
+      "number": "SEGU6201892",
+      "kg_t": 27.052,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": 11.84
+     },
+     {
+      "number": "CMAU4708219",
+      "kg_t": 27.052,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": -0.16
+     },
+     {
+      "number": "BEAU4025684",
+      "kg_t": 27.07,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 5,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": -0.16
+     },
+     {
+      "number": "TRHU8690004",
+      "kg_t": 27.043,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 1,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": -0.16
+     },
+     {
+      "number": "TCNU2198966",
+      "kg_t": 26.98,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": -0.16
+     }
+    ],
+    "decision": "link",
+    "container": "SEGU6201892",
+    "flags": [],
+    "best_score": 11.84
+   },
+   "15/2": {
+    "candidates": [
+     {
+      "number": "TRHU8690004",
+      "kg_t": 27.043,
+      "tier": "edit2",
+      "mism": 2,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 1,
+      "pts_id": 1.5,
+      "pts_tie": -3.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": 2.34
+     },
+     {
+      "number": "TCNU2198966",
+      "kg_t": 26.98,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": -0.16
+     },
+     {
+      "number": "SEGU6201892",
+      "kg_t": 27.052,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": -0.16
+     },
+     {
+      "number": "CMAU4708219",
+      "kg_t": 27.052,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": -0.16
+     },
+     {
+      "number": "BEAU4025684",
+      "kg_t": 27.07,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 5,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": -0.16
+     }
+    ],
+    "decision": "review",
+    "container": "TRHU8690004",
+    "flags": [],
+    "best_score": 2.34
+   },
+   "5/3": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "7/3": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "9/3": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "11/3": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "13/3": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "15/3": {
+    "candidates": [
+     {
+      "number": "FCIU9009014",
+      "kg_t": 28.649,
+      "tier": "wildcard",
+      "mism": 0,
+      "wild": 1,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": 7.0,
+      "pts_tie": -0.0,
+      "pts_weight": 5.0,
+      "pts_gate": 0.0,
+      "score": 12.0
+     }
+    ],
+    "decision": "link",
+    "container": "FCIU9009014",
+    "flags": [],
+    "best_score": 12.0
+   },
+   "5/4": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "7/4": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "9/4": {
+    "candidates": [
+     {
+      "number": "CMAU4708219",
+      "kg_t": 27.052,
+      "tier": "edit2",
+      "mism": 2,
+      "wild": 0,
+      "in_band": false,
+      "bl_page": 4,
+      "pts_id": 1.5,
+      "pts_tie": -0.0,
+      "pts_weight": 0.0,
+      "pts_gate": 0.0,
+      "score": 1.5
+     }
+    ],
+    "decision": "review",
+    "container": "CMAU4708219",
+    "flags": [],
+    "best_score": 1.5
+   },
+   "11/4": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "13/4": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "15/4": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "5/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "7/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "9/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "11/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "13/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "15/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "5/6": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "7/6": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "9/6": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "11/6": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "13/6": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "15/6": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   }
+  },
+  "b2_plain_rule_F": {
+   "16/1": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "16/2": {
+    "candidates": [
+     {
+      "number": "APZU4789180",
+      "kg_t": 25.138,
+      "tier": "edit1",
+      "mism": 1,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 5,
+      "pts_id": 3.0,
+      "pts_tie": -0.0,
+      "pts_weight": 5.0,
+      "pts_gate": 0.0,
+      "score": 8.0
+     }
+    ],
+    "decision": "link",
+    "container": "APZU4789180",
+    "flags": [],
+    "best_score": 8.0
+   },
+   "16/3": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "16/4": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "16/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "16/6": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "14/1": {
+    "candidates": [
+     {
+      "number": "TCNU7936445",
+      "kg_t": 26.59,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": false,
+      "bl_page": 1,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": -6.0,
+      "pts_gate": 0.0,
+      "score": 2.0
+     },
+     {
+      "number": "APHU7029208",
+      "kg_t": 28.141,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     },
+     {
+      "number": "MAGU5727701",
+      "kg_t": 28.195,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     },
+     {
+      "number": "DRYU4074909",
+      "kg_t": 28.132,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 5,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     }
+    ],
+    "decision": "review",
+    "container": "TCNU7936445",
+    "flags": [
+     "id_fits_but_weight_at_position_contradicts"
+    ],
+    "best_score": 2.0
+   },
+   "14/2": {
+    "candidates": [
+     {
+      "number": "CMAU4708219",
+      "kg_t": 27.052,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": false,
+      "bl_page": 4,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": -6.0,
+      "pts_gate": 0.0,
+      "score": 2.0
+     },
+     {
+      "number": "CMAU4832615",
+      "kg_t": 25.955,
+      "tier": "far",
+      "mism": 4,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     },
+     {
+      "number": "CMAU8549835",
+      "kg_t": 25.946,
+      "tier": "far",
+      "mism": 6,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     },
+     {
+      "number": "MAGU5437620",
+      "kg_t": 26.054,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 1,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     }
+    ],
+    "decision": "review",
+    "container": "CMAU4708219",
+    "flags": [
+     "id_fits_but_weight_at_position_contradicts"
+    ],
+    "best_score": 2.0
+   },
+   "14/3": {
+    "candidates": [
+     {
+      "number": "TCNU7936445",
+      "kg_t": 26.59,
+      "tier": "edit2",
+      "mism": 2,
+      "wild": 0,
+      "in_band": false,
+      "bl_page": 1,
+      "pts_id": 1.5,
+      "pts_tie": -0.0,
+      "pts_weight": -6.0,
+      "pts_gate": -8.0,
+      "score": -12.5
+     }
+    ],
+    "decision": "none",
+    "container": null,
+    "flags": [],
+    "best_score": -12.5
+   },
+   "14/4": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "14/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "14/6": {
+    "candidates": [
+     {
+      "number": "FCIU9009014",
+      "kg_t": 28.649,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 5.0,
+      "pts_gate": -8.0,
+      "score": -7.0
+     }
+    ],
+    "decision": "none",
+    "container": null,
+    "flags": [],
+    "best_score": -7.0
+   },
+   "12/1": {
+    "candidates": [
+     {
+      "number": "APHU7035710",
+      "kg_t": 28.395,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 12.0
+     },
+     {
+      "number": "FFAU1217246",
+      "kg_t": 28.304,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "CAAU6349299",
+      "kg_t": 28.395,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "CMAU5522147",
+      "kg_t": 28.291,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     }
+    ],
+    "decision": "link",
+    "container": "APHU7035710",
+    "flags": [],
+    "best_score": 12.0
+   },
+   "12/2": {
+    "candidates": [
+     {
+      "number": "BEAU4025684",
+      "kg_t": 27.07,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 5,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": 11.84
+     },
+     {
+      "number": "CMAU4708219",
+      "kg_t": 27.052,
+      "tier": "far",
+      "mism": 6,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": -0.16
+     },
+     {
+      "number": "SEGU6201892",
+      "kg_t": 27.052,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": -0.16
+     },
+     {
+      "number": "TRHU8690004",
+      "kg_t": 27.043,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 1,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": -0.16
+     },
+     {
+      "number": "TCNU2198966",
+      "kg_t": 26.98,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": -0.16
+     }
+    ],
+    "decision": "link",
+    "container": "BEAU4025684",
+    "flags": [],
+    "best_score": 11.84
+   },
+   "12/3": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "12/4": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "12/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "12/6": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "10/1": {
+    "candidates": [
+     {
+      "number": "MAGU5727701",
+      "kg_t": 28.195,
+      "tier": "edit1",
+      "mism": 1,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": 3.0,
+      "pts_tie": -0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 7.21
+     },
+     {
+      "number": "APHU7029208",
+      "kg_t": 28.141,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     },
+     {
+      "number": "DRYU4074909",
+      "kg_t": 28.132,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 5,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     }
+    ],
+    "decision": "link",
+    "container": "MAGU5727701",
+    "flags": [],
+    "best_score": 7.21
+   },
+   "10/2": {
+    "candidates": [
+     {
+      "number": "MAGU5437620",
+      "kg_t": 26.054,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 1,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 12.21
+     },
+     {
+      "number": "CMAU4832615",
+      "kg_t": 25.955,
+      "tier": "far",
+      "mism": 6,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     },
+     {
+      "number": "CMAU8549835",
+      "kg_t": 25.946,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     }
+    ],
+    "decision": "link",
+    "container": "MAGU5437620",
+    "flags": [],
+    "best_score": 12.21
+   },
+   "10/3": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "10/4": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "10/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "10/6": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "8/1": {
+    "candidates": [
+     {
+      "number": "GESU6768428",
+      "kg_t": 27.615,
+      "tier": "edit2",
+      "mism": 2,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 1,
+      "pts_id": 1.5,
+      "pts_tie": -0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 5.5
+     },
+     {
+      "number": "TCLU4446262",
+      "kg_t": 27.588,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 5,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "CAAU6172979",
+      "kg_t": 27.624,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 1,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "TCNU3619191",
+      "kg_t": 27.569,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     }
+    ],
+    "decision": "link",
+    "container": "GESU6768428",
+    "flags": [],
+    "best_score": 5.5
+   },
+   "8/2": {
+    "candidates": [
+     {
+      "number": "TRLU7434006",
+      "kg_t": 25.855,
+      "tier": "edit1",
+      "mism": 1,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": 3.0,
+      "pts_tie": -0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 7.21
+     },
+     {
+      "number": "TCNU4017394",
+      "kg_t": 25.8,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     },
+     {
+      "number": "BEAU4158666",
+      "kg_t": 25.791,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     }
+    ],
+    "decision": "link",
+    "container": "TRLU7434006",
+    "flags": [],
+    "best_score": 7.21
+   },
+   "8/3": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "8/4": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "8/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "8/6": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "6/1": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "6/2": {
+    "candidates": [
+     {
+      "number": "TGHU9816420",
+      "kg_t": 26.735,
+      "tier": "edit1",
+      "mism": 1,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": 3.0,
+      "pts_tie": -0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 7.21
+     },
+     {
+      "number": "TCNU7915648",
+      "kg_t": 26.771,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     },
+     {
+      "number": "SEGU6367190",
+      "kg_t": 26.771,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     }
+    ],
+    "decision": "link",
+    "container": "TGHU9816420",
+    "flags": [],
+    "best_score": 7.21
+   },
+   "6/3": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "6/4": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "6/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "6/6": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "4/1": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "2/1": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "0/1": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "1/1": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "3/1": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "4/2": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "2/2": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "0/2": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "1/2": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "3/2": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "4/3": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "2/3": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "0/3": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "1/3": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "3/3": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "4/4": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "2/4": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "0/4": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "1/4": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "3/4": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "4/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "2/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "0/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "1/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "3/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "4/6": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "2/6": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "0/6": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "1/6": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "3/6": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "5/1": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "7/1": {
+    "candidates": [
+     {
+      "number": "CAAU6349299",
+      "kg_t": 28.395,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 12.0
+     },
+     {
+      "number": "FFAU1217246",
+      "kg_t": 28.304,
+      "tier": "far",
+      "mism": 6,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "CMAU5522147",
+      "kg_t": 28.291,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "APHU7035710",
+      "kg_t": 28.395,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     }
+    ],
+    "decision": "link",
+    "container": "CAAU6349299",
+    "flags": [],
+    "best_score": 12.0
+   },
+   "9/1": {
+    "candidates": [
+     {
+      "number": "CMAU8549835",
+      "kg_t": 25.946,
+      "tier": "far",
+      "mism": 3,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "CMAU4832615",
+      "kg_t": 25.955,
+      "tier": "far",
+      "mism": 5,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "TCNU4017394",
+      "kg_t": 25.8,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "TRLU7434006",
+      "kg_t": 25.855,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     }
+    ],
+    "decision": "review",
+    "container": "CMAU8549835",
+    "flags": [],
+    "best_score": 0.0
+   },
+   "11/1": {
+    "candidates": [
+     {
+      "number": "TCNU4017394",
+      "kg_t": 25.8,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 12.21
+     },
+     {
+      "number": "BEAU4158666",
+      "kg_t": 25.791,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     },
+     {
+      "number": "TRLU7434006",
+      "kg_t": 25.855,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     }
+    ],
+    "decision": "link",
+    "container": "TCNU4017394",
+    "flags": [],
+    "best_score": 12.21
+   },
+   "13/1": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "15/1": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "5/2": {
+    "candidates": [
+     {
+      "number": "APHU7029208",
+      "kg_t": 28.141,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 12.21
+     },
+     {
+      "number": "MAGU5727701",
+      "kg_t": 28.195,
+      "tier": "far",
+      "mism": 6,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     },
+     {
+      "number": "DRYU4074909",
+      "kg_t": 28.132,
+      "tier": "far",
+      "mism": 6,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 5,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     }
+    ],
+    "decision": "link",
+    "container": "APHU7029208",
+    "flags": [],
+    "best_score": 12.21
+   },
+   "7/2": {
+    "candidates": [
+     {
+      "number": "CMAU5522147",
+      "kg_t": 28.291,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 12.0
+     },
+     {
+      "number": "FFAU1217246",
+      "kg_t": 28.304,
+      "tier": "far",
+      "mism": 6,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "CAAU6349299",
+      "kg_t": 28.395,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "APHU7035710",
+      "kg_t": 28.395,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     }
+    ],
+    "decision": "link",
+    "container": "CMAU5522147",
+    "flags": [],
+    "best_score": 12.0
+   },
+   "9/2": {
+    "candidates": [
+     {
+      "number": "BEAU4672910",
+      "kg_t": 27.107,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 5,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": 3.6,
+      "pts_gate": 0.0,
+      "score": 11.6
+     },
+     {
+      "number": "BEAU4043292",
+      "kg_t": 27.161,
+      "tier": "far",
+      "mism": 5,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.6,
+      "pts_gate": 0.0,
+      "score": -0.4
+     },
+     {
+      "number": "CMAU4708219",
+      "kg_t": 27.052,
+      "tier": "far",
+      "mism": 5,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.6,
+      "pts_gate": 0.0,
+      "score": -0.4
+     },
+     {
+      "number": "BEAU4025684",
+      "kg_t": 27.07,
+      "tier": "far",
+      "mism": 5,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 5,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.6,
+      "pts_gate": 0.0,
+      "score": -0.4
+     },
+     {
+      "number": "CMAU6832867",
+      "kg_t": 27.161,
+      "tier": "far",
+      "mism": 6,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.6,
+      "pts_gate": 0.0,
+      "score": -0.4
+     }
+    ],
+    "decision": "link",
+    "container": "BEAU4672910",
+    "flags": [],
+    "best_score": 11.6
+   },
+   "11/2": {
+    "candidates": [
+     {
+      "number": "CMAU4832615",
+      "kg_t": 25.955,
+      "tier": "edit1",
+      "mism": 1,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": 3.0,
+      "pts_tie": -0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 7.0
+     },
+     {
+      "number": "CMAU8549835",
+      "kg_t": 25.946,
+      "tier": "far",
+      "mism": 6,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "TCNU4017394",
+      "kg_t": 25.8,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "TRLU7434006",
+      "kg_t": 25.855,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     }
+    ],
+    "decision": "link",
+    "container": "CMAU4832615",
+    "flags": [],
+    "best_score": 7.0
+   },
+   "13/2": {
+    "candidates": [
+     {
+      "number": "SEGU6201892",
+      "kg_t": 27.052,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": 11.84
+     },
+     {
+      "number": "CMAU4708219",
+      "kg_t": 27.052,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": -0.16
+     },
+     {
+      "number": "BEAU4025684",
+      "kg_t": 27.07,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 5,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": -0.16
+     },
+     {
+      "number": "TRHU8690004",
+      "kg_t": 27.043,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 1,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": -0.16
+     },
+     {
+      "number": "TCNU2198966",
+      "kg_t": 26.98,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": -0.16
+     }
+    ],
+    "decision": "link",
+    "container": "SEGU6201892",
+    "flags": [],
+    "best_score": 11.84
+   },
+   "15/2": {
+    "candidates": [
+     {
+      "number": "TRHU8690004",
+      "kg_t": 27.043,
+      "tier": "edit2",
+      "mism": 2,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 1,
+      "pts_id": 1.5,
+      "pts_tie": -3.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": 2.34
+     },
+     {
+      "number": "TCNU2198966",
+      "kg_t": 26.98,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": -0.16
+     },
+     {
+      "number": "SEGU6201892",
+      "kg_t": 27.052,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": -0.16
+     },
+     {
+      "number": "CMAU4708219",
+      "kg_t": 27.052,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": -0.16
+     },
+     {
+      "number": "BEAU4025684",
+      "kg_t": 27.07,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 5,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": -0.16
+     }
+    ],
+    "decision": "link",
+    "container": "TRHU8690004",
+    "flags": [],
+    "best_score": 2.34
+   },
+   "5/3": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "7/3": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "9/3": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "11/3": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "13/3": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "15/3": {
+    "candidates": [
+     {
+      "number": "FCIU9009014",
+      "kg_t": 28.649,
+      "tier": "wildcard",
+      "mism": 0,
+      "wild": 1,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": 7.0,
+      "pts_tie": -0.0,
+      "pts_weight": 5.0,
+      "pts_gate": 0.0,
+      "score": 12.0
+     }
+    ],
+    "decision": "link",
+    "container": "FCIU9009014",
+    "flags": [],
+    "best_score": 12.0
+   },
+   "5/4": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "7/4": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "9/4": {
+    "candidates": [
+     {
+      "number": "CMAU4708219",
+      "kg_t": 27.052,
+      "tier": "edit2",
+      "mism": 2,
+      "wild": 0,
+      "in_band": false,
+      "bl_page": 4,
+      "pts_id": 1.5,
+      "pts_tie": -0.0,
+      "pts_weight": 0.0,
+      "pts_gate": 0.0,
+      "score": 1.5
+     }
+    ],
+    "decision": "review",
+    "container": "CMAU4708219",
+    "flags": [],
+    "best_score": 1.5
+   },
+   "11/4": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "13/4": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "15/4": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "5/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "7/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "9/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "11/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "13/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "15/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "5/6": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "7/6": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "9/6": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "11/6": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "13/6": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "15/6": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   }
+  },
+  "b3_one_to_one_F": {
+   "16/1": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "16/2": {
+    "candidates": [
+     {
+      "number": "APZU4789180",
+      "kg_t": 25.138,
+      "tier": "edit1",
+      "mism": 1,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 5,
+      "pts_id": 3.0,
+      "pts_tie": -0.0,
+      "pts_weight": 5.0,
+      "pts_gate": 0.0,
+      "score": 8.0
+     }
+    ],
+    "decision": "link",
+    "container": "APZU4789180",
+    "flags": [],
+    "best_score": 8.0
+   },
+   "16/3": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "16/4": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "16/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "16/6": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "14/1": {
+    "candidates": [
+     {
+      "number": "TCNU7936445",
+      "kg_t": 26.59,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": false,
+      "bl_page": 1,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": -6.0,
+      "pts_gate": 0.0,
+      "score": 2.0
+     },
+     {
+      "number": "APHU7029208",
+      "kg_t": 28.141,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     },
+     {
+      "number": "MAGU5727701",
+      "kg_t": 28.195,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     },
+     {
+      "number": "DRYU4074909",
+      "kg_t": 28.132,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 5,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     }
+    ],
+    "decision": "review",
+    "container": "TCNU7936445",
+    "flags": [
+     "id_fits_but_weight_at_position_contradicts"
+    ],
+    "best_score": 2.0
+   },
+   "14/2": {
+    "candidates": [
+     {
+      "number": "CMAU4708219",
+      "kg_t": 27.052,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": false,
+      "bl_page": 4,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": -6.0,
+      "pts_gate": 0.0,
+      "score": 2.0
+     },
+     {
+      "number": "CMAU4832615",
+      "kg_t": 25.955,
+      "tier": "far",
+      "mism": 4,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     },
+     {
+      "number": "CMAU8549835",
+      "kg_t": 25.946,
+      "tier": "far",
+      "mism": 6,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     },
+     {
+      "number": "MAGU5437620",
+      "kg_t": 26.054,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 1,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     }
+    ],
+    "decision": "review",
+    "container": "CMAU4708219",
+    "flags": [
+     "id_fits_but_weight_at_position_contradicts"
+    ],
+    "best_score": 2.0
+   },
+   "14/3": {
+    "candidates": [
+     {
+      "number": "TCNU7936445",
+      "kg_t": 26.59,
+      "tier": "edit2",
+      "mism": 2,
+      "wild": 0,
+      "in_band": false,
+      "bl_page": 1,
+      "pts_id": 1.5,
+      "pts_tie": -0.0,
+      "pts_weight": -6.0,
+      "pts_gate": -8.0,
+      "score": -12.5
+     }
+    ],
+    "decision": "none",
+    "container": null,
+    "flags": [],
+    "best_score": -12.5
+   },
+   "14/4": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "14/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "14/6": {
+    "candidates": [
+     {
+      "number": "FCIU9009014",
+      "kg_t": 28.649,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 5.0,
+      "pts_gate": -8.0,
+      "score": -7.0
+     }
+    ],
+    "decision": "none",
+    "container": null,
+    "flags": [],
+    "best_score": -7.0
+   },
+   "12/1": {
+    "candidates": [
+     {
+      "number": "APHU7035710",
+      "kg_t": 28.395,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 12.0
+     },
+     {
+      "number": "FFAU1217246",
+      "kg_t": 28.304,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "CAAU6349299",
+      "kg_t": 28.395,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "CMAU5522147",
+      "kg_t": 28.291,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     }
+    ],
+    "decision": "link",
+    "container": "APHU7035710",
+    "flags": [],
+    "best_score": 12.0
+   },
+   "12/2": {
+    "candidates": [
+     {
+      "number": "BEAU4025684",
+      "kg_t": 27.07,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 5,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": 11.84
+     },
+     {
+      "number": "CMAU4708219",
+      "kg_t": 27.052,
+      "tier": "far",
+      "mism": 6,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": -0.16
+     },
+     {
+      "number": "SEGU6201892",
+      "kg_t": 27.052,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": -0.16
+     },
+     {
+      "number": "TRHU8690004",
+      "kg_t": 27.043,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 1,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": -0.16
+     },
+     {
+      "number": "TCNU2198966",
+      "kg_t": 26.98,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": -0.16
+     }
+    ],
+    "decision": "link",
+    "container": "BEAU4025684",
+    "flags": [],
+    "best_score": 11.84
+   },
+   "12/3": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "12/4": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "12/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "12/6": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "10/1": {
+    "candidates": [
+     {
+      "number": "MAGU5727701",
+      "kg_t": 28.195,
+      "tier": "edit1",
+      "mism": 1,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": 3.0,
+      "pts_tie": -0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 7.21
+     },
+     {
+      "number": "APHU7029208",
+      "kg_t": 28.141,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     },
+     {
+      "number": "DRYU4074909",
+      "kg_t": 28.132,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 5,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     }
+    ],
+    "decision": "link",
+    "container": "MAGU5727701",
+    "flags": [],
+    "best_score": 7.21
+   },
+   "10/2": {
+    "candidates": [
+     {
+      "number": "MAGU5437620",
+      "kg_t": 26.054,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 1,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 12.21
+     },
+     {
+      "number": "CMAU4832615",
+      "kg_t": 25.955,
+      "tier": "far",
+      "mism": 6,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     },
+     {
+      "number": "CMAU8549835",
+      "kg_t": 25.946,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     }
+    ],
+    "decision": "link",
+    "container": "MAGU5437620",
+    "flags": [],
+    "best_score": 12.21
+   },
+   "10/3": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "10/4": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "10/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "10/6": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "8/1": {
+    "candidates": [
+     {
+      "number": "GESU6768428",
+      "kg_t": 27.615,
+      "tier": "edit2",
+      "mism": 2,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 1,
+      "pts_id": 1.5,
+      "pts_tie": -0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 5.5
+     },
+     {
+      "number": "TCLU4446262",
+      "kg_t": 27.588,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 5,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "CAAU6172979",
+      "kg_t": 27.624,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 1,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "TCNU3619191",
+      "kg_t": 27.569,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     }
+    ],
+    "decision": "link",
+    "container": "GESU6768428",
+    "flags": [],
+    "best_score": 5.5
+   },
+   "8/2": {
+    "candidates": [
+     {
+      "number": "TRLU7434006",
+      "kg_t": 25.855,
+      "tier": "edit1",
+      "mism": 1,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": 3.0,
+      "pts_tie": -0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 7.21
+     },
+     {
+      "number": "TCNU4017394",
+      "kg_t": 25.8,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     },
+     {
+      "number": "BEAU4158666",
+      "kg_t": 25.791,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     }
+    ],
+    "decision": "link",
+    "container": "TRLU7434006",
+    "flags": [],
+    "best_score": 7.21
+   },
+   "8/3": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "8/4": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "8/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "8/6": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "6/1": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "6/2": {
+    "candidates": [
+     {
+      "number": "TGHU9816420",
+      "kg_t": 26.735,
+      "tier": "edit1",
+      "mism": 1,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": 3.0,
+      "pts_tie": -0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 7.21
+     },
+     {
+      "number": "TCNU7915648",
+      "kg_t": 26.771,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     },
+     {
+      "number": "SEGU6367190",
+      "kg_t": 26.771,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     }
+    ],
+    "decision": "link",
+    "container": "TGHU9816420",
+    "flags": [],
+    "best_score": 7.21
+   },
+   "6/3": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "6/4": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "6/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "6/6": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "4/1": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "2/1": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "0/1": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "1/1": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "3/1": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "4/2": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "2/2": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "0/2": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "1/2": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "3/2": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "4/3": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "2/3": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "0/3": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "1/3": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "3/3": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "4/4": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "2/4": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "0/4": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "1/4": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "3/4": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "4/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "2/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "0/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "1/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "3/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "4/6": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "2/6": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "0/6": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "1/6": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "3/6": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "5/1": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "7/1": {
+    "candidates": [
+     {
+      "number": "CAAU6349299",
+      "kg_t": 28.395,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 12.0
+     },
+     {
+      "number": "FFAU1217246",
+      "kg_t": 28.304,
+      "tier": "far",
+      "mism": 6,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "CMAU5522147",
+      "kg_t": 28.291,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "APHU7035710",
+      "kg_t": 28.395,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     }
+    ],
+    "decision": "link",
+    "container": "CAAU6349299",
+    "flags": [],
+    "best_score": 12.0
+   },
+   "9/1": {
+    "candidates": [
+     {
+      "number": "CMAU8549835",
+      "kg_t": 25.946,
+      "tier": "far",
+      "mism": 3,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "CMAU4832615",
+      "kg_t": 25.955,
+      "tier": "far",
+      "mism": 5,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "TCNU4017394",
+      "kg_t": 25.8,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "TRLU7434006",
+      "kg_t": 25.855,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     }
+    ],
+    "decision": "link",
+    "container": "CMAU8549835",
+    "flags": [],
+    "best_score": 0.0
+   },
+   "11/1": {
+    "candidates": [
+     {
+      "number": "TCNU4017394",
+      "kg_t": 25.8,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 12.21
+     },
+     {
+      "number": "BEAU4158666",
+      "kg_t": 25.791,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     },
+     {
+      "number": "TRLU7434006",
+      "kg_t": 25.855,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     }
+    ],
+    "decision": "link",
+    "container": "TCNU4017394",
+    "flags": [],
+    "best_score": 12.21
+   },
+   "13/1": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "15/1": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "5/2": {
+    "candidates": [
+     {
+      "number": "APHU7029208",
+      "kg_t": 28.141,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 12.21
+     },
+     {
+      "number": "MAGU5727701",
+      "kg_t": 28.195,
+      "tier": "far",
+      "mism": 6,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     },
+     {
+      "number": "DRYU4074909",
+      "kg_t": 28.132,
+      "tier": "far",
+      "mism": 6,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 5,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     }
+    ],
+    "decision": "link",
+    "container": "APHU7029208",
+    "flags": [],
+    "best_score": 12.21
+   },
+   "7/2": {
+    "candidates": [
+     {
+      "number": "CMAU5522147",
+      "kg_t": 28.291,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 12.0
+     },
+     {
+      "number": "FFAU1217246",
+      "kg_t": 28.304,
+      "tier": "far",
+      "mism": 6,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "CAAU6349299",
+      "kg_t": 28.395,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "APHU7035710",
+      "kg_t": 28.395,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     }
+    ],
+    "decision": "link",
+    "container": "CMAU5522147",
+    "flags": [],
+    "best_score": 12.0
+   },
+   "9/2": {
+    "candidates": [
+     {
+      "number": "BEAU4672910",
+      "kg_t": 27.107,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 5,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": 3.6,
+      "pts_gate": 0.0,
+      "score": 11.6
+     },
+     {
+      "number": "BEAU4043292",
+      "kg_t": 27.161,
+      "tier": "far",
+      "mism": 5,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.6,
+      "pts_gate": 0.0,
+      "score": -0.4
+     },
+     {
+      "number": "CMAU4708219",
+      "kg_t": 27.052,
+      "tier": "far",
+      "mism": 5,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.6,
+      "pts_gate": 0.0,
+      "score": -0.4
+     },
+     {
+      "number": "BEAU4025684",
+      "kg_t": 27.07,
+      "tier": "far",
+      "mism": 5,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 5,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.6,
+      "pts_gate": 0.0,
+      "score": -0.4
+     },
+     {
+      "number": "CMAU6832867",
+      "kg_t": 27.161,
+      "tier": "far",
+      "mism": 6,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.6,
+      "pts_gate": 0.0,
+      "score": -0.4
+     }
+    ],
+    "decision": "link",
+    "container": "BEAU4672910",
+    "flags": [],
+    "best_score": 11.6
+   },
+   "11/2": {
+    "candidates": [
+     {
+      "number": "CMAU4832615",
+      "kg_t": 25.955,
+      "tier": "edit1",
+      "mism": 1,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": 3.0,
+      "pts_tie": -0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 7.0
+     },
+     {
+      "number": "CMAU8549835",
+      "kg_t": 25.946,
+      "tier": "far",
+      "mism": 6,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "TCNU4017394",
+      "kg_t": 25.8,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "TRLU7434006",
+      "kg_t": 25.855,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     }
+    ],
+    "decision": "link",
+    "container": "CMAU4832615",
+    "flags": [],
+    "best_score": 7.0
+   },
+   "13/2": {
+    "candidates": [
+     {
+      "number": "SEGU6201892",
+      "kg_t": 27.052,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": 11.84
+     },
+     {
+      "number": "CMAU4708219",
+      "kg_t": 27.052,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": -0.16
+     },
+     {
+      "number": "BEAU4025684",
+      "kg_t": 27.07,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 5,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": -0.16
+     },
+     {
+      "number": "TRHU8690004",
+      "kg_t": 27.043,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 1,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": -0.16
+     },
+     {
+      "number": "TCNU2198966",
+      "kg_t": 26.98,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": -0.16
+     }
+    ],
+    "decision": "link",
+    "container": "SEGU6201892",
+    "flags": [],
+    "best_score": 11.84
+   },
+   "15/2": {
+    "candidates": [
+     {
+      "number": "TRHU8690004",
+      "kg_t": 27.043,
+      "tier": "edit2",
+      "mism": 2,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 1,
+      "pts_id": 1.5,
+      "pts_tie": -3.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": 2.34
+     },
+     {
+      "number": "TCNU2198966",
+      "kg_t": 26.98,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": -0.16
+     },
+     {
+      "number": "SEGU6201892",
+      "kg_t": 27.052,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": -0.16
+     },
+     {
+      "number": "CMAU4708219",
+      "kg_t": 27.052,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": -0.16
+     },
+     {
+      "number": "BEAU4025684",
+      "kg_t": 27.07,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 5,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": -0.16
+     }
+    ],
+    "decision": "link",
+    "container": "TRHU8690004",
+    "flags": [],
+    "best_score": 2.34
+   },
+   "5/3": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "7/3": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "9/3": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "11/3": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "13/3": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "15/3": {
+    "candidates": [
+     {
+      "number": "FCIU9009014",
+      "kg_t": 28.649,
+      "tier": "wildcard",
+      "mism": 0,
+      "wild": 1,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": 7.0,
+      "pts_tie": -0.0,
+      "pts_weight": 5.0,
+      "pts_gate": 0.0,
+      "score": 12.0
+     }
+    ],
+    "decision": "link",
+    "container": "FCIU9009014",
+    "flags": [],
+    "best_score": 12.0
+   },
+   "5/4": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "7/4": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "9/4": {
+    "candidates": [
+     {
+      "number": "CMAU4708219",
+      "kg_t": 27.052,
+      "tier": "edit2",
+      "mism": 2,
+      "wild": 0,
+      "in_band": false,
+      "bl_page": 4,
+      "pts_id": 1.5,
+      "pts_tie": -0.0,
+      "pts_weight": 0.0,
+      "pts_gate": 0.0,
+      "score": 1.5
+     }
+    ],
+    "decision": "review",
+    "container": "CMAU4708219",
+    "flags": [],
+    "best_score": 1.5
+   },
+   "11/4": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "13/4": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "15/4": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "5/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "7/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "9/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "11/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "13/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "15/5": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "5/6": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "7/6": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "9/6": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "11/6": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "13/6": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   },
+   "15/6": {
+    "candidates": [],
+    "decision": "none",
+    "container": null,
+    "flags": []
+   }
+  },
+  "b_R16": {
+   "14/1": {
+    "candidates": [
+     {
+      "number": "TCNU7936445",
+      "kg_t": 26.59,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": false,
+      "bl_page": 1,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": -6.0,
+      "pts_gate": 0.0,
+      "score": 2.0
+     },
+     {
+      "number": "APHU7029208",
+      "kg_t": 28.141,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     },
+     {
+      "number": "MAGU5727701",
+      "kg_t": 28.195,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     },
+     {
+      "number": "DRYU4074909",
+      "kg_t": 28.132,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 5,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     }
+    ],
+    "decision": "review",
+    "container": "TCNU7936445",
+    "flags": [
+     "id_fits_but_weight_at_position_contradicts"
+    ],
+    "best_score": 2.0
+   },
+   "12/1": {
+    "candidates": [
+     {
+      "number": "APHU7035710",
+      "kg_t": 28.395,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 12.0
+     },
+     {
+      "number": "FFAU1217246",
+      "kg_t": 28.304,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "CAAU6349299",
+      "kg_t": 28.395,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "CMAU5522147",
+      "kg_t": 28.291,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     }
+    ],
+    "decision": "link",
+    "container": "APHU7035710",
+    "flags": [],
+    "best_score": 12.0
+   },
+   "16/2": {
+    "candidates": [
+     {
+      "number": "APZU4789180",
+      "kg_t": 25.138,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 5,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": 5.0,
+      "pts_gate": 0.0,
+      "score": 13.0
+     }
+    ],
+    "decision": "link",
+    "container": "APZU4789180",
+    "flags": [],
+    "best_score": 13.0
+   },
+   "14/2": {
+    "candidates": [
+     {
+      "number": "CMAU4708219",
+      "kg_t": 27.052,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": false,
+      "bl_page": 4,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": -6.0,
+      "pts_gate": 0.0,
+      "score": 2.0
+     },
+     {
+      "number": "CMAU4832615",
+      "kg_t": 25.955,
+      "tier": "far",
+      "mism": 4,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     },
+     {
+      "number": "CMAU8549835",
+      "kg_t": 25.946,
+      "tier": "far",
+      "mism": 6,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     },
+     {
+      "number": "MAGU5437620",
+      "kg_t": 26.054,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 1,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     }
+    ],
+    "decision": "review",
+    "container": "CMAU4708219",
+    "flags": [
+     "id_fits_but_weight_at_position_contradicts"
+    ],
+    "best_score": 2.0
+   },
+   "12/2": {
+    "candidates": [
+     {
+      "number": "BEAU4025684",
+      "kg_t": 27.07,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 5,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": 11.84
+     },
+     {
+      "number": "CMAU4708219",
+      "kg_t": 27.052,
+      "tier": "far",
+      "mism": 6,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": -0.16
+     },
+     {
+      "number": "SEGU6201892",
+      "kg_t": 27.052,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": -0.16
+     },
+     {
+      "number": "TRHU8690004",
+      "kg_t": 27.043,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 1,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": -0.16
+     },
+     {
+      "number": "TCNU2198966",
+      "kg_t": 26.98,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": -0.16
+     }
+    ],
+    "decision": "link",
+    "container": "BEAU4025684",
+    "flags": [],
+    "best_score": 11.84
+   },
+   "10/2": {
+    "candidates": [
+     {
+      "number": "MAGU5437620",
+      "kg_t": 26.054,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 1,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 12.21
+     },
+     {
+      "number": "CMAU4832615",
+      "kg_t": 25.955,
+      "tier": "far",
+      "mism": 6,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     },
+     {
+      "number": "CMAU8549835",
+      "kg_t": 25.946,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     }
+    ],
+    "decision": "link",
+    "container": "MAGU5437620",
+    "flags": [],
+    "best_score": 12.21
+   },
+   "8/2": {
+    "candidates": [
+     {
+      "number": "TRLU7434006",
+      "kg_t": 25.855,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 12.21
+     },
+     {
+      "number": "TCNU4017394",
+      "kg_t": 25.8,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     },
+     {
+      "number": "BEAU4158666",
+      "kg_t": 25.791,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     }
+    ],
+    "decision": "link",
+    "container": "TRLU7434006",
+    "flags": [],
+    "best_score": 12.21
+   },
+   "7/1": {
+    "candidates": [
+     {
+      "number": "CAAU6349299",
+      "kg_t": 28.395,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 12.0
+     },
+     {
+      "number": "FFAU1217246",
+      "kg_t": 28.304,
+      "tier": "far",
+      "mism": 6,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "CMAU5522147",
+      "kg_t": 28.291,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "APHU7035710",
+      "kg_t": 28.395,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     }
+    ],
+    "decision": "link",
+    "container": "CAAU6349299",
+    "flags": [],
+    "best_score": 12.0
+   },
+   "9/1": {
+    "candidates": [
+     {
+      "number": "CMAU8549835",
+      "kg_t": 25.946,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 12.0
+     },
+     {
+      "number": "CMAU4832615",
+      "kg_t": 25.955,
+      "tier": "far",
+      "mism": 6,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "TCNU4017394",
+      "kg_t": 25.8,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "TRLU7434006",
+      "kg_t": 25.855,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     }
+    ],
+    "decision": "link",
+    "container": "CMAU8549835",
+    "flags": [],
+    "best_score": 12.0
+   },
+   "11/1": {
+    "candidates": [
+     {
+      "number": "TCNU4017394",
+      "kg_t": 25.8,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 12.21
+     },
+     {
+      "number": "BEAU4158666",
+      "kg_t": 25.791,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     },
+     {
+      "number": "TRLU7434006",
+      "kg_t": 25.855,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     }
+    ],
+    "decision": "link",
+    "container": "TCNU4017394",
+    "flags": [],
+    "best_score": 12.21
+   },
+   "5/2": {
+    "candidates": [
+     {
+      "number": "APHU7029208",
+      "kg_t": 28.141,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 12.21
+     },
+     {
+      "number": "MAGU5727701",
+      "kg_t": 28.195,
+      "tier": "far",
+      "mism": 6,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     },
+     {
+      "number": "DRYU4074909",
+      "kg_t": 28.132,
+      "tier": "far",
+      "mism": 6,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 5,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.21,
+      "pts_gate": 0.0,
+      "score": 0.21
+     }
+    ],
+    "decision": "link",
+    "container": "APHU7029208",
+    "flags": [],
+    "best_score": 12.21
+   },
+   "7/2": {
+    "candidates": [
+     {
+      "number": "CMAU5522147",
+      "kg_t": 28.291,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 12.0
+     },
+     {
+      "number": "FFAU1217246",
+      "kg_t": 28.304,
+      "tier": "far",
+      "mism": 6,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "CAAU6349299",
+      "kg_t": 28.395,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "APHU7035710",
+      "kg_t": 28.395,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     }
+    ],
+    "decision": "link",
+    "container": "CMAU5522147",
+    "flags": [],
+    "best_score": 12.0
+   },
+   "9/2": {
+    "candidates": [
+     {
+      "number": "BEAU4672910",
+      "kg_t": 27.107,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 5,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": 3.6,
+      "pts_gate": 0.0,
+      "score": 11.6
+     },
+     {
+      "number": "BEAU4043292",
+      "kg_t": 27.161,
+      "tier": "far",
+      "mism": 5,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.6,
+      "pts_gate": 0.0,
+      "score": -0.4
+     },
+     {
+      "number": "CMAU4708219",
+      "kg_t": 27.052,
+      "tier": "far",
+      "mism": 5,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.6,
+      "pts_gate": 0.0,
+      "score": -0.4
+     },
+     {
+      "number": "BEAU4025684",
+      "kg_t": 27.07,
+      "tier": "far",
+      "mism": 5,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 5,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.6,
+      "pts_gate": 0.0,
+      "score": -0.4
+     },
+     {
+      "number": "CMAU6832867",
+      "kg_t": 27.161,
+      "tier": "far",
+      "mism": 6,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.6,
+      "pts_gate": 0.0,
+      "score": -0.4
+     }
+    ],
+    "decision": "link",
+    "container": "BEAU4672910",
+    "flags": [],
+    "best_score": 11.6
+   },
+   "11/2": {
+    "candidates": [
+     {
+      "number": "CMAU4832615",
+      "kg_t": 25.955,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 12.0
+     },
+     {
+      "number": "CMAU8549835",
+      "kg_t": 25.946,
+      "tier": "far",
+      "mism": 6,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 2,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "TCNU4017394",
+      "kg_t": 25.8,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     },
+     {
+      "number": "TRLU7434006",
+      "kg_t": 25.855,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 4.0,
+      "pts_gate": 0.0,
+      "score": 0.0
+     }
+    ],
+    "decision": "link",
+    "container": "CMAU4832615",
+    "flags": [],
+    "best_score": 12.0
+   },
+   "13/2": {
+    "candidates": [
+     {
+      "number": "SEGU6201892",
+      "kg_t": 27.052,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": 11.84
+     },
+     {
+      "number": "CMAU4708219",
+      "kg_t": 27.052,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": -0.16
+     },
+     {
+      "number": "BEAU4025684",
+      "kg_t": 27.07,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 5,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": -0.16
+     },
+     {
+      "number": "TRHU8690004",
+      "kg_t": 27.043,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 1,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": -0.16
+     },
+     {
+      "number": "TCNU2198966",
+      "kg_t": 26.98,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": -0.16
+     }
+    ],
+    "decision": "link",
+    "container": "SEGU6201892",
+    "flags": [],
+    "best_score": 11.84
+   },
+   "15/2": {
+    "candidates": [
+     {
+      "number": "TRHU8690004",
+      "kg_t": 27.043,
+      "tier": "exact",
+      "mism": 0,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 1,
+      "pts_id": 8.0,
+      "pts_tie": -0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": 11.84
+     },
+     {
+      "number": "TCNU2198966",
+      "kg_t": 26.98,
+      "tier": "far",
+      "mism": 7,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 3,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": -0.16
+     },
+     {
+      "number": "CMAU4708219",
+      "kg_t": 27.052,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": -0.16
+     },
+     {
+      "number": "SEGU6201892",
+      "kg_t": 27.052,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 4,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": -0.16
+     },
+     {
+      "number": "BEAU4025684",
+      "kg_t": 27.07,
+      "tier": "far",
+      "mism": 8,
+      "wild": 0,
+      "in_band": true,
+      "bl_page": 5,
+      "pts_id": -4.0,
+      "pts_tie": 0.0,
+      "pts_weight": 3.84,
+      "pts_gate": 0.0,
+      "score": -0.16
+     }
+    ],
+    "decision": "link",
+    "container": "TRHU8690004",
+    "flags": [],
+    "best_score": 11.84
+   }
+  }
+ },
+ "metrics": {
+  "baseline_F": {
+   "cells": 102,
+   "label_none": 82,
+   "label_match": 18,
+   "missed_matches": 9,
+   "label_unresolvable": 2,
+   "review_total": 11,
+   "review_on_unresolvable": 2,
+   "review_on_match_with_right_candidate": 9,
+   "wrong_link_list": [],
+   "unsafe_link_list": [],
+   "review_list": [
+    {
+     "pos": "14/1",
+     "stub": "CNU793644",
+     "proposed": "TCNU7936445",
+     "label": "unresolvable"
+    },
+    {
+     "pos": "14/2",
+     "stub": "MAU470821",
+     "proposed": "CMAU4708219",
+     "label": "unresolvable"
+    },
+    {
+     "pos": "12/1",
+     "stub": "PHU703571",
+     "proposed": "APHU7035710",
+     "label": "match"
+    },
+    {
+     "pos": "12/2",
+     "stub": "EAU402568",
+     "proposed": "BEAU4025684",
+     "label": "match"
+    },
+    {
+     "pos": "10/2",
+     "stub": "AGU543762",
+     "proposed": "MAGU5437620",
+     "label": "match"
+    },
+    {
+     "pos": "7/1",
+     "stub": "AAU634929",
+     "proposed": "CAAU6349299",
+     "label": "match"
+    },
+    {
+     "pos": "11/1",
+     "stub": "CNU401739",
+     "proposed": "TCNU4017394",
+     "label": "match"
+    },
+    {
+     "pos": "5/2",
+     "stub": "PHU702920",
+     "proposed": "APHU7029208",
+     "label": "match"
+    },
+    {
+     "pos": "7/2",
+     "stub": "MAU552214",
+     "proposed": "CMAU5522147",
+     "label": "match"
+    },
+    {
+     "pos": "9/2",
+     "stub": "EAU467291",
+     "proposed": "BEAU4672910",
+     "label": "match"
+    },
+    {
+     "pos": "13/2",
+     "stub": "EGU620189",
+     "proposed": "SEGU6201892",
+     "label": "match"
+    }
+   ]
+  },
+  "baseline_R16": {
+   "cells": 16,
+   "label_unresolvable": 2,
+   "review_total": 16,
+   "review_on_unresolvable": 2,
+   "label_match": 14,
+   "review_on_match_with_right_candidate": 14,
+   "wrong_link_list": [],
+   "unsafe_link_list": [],
+   "review_list": [
+    {
+     "pos": "14/1",
+     "stub": "CNU793644",
+     "proposed": "TCNU7936445",
+     "label": "unresolvable"
+    },
+    {
+     "pos": "12/1",
+     "stub": "PHU703571",
+     "proposed": "APHU7035710",
+     "label": "match"
+    },
+    {
+     "pos": "16/2",
+     "stub": "PZU478918",
+     "proposed": "APZU4789180",
+     "label": "match"
+    },
+    {
+     "pos": "14/2",
+     "stub": "MAU470821",
+     "proposed": "CMAU4708219",
+     "label": "unresolvable"
+    },
+    {
+     "pos": "12/2",
+     "stub": "EAU402568",
+     "proposed": "BEAU4025684",
+     "label": "match"
+    },
+    {
+     "pos": "10/2",
+     "stub": "AGU543762",
+     "proposed": "MAGU5437620",
+     "label": "match"
+    },
+    {
+     "pos": "8/2",
+     "stub": "RLU743400",
+     "proposed": "TRLU7434006",
+     "label": "match"
+    },
+    {
+     "pos": "7/1",
+     "stub": "AAU634929",
+     "proposed": "CAAU6349299",
+     "label": "match"
+    },
+    {
+     "pos": "9/1",
+     "stub": "MAU854983",
+     "proposed": "CMAU8549835",
+     "label": "match"
+    },
+    {
+     "pos": "11/1",
+     "stub": "CNU401739",
+     "proposed": "TCNU4017394",
+     "label": "match"
+    },
+    {
+     "pos": "5/2",
+     "stub": "PHU702920",
+     "proposed": "APHU7029208",
+     "label": "match"
+    },
+    {
+     "pos": "7/2",
+     "stub": "MAU552214",
+     "proposed": "CMAU5522147",
+     "label": "match"
+    },
+    {
+     "pos": "9/2",
+     "stub": "EAU467291",
+     "proposed": "BEAU4672910",
+     "label": "match"
+    },
+    {
+     "pos": "11/2",
+     "stub": "MAU483261",
+     "proposed": "CMAU4832615",
+     "label": "match"
+    },
+    {
+     "pos": "13/2",
+     "stub": "EGU620189",
+     "proposed": "SEGU6201892",
+     "label": "match"
+    },
+    {
+     "pos": "15/2",
+     "stub": "RHU869000",
+     "proposed": "TRHU8690004",
+     "label": "match"
+    }
+   ]
+  },
+  "b0_id_only_F": {
+   "cells": 102,
+   "label_none": 82,
+   "label_match": 18,
+   "missed_matches": 8,
+   "label_unresolvable": 2,
+   "links_on_unresolvable": 2,
+   "correct_links": 10,
+   "wrong_link_list": [],
+   "unsafe_link_list": [
+    {
+     "pos": "14/1",
+     "stub": "CNU793644",
+     "linked": "TCNU7936445",
+     "candidate_truth": "TCNU7936445",
+     "why": "Stub unique in B/L, but Figure 6 row 14 tier 92 = 28.1 t vs B/L 26,590 kg. No B/L row weighs 26.5 t at a deck position in Figure 6, and row 14 total (Table 1, 146.2 t) fits Figure 6 values (146.0 t), not the B/L weights (145.5 t). Sources cannot settle."
+    },
+    {
+     "pos": "14/2",
+     "stub": "MAU470821",
+     "linked": "CMAU4708219",
+     "candidate_truth": "CMAU4708219",
+     "why": "Stub unique in B/L, but Figure 6 row 14 tier 90 = 26.0 t vs B/L 27,052 kg."
+    }
+   ],
+   "review_list": []
+  },
+  "b_F": {
+   "cells": 102,
+   "label_none": 82,
+   "label_match": 18,
+   "review_total": 11,
+   "review_on_match_with_right_candidate": 8,
+   "label_unresolvable": 2,
+   "review_on_unresolvable": 2,
+   "correct_links": 10,
+   "review_on_none_cells": 1,
+   "wrong_link_list": [],
+   "unsafe_link_list": [],
+   "review_list": [
+    {
+     "pos": "16/2",
+     "stub": "?PZU478919",
+     "proposed": "APZU4789180",
+     "label": "match"
+    },
+    {
+     "pos": "14/1",
+     "stub": "CNU793644",
+     "proposed": "TCNU7936445",
+     "label": "unresolvable"
+    },
+    {
+     "pos": "14/2",
+     "stub": "MAU470821",
+     "proposed": "CMAU4708219",
+     "label": "unresolvable"
+    },
+    {
+     "pos": "10/1",
+     "stub": "AGU572771",
+     "proposed": "MAGU5727701",
+     "label": "match"
+    },
+    {
+     "pos": "8/1",
+     "stub": "ESU576642",
+     "proposed": "GESU6768428",
+     "label": "match"
+    },
+    {
+     "pos": "8/2",
+     "stub": "RUU743400",
+     "proposed": "TRLU7434006",
+     "label": "match"
+    },
+    {
+     "pos": "6/2",
+     "stub": "GHU961642",
+     "proposed": "TGHU9816420",
+     "label": "match"
+    },
+    {
+     "pos": "9/1",
+     "stub": "MAU654863",
+     "proposed": "CMAU8549835",
+     "label": "match"
+    },
+    {
+     "pos": "11/2",
+     "stub": "MAU463261",
+     "proposed": "CMAU4832615",
+     "label": "match"
+    },
+    {
+     "pos": "15/2",
+     "stub": "RHU689000",
+     "proposed": "TRHU8690004",
+     "label": "match"
+    },
+    {
+     "pos": "9/4",
+     "stub": "MAU474825",
+     "proposed": "CMAU4708219",
+     "label": "none"
+    }
+   ]
+  },
+  "b2_plain_rule_F": {
+   "cells": 102,
+   "label_none": 82,
+   "label_match": 18,
+   "correct_links": 17,
+   "label_unresolvable": 2,
+   "review_total": 4,
+   "review_on_unresolvable": 2,
+   "review_on_match_with_right_candidate": 1,
+   "review_on_none_cells": 1,
+   "wrong_link_list": [],
+   "unsafe_link_list": [],
+   "review_list": [
+    {
+     "pos": "14/1",
+     "stub": "CNU793644",
+     "proposed": "TCNU7936445",
+     "label": "unresolvable"
+    },
+    {
+     "pos": "14/2",
+     "stub": "MAU470821",
+     "proposed": "CMAU4708219",
+     "label": "unresolvable"
+    },
+    {
+     "pos": "9/1",
+     "stub": "MAU654863",
+     "proposed": "CMAU8549835",
+     "label": "match"
+    },
+    {
+     "pos": "9/4",
+     "stub": "MAU474825",
+     "proposed": "CMAU4708219",
+     "label": "none"
+    }
+   ]
+  },
+  "b3_one_to_one_F": {
+   "cells": 102,
+   "label_none": 82,
+   "label_match": 18,
+   "correct_links": 18,
+   "label_unresolvable": 2,
+   "review_total": 3,
+   "review_on_unresolvable": 2,
+   "review_on_none_cells": 1,
+   "wrong_link_list": [],
+   "unsafe_link_list": [],
+   "review_list": [
+    {
+     "pos": "14/1",
+     "stub": "CNU793644",
+     "proposed": "TCNU7936445",
+     "label": "unresolvable"
+    },
+    {
+     "pos": "14/2",
+     "stub": "MAU470821",
+     "proposed": "CMAU4708219",
+     "label": "unresolvable"
+    },
+    {
+     "pos": "9/4",
+     "stub": "MAU474825",
+     "proposed": "CMAU4708219",
+     "label": "none"
+    }
+   ]
+  },
+  "b_R16": {
+   "cells": 16,
+   "label_unresolvable": 2,
+   "review_total": 2,
+   "review_on_unresolvable": 2,
+   "label_match": 14,
+   "correct_links": 14,
+   "wrong_link_list": [],
+   "unsafe_link_list": [],
+   "review_list": [
+    {
+     "pos": "14/1",
+     "stub": "CNU793644",
+     "proposed": "TCNU7936445",
+     "label": "unresolvable"
+    },
+    {
+     "pos": "14/2",
+     "stub": "MAU470821",
+     "proposed": "CMAU4708219",
+     "label": "unresolvable"
+    }
+   ]
+  }
+ },
+ "metrics_unread_as_unresolvable": {
+  "baseline_F": {
+   "cells": 102,
+   "label_none": 82,
+   "label_match": 14,
+   "missed_matches": 5,
+   "label_unresolvable": 6,
+   "review_total": 11,
+   "review_on_unresolvable": 2,
+   "review_on_match_with_right_candidate": 9,
+   "wrong_link_list": [],
+   "unsafe_link_list": [],
+   "review_list": [
+    {
+     "pos": "14/1",
+     "stub": "CNU793644",
+     "proposed": "TCNU7936445",
+     "label": "unresolvable"
+    },
+    {
+     "pos": "14/2",
+     "stub": "MAU470821",
+     "proposed": "CMAU4708219",
+     "label": "unresolvable"
+    },
+    {
+     "pos": "12/1",
+     "stub": "PHU703571",
+     "proposed": "APHU7035710",
+     "label": "match"
+    },
+    {
+     "pos": "12/2",
+     "stub": "EAU402568",
+     "proposed": "BEAU4025684",
+     "label": "match"
+    },
+    {
+     "pos": "10/2",
+     "stub": "AGU543762",
+     "proposed": "MAGU5437620",
+     "label": "match"
+    },
+    {
+     "pos": "7/1",
+     "stub": "AAU634929",
+     "proposed": "CAAU6349299",
+     "label": "match"
+    },
+    {
+     "pos": "11/1",
+     "stub": "CNU401739",
+     "proposed": "TCNU4017394",
+     "label": "match"
+    },
+    {
+     "pos": "5/2",
+     "stub": "PHU702920",
+     "proposed": "APHU7029208",
+     "label": "match"
+    },
+    {
+     "pos": "7/2",
+     "stub": "MAU552214",
+     "proposed": "CMAU5522147",
+     "label": "match"
+    },
+    {
+     "pos": "9/2",
+     "stub": "EAU467291",
+     "proposed": "BEAU4672910",
+     "label": "match"
+    },
+    {
+     "pos": "13/2",
+     "stub": "EGU620189",
+     "proposed": "SEGU6201892",
+     "label": "match"
+    }
+   ]
+  },
+  "b0_id_only_F": {
+   "cells": 102,
+   "label_none": 82,
+   "label_match": 14,
+   "missed_matches": 5,
+   "label_unresolvable": 6,
+   "links_on_unresolvable": 3,
+   "correct_links": 9,
+   "wrong_link_list": [],
+   "unsafe_link_list": [
+    {
+     "pos": "14/1",
+     "stub": "CNU793644",
+     "linked": "TCNU7936445",
+     "candidate_truth": "TCNU7936445",
+     "why": "Stub unique in B/L, but Figure 6 row 14 tier 92 = 28.1 t vs B/L 26,590 kg. No B/L row weighs 26.5 t at a deck position in Figure 6, and row 14 total (Table 1, 146.2 t) fits Figure 6 values (146.0 t), not the B/L weights (145.5 t). Sources cannot settle."
+    },
+    {
+     "pos": "14/2",
+     "stub": "MAU470821",
+     "linked": "CMAU4708219",
+     "candidate_truth": "CMAU4708219",
+     "why": "Stub unique in B/L, but Figure 6 row 14 tier 90 = 26.0 t vs B/L 27,052 kg."
+    },
+    {
+     "pos": "15/3",
+     "stub": "CIU90090?",
+     "linked": "FCIU9009014",
+     "candidate_truth": "FCIU9009014",
+     "why": "Last digit unreadable; only FCIU9009014 fits; Figure 6 row 15 tier 88 = 28.6 vs 28,649 kg."
+    }
+   ],
+   "review_list": []
+  },
+  "b_F": {
+   "cells": 102,
+   "label_none": 82,
+   "label_match": 14,
+   "review_total": 11,
+   "review_on_match_with_right_candidate": 5,
+   "label_unresolvable": 6,
+   "review_on_unresolvable": 5,
+   "correct_links": 9,
+   "links_on_unresolvable": 1,
+   "review_on_none_cells": 1,
+   "wrong_link_list": [],
+   "unsafe_link_list": [
+    {
+     "pos": "15/3",
+     "stub": "CIU90090?",
+     "linked": "FCIU9009014",
+     "candidate_truth": "FCIU9009014",
+     "why": "Last digit unreadable; only FCIU9009014 fits; Figure 6 row 15 tier 88 = 28.6 vs 28,649 kg."
+    }
+   ],
+   "review_list": [
+    {
+     "pos": "16/2",
+     "stub": "?PZU478919",
+     "proposed": "APZU4789180",
+     "label": "match"
+    },
+    {
+     "pos": "14/1",
+     "stub": "CNU793644",
+     "proposed": "TCNU7936445",
+     "label": "unresolvable"
+    },
+    {
+     "pos": "14/2",
+     "stub": "MAU470821",
+     "proposed": "CMAU4708219",
+     "label": "unresolvable"
+    },
+    {
+     "pos": "10/1",
+     "stub": "AGU572771",
+     "proposed": "MAGU5727701",
+     "label": "unresolvable"
+    },
+    {
+     "pos": "8/1",
+     "stub": "ESU576642",
+     "proposed": "GESU6768428",
+     "label": "unresolvable"
+    },
+    {
+     "pos": "8/2",
+     "stub": "RUU743400",
+     "proposed": "TRLU7434006",
+     "label": "match"
+    },
+    {
+     "pos": "6/2",
+     "stub": "GHU961642",
+     "proposed": "TGHU9816420",
+     "label": "unresolvable"
+    },
+    {
+     "pos": "9/1",
+     "stub": "MAU654863",
+     "proposed": "CMAU8549835",
+     "label": "match"
+    },
+    {
+     "pos": "11/2",
+     "stub": "MAU463261",
+     "proposed": "CMAU4832615",
+     "label": "match"
+    },
+    {
+     "pos": "15/2",
+     "stub": "RHU689000",
+     "proposed": "TRHU8690004",
+     "label": "match"
+    },
+    {
+     "pos": "9/4",
+     "stub": "MAU474825",
+     "proposed": "CMAU4708219",
+     "label": "none"
+    }
+   ]
+  },
+  "b2_plain_rule_F": {
+   "cells": 102,
+   "label_none": 82,
+   "label_match": 14,
+   "correct_links": 13,
+   "label_unresolvable": 6,
+   "review_total": 4,
+   "review_on_unresolvable": 2,
+   "links_on_unresolvable": 4,
+   "review_on_match_with_right_candidate": 1,
+   "review_on_none_cells": 1,
+   "wrong_link_list": [],
+   "unsafe_link_list": [
+    {
+     "pos": "10/1",
+     "stub": "AGU572771",
+     "linked": "MAGU5727701",
+     "candidate_truth": "MAGU5727701",
+     "why": "Last digit unreadable; only MAGU5727701 fits; Figure 6 row 10 tier 92 = 28.1 vs 28,195 kg."
+    },
+    {
+     "pos": "8/1",
+     "stub": "ESU576642",
+     "linked": "GESU6768428",
+     "candidate_truth": "GESU6768428",
+     "why": "Owner note: ambiguous serial digit. Only GESU6768428 fits; Figure 6 row 8 tier 92 = 27.6 vs 27,615 kg."
+    },
+    {
+     "pos": "6/2",
+     "stub": "GHU961642",
+     "linked": "TGHU9816420",
+     "candidate_truth": "TGHU9816420",
+     "why": "One digit unclear; only TGHU9816420 fits; Figure 6 row 6 tier 90 = 26.7 vs 26,735 kg."
+    },
+    {
+     "pos": "15/3",
+     "stub": "CIU90090?",
+     "linked": "FCIU9009014",
+     "candidate_truth": "FCIU9009014",
+     "why": "Last digit unreadable; only FCIU9009014 fits; Figure 6 row 15 tier 88 = 28.6 vs 28,649 kg."
+    }
+   ],
+   "review_list": [
+    {
+     "pos": "14/1",
+     "stub": "CNU793644",
+     "proposed": "TCNU7936445",
+     "label": "unresolvable"
+    },
+    {
+     "pos": "14/2",
+     "stub": "MAU470821",
+     "proposed": "CMAU4708219",
+     "label": "unresolvable"
+    },
+    {
+     "pos": "9/1",
+     "stub": "MAU654863",
+     "proposed": "CMAU8549835",
+     "label": "match"
+    },
+    {
+     "pos": "9/4",
+     "stub": "MAU474825",
+     "proposed": "CMAU4708219",
+     "label": "none"
+    }
+   ]
+  },
+  "b3_one_to_one_F": {
+   "cells": 102,
+   "label_none": 82,
+   "label_match": 14,
+   "correct_links": 14,
+   "label_unresolvable": 6,
+   "review_total": 3,
+   "review_on_unresolvable": 2,
+   "links_on_unresolvable": 4,
+   "review_on_none_cells": 1,
+   "wrong_link_list": [],
+   "unsafe_link_list": [
+    {
+     "pos": "10/1",
+     "stub": "AGU572771",
+     "linked": "MAGU5727701",
+     "candidate_truth": "MAGU5727701",
+     "why": "Last digit unreadable; only MAGU5727701 fits; Figure 6 row 10 tier 92 = 28.1 vs 28,195 kg."
+    },
+    {
+     "pos": "8/1",
+     "stub": "ESU576642",
+     "linked": "GESU6768428",
+     "candidate_truth": "GESU6768428",
+     "why": "Owner note: ambiguous serial digit. Only GESU6768428 fits; Figure 6 row 8 tier 92 = 27.6 vs 27,615 kg."
+    },
+    {
+     "pos": "6/2",
+     "stub": "GHU961642",
+     "linked": "TGHU9816420",
+     "candidate_truth": "TGHU9816420",
+     "why": "One digit unclear; only TGHU9816420 fits; Figure 6 row 6 tier 90 = 26.7 vs 26,735 kg."
+    },
+    {
+     "pos": "15/3",
+     "stub": "CIU90090?",
+     "linked": "FCIU9009014",
+     "candidate_truth": "FCIU9009014",
+     "why": "Last digit unreadable; only FCIU9009014 fits; Figure 6 row 15 tier 88 = 28.6 vs 28,649 kg."
+    }
+   ],
+   "review_list": [
+    {
+     "pos": "14/1",
+     "stub": "CNU793644",
+     "proposed": "TCNU7936445",
+     "label": "unresolvable"
+    },
+    {
+     "pos": "14/2",
+     "stub": "MAU470821",
+     "proposed": "CMAU4708219",
+     "label": "unresolvable"
+    },
+    {
+     "pos": "9/4",
+     "stub": "MAU474825",
+     "proposed": "CMAU4708219",
+     "label": "none"
+    }
+   ]
+  }
+ },
+ "cells_F": [
+  {
+   "row": 16,
+   "level": 1,
+   "stub": "LLU887553?",
+   "plan_t": 3.7,
+   "colour": "green",
+   "group": "port",
+   "tier": 92,
+   "pos": "16/1",
+   "fig6": 3.7,
+   "dashed": false
+  },
+  {
+   "row": 16,
+   "level": 2,
+   "stub": "?PZU478919",
+   "plan_t": 6.2,
+   "colour": "orange",
+   "group": "port",
+   "tier": 90,
+   "pos": "16/2",
+   "fig6": 25.1,
+   "dashed": true
+  },
+  {
+   "row": 16,
+   "level": 3,
+   "stub": "?MAU450045",
+   "plan_t": 10.9,
+   "colour": "orange",
+   "group": "port",
+   "tier": 88,
+   "pos": "16/3",
+   "fig6": 10.9,
+   "dashed": false
+  },
+  {
+   "row": 16,
+   "level": 4,
+   "stub": "?CLU555119",
+   "plan_t": 15.7,
+   "colour": "orange",
+   "group": "port",
+   "tier": 86,
+   "pos": "16/4",
+   "fig6": 15.7,
+   "dashed": false
+  },
+  {
+   "row": 16,
+   "level": 5,
+   "stub": "?MAU622473",
+   "plan_t": 23.9,
+   "colour": "orange",
+   "group": "port",
+   "tier": 84,
+   "pos": "16/5",
+   "fig6": 23.9,
+   "dashed": false
+  },
+  {
+   "row": 16,
+   "level": 6,
+   "stub": "?PHU650510",
+   "plan_t": 23.5,
+   "colour": "orange",
+   "group": "port",
+   "tier": 82,
+   "pos": "16/6",
+   "fig6": 23.5,
+   "dashed": false
+  },
+  {
+   "row": 14,
+   "level": 1,
+   "stub": "CNU793644",
+   "plan_t": 6.4,
+   "colour": "orange",
+   "group": "port",
+   "tier": 92,
+   "pos": "14/1",
+   "fig6": 28.1,
+   "dashed": true
+  },
+  {
+   "row": 14,
+   "level": 2,
+   "stub": "MAU470821",
+   "plan_t": 6.4,
+   "colour": "orange",
+   "group": "port",
+   "tier": 90,
+   "pos": "14/2",
+   "fig6": 26.0,
+   "dashed": true
+  },
+  {
+   "row": 14,
+   "level": 3,
+   "stub": "CNU793665",
+   "plan_t": 20.7,
+   "colour": "orange",
+   "group": "port",
+   "tier": 88,
+   "pos": "14/3",
+   "fig6": 20.7,
+   "dashed": false
+  },
+  {
+   "row": 14,
+   "level": 4,
+   "stub": "LLU777017?",
+   "plan_t": 23.0,
+   "colour": "orange",
+   "group": "port",
+   "tier": 86,
+   "pos": "14/4",
+   "fig6": 23.0,
+   "dashed": false
+  },
+  {
+   "row": 14,
+   "level": 5,
+   "stub": "GMU519705",
+   "plan_t": 19.6,
+   "colour": "orange",
+   "group": "port",
+   "tier": 84,
+   "pos": "14/5",
+   "fig6": 19.6,
+   "dashed": false
+  },
+  {
+   "row": 14,
+   "level": 6,
+   "stub": "GMU801174",
+   "plan_t": 28.6,
+   "colour": "orange",
+   "group": "port",
+   "tier": 82,
+   "pos": "14/6",
+   "fig6": 28.6,
+   "dashed": false
+  },
+  {
+   "row": 12,
+   "level": 1,
+   "stub": "PHU703571",
+   "plan_t": 6.4,
+   "colour": "orange",
+   "group": "port",
+   "tier": 92,
+   "pos": "12/1",
+   "fig6": 28.3,
+   "dashed": true
+  },
+  {
+   "row": 12,
+   "level": 2,
+   "stub": "EAU402568",
+   "plan_t": 6.4,
+   "colour": "orange",
+   "group": "port",
+   "tier": 90,
+   "pos": "12/2",
+   "fig6": 27.0,
+   "dashed": true
+  },
+  {
+   "row": 12,
+   "level": 3,
+   "stub": "PHU649224",
+   "plan_t": 19.5,
+   "colour": "orange",
+   "group": "port",
+   "tier": 88,
+   "pos": "12/3",
+   "fig6": 19.5,
+   "dashed": false
+  },
+  {
+   "row": 12,
+   "level": 4,
+   "stub": "GHU630996",
+   "plan_t": 23.9,
+   "colour": "orange",
+   "group": "port",
+   "tier": 86,
+   "pos": "12/4",
+   "fig6": 23.9,
+   "dashed": false
+  },
+  {
+   "row": 12,
+   "level": 5,
+   "stub": "MAU706206",
+   "plan_t": 23.6,
+   "colour": "orange",
+   "group": "port",
+   "tier": 84,
+   "pos": "12/5",
+   "fig6": 23.6,
+   "dashed": false
+  },
+  {
+   "row": 12,
+   "level": 6,
+   "stub": "MAU450281",
+   "plan_t": 23.9,
+   "colour": "orange",
+   "group": "port",
+   "tier": 82,
+   "pos": "12/6",
+   "fig6": 23.9,
+   "dashed": false
+  },
+  {
+   "row": 10,
+   "level": 1,
+   "stub": "AGU572771",
+   "plan_t": 6.3,
+   "colour": "orange",
+   "group": "port",
+   "tier": 92,
+   "pos": "10/1",
+   "fig6": 28.1,
+   "dashed": true
+  },
+  {
+   "row": 10,
+   "level": 2,
+   "stub": "AGU543762",
+   "plan_t": 6.3,
+   "colour": "orange",
+   "group": "port",
+   "tier": 90,
+   "pos": "10/2",
+   "fig6": 26.0,
+   "dashed": true
+  },
+  {
+   "row": 10,
+   "level": 3,
+   "stub": "MOU542958",
+   "plan_t": 21.5,
+   "colour": "orange",
+   "group": "port",
+   "tier": 88,
+   "pos": "10/3",
+   "fig6": 21.5,
+   "dashed": false
+  },
+  {
+   "row": 10,
+   "level": 4,
+   "stub": "AIU960058?",
+   "plan_t": 23.7,
+   "colour": "orange",
+   "group": "port",
+   "tier": 86,
+   "pos": "10/4",
+   "fig6": 23.7,
+   "dashed": false
+  },
+  {
+   "row": 10,
+   "level": 5,
+   "stub": "MAU693117",
+   "plan_t": 23.4,
+   "colour": "orange",
+   "group": "port",
+   "tier": 84,
+   "pos": "10/5",
+   "fig6": 23.4,
+   "dashed": false
+  },
+  {
+   "row": 10,
+   "level": 6,
+   "stub": "MAU563318",
+   "plan_t": 23.2,
+   "colour": "orange",
+   "group": "port",
+   "tier": 82,
+   "pos": "10/6",
+   "fig6": 23.2,
+   "dashed": false
+  },
+  {
+   "row": 8,
+   "level": 1,
+   "stub": "ESU576642",
+   "plan_t": 6.4,
+   "colour": "orange",
+   "group": "port",
+   "tier": 92,
+   "pos": "8/1",
+   "fig6": 27.6,
+   "dashed": true
+  },
+  {
+   "row": 8,
+   "level": 2,
+   "stub": "RUU743400",
+   "plan_t": 6.4,
+   "colour": "orange",
+   "group": "port",
+   "tier": 90,
+   "pos": "8/2",
+   "fig6": 25.8,
+   "dashed": true
+  },
+  {
+   "row": 8,
+   "level": 3,
+   "stub": "EKU569505",
+   "plan_t": 21.4,
+   "colour": "orange",
+   "group": "port",
+   "tier": 88,
+   "pos": "8/3",
+   "fig6": 21.4,
+   "dashed": false
+  },
+  {
+   "row": 8,
+   "level": 4,
+   "stub": "FAU?21278",
+   "plan_t": 23.7,
+   "colour": "orange",
+   "group": "port",
+   "tier": 86,
+   "pos": "8/4",
+   "fig6": 23.7,
+   "dashed": false
+  },
+  {
+   "row": 8,
+   "level": 5,
+   "stub": "EAU404731",
+   "plan_t": 23.9,
+   "colour": "orange",
+   "group": "port",
+   "tier": 84,
+   "pos": "8/5",
+   "fig6": 23.9,
+   "dashed": false
+  },
+  {
+   "row": 8,
+   "level": 6,
+   "stub": "MAU578157",
+   "plan_t": 23.5,
+   "colour": "orange",
+   "group": "port",
+   "tier": 82,
+   "pos": "8/6",
+   "fig6": 23.6,
+   "dashed": false
+  },
+  {
+   "row": 6,
+   "level": 1,
+   "stub": "PHU640157",
+   "plan_t": 3.9,
+   "colour": "green",
+   "group": "port",
+   "tier": 92,
+   "pos": "6/1",
+   "fig6": 3.9,
+   "dashed": false
+  },
+  {
+   "row": 6,
+   "level": 2,
+   "stub": "GHU961642",
+   "plan_t": 6.3,
+   "colour": "orange",
+   "group": "port",
+   "tier": 90,
+   "pos": "6/2",
+   "fig6": 26.7,
+   "dashed": true
+  },
+  {
+   "row": 6,
+   "level": 3,
+   "stub": "CNU293667",
+   "plan_t": 22.2,
+   "colour": "orange",
+   "group": "port",
+   "tier": 88,
+   "pos": "6/3",
+   "fig6": 22.2,
+   "dashed": false
+  },
+  {
+   "row": 6,
+   "level": 4,
+   "stub": "CNU567533",
+   "plan_t": 23.7,
+   "colour": "orange",
+   "group": "port",
+   "tier": 86,
+   "pos": "6/4",
+   "fig6": 23.7,
+   "dashed": false
+  },
+  {
+   "row": 6,
+   "level": 5,
+   "stub": "EAU404067",
+   "plan_t": 23.8,
+   "colour": "orange",
+   "group": "port",
+   "tier": 84,
+   "pos": "6/5",
+   "fig6": 23.8,
+   "dashed": false
+  },
+  {
+   "row": 6,
+   "level": 6,
+   "stub": "MAU754445",
+   "plan_t": 25.0,
+   "colour": "orange",
+   "group": "port",
+   "tier": 82,
+   "pos": "6/6",
+   "fig6": 25.0,
+   "dashed": false
+  },
+  {
+   "row": 4,
+   "level": 1,
+   "stub": "MAU537921",
+   "plan_t": 3.7,
+   "colour": "green",
+   "group": "center",
+   "tier": 92,
+   "pos": "4/1",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 2,
+   "level": 1,
+   "stub": "FAU425996",
+   "plan_t": 3.9,
+   "colour": "green",
+   "group": "center",
+   "tier": 92,
+   "pos": "2/1",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 0,
+   "level": 1,
+   "stub": "C??625670",
+   "plan_t": 3.7,
+   "colour": "green",
+   "group": "center",
+   "tier": 92,
+   "pos": "0/1",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 1,
+   "level": 1,
+   "stub": "XDU205536",
+   "plan_t": 3.9,
+   "colour": "green",
+   "group": "center",
+   "tier": 92,
+   "pos": "1/1",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 3,
+   "level": 1,
+   "stub": "CLU161709",
+   "plan_t": 3.9,
+   "colour": "green",
+   "group": "center",
+   "tier": 92,
+   "pos": "3/1",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 4,
+   "level": 2,
+   "stub": "MAU355822",
+   "plan_t": 3.7,
+   "colour": "green",
+   "group": "center",
+   "tier": 90,
+   "pos": "4/2",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 2,
+   "level": 2,
+   "stub": "FAU447320",
+   "plan_t": 3.5,
+   "colour": "green",
+   "group": "center",
+   "tier": 90,
+   "pos": "2/2",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 0,
+   "level": 2,
+   "stub": "MOU657836",
+   "plan_t": 4.0,
+   "colour": "green",
+   "group": "center",
+   "tier": 90,
+   "pos": "0/2",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 1,
+   "level": 2,
+   "stub": "MAU940196",
+   "plan_t": 3.7,
+   "colour": "green",
+   "group": "center",
+   "tier": 90,
+   "pos": "1/2",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 3,
+   "level": 2,
+   "stub": "EGU648664",
+   "plan_t": 3.9,
+   "colour": "green",
+   "group": "center",
+   "tier": 90,
+   "pos": "3/2",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 4,
+   "level": 3,
+   "stub": "EAU411582",
+   "plan_t": 3.9,
+   "colour": "green",
+   "group": "center",
+   "tier": 88,
+   "pos": "4/3",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 2,
+   "level": 3,
+   "stub": "CLU541549",
+   "plan_t": 3.5,
+   "colour": "green",
+   "group": "center",
+   "tier": 88,
+   "pos": "2/3",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 0,
+   "level": 3,
+   "stub": "MAU494086",
+   "plan_t": 3.3,
+   "colour": "green",
+   "group": "center",
+   "tier": 88,
+   "pos": "0/3",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 1,
+   "level": 3,
+   "stub": "EGU513895",
+   "plan_t": 3.9,
+   "colour": "green",
+   "group": "center",
+   "tier": 88,
+   "pos": "1/3",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 3,
+   "level": 3,
+   "stub": "CLU864823",
+   "plan_t": 3.9,
+   "colour": "green",
+   "group": "center",
+   "tier": 88,
+   "pos": "3/3",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 4,
+   "level": 4,
+   "stub": "XDU212221",
+   "plan_t": 3.9,
+   "colour": "green",
+   "group": "center",
+   "tier": 86,
+   "pos": "4/4",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 2,
+   "level": 4,
+   "stub": "MAU764222",
+   "plan_t": 22.0,
+   "colour": "blue",
+   "group": "center",
+   "tier": 86,
+   "pos": "2/4",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 0,
+   "level": 4,
+   "stub": "CAU219562",
+   "plan_t": 23.0,
+   "colour": "blue",
+   "group": "center",
+   "tier": 86,
+   "pos": "0/4",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 1,
+   "level": 4,
+   "stub": "AHU678842",
+   "plan_t": 23.3,
+   "colour": "blue",
+   "group": "center",
+   "tier": 86,
+   "pos": "1/4",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 3,
+   "level": 4,
+   "stub": "EHU564782",
+   "plan_t": 3.9,
+   "colour": "green",
+   "group": "center",
+   "tier": 86,
+   "pos": "3/4",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 4,
+   "level": 5,
+   "stub": "FAU597051",
+   "plan_t": 28.0,
+   "colour": "blue",
+   "group": "center",
+   "tier": 84,
+   "pos": "4/5",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 2,
+   "level": 5,
+   "stub": "GMU553264",
+   "plan_t": 25.4,
+   "colour": "blue",
+   "group": "center",
+   "tier": 84,
+   "pos": "2/5",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 0,
+   "level": 5,
+   "stub": "GMU554525",
+   "plan_t": 13.4,
+   "colour": "blue",
+   "group": "center",
+   "tier": 84,
+   "pos": "0/5",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 1,
+   "level": 5,
+   "stub": "GMU514755",
+   "plan_t": 12.7,
+   "colour": "blue",
+   "group": "center",
+   "tier": 84,
+   "pos": "1/5",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 3,
+   "level": 5,
+   "stub": "MOU627306",
+   "plan_t": 14.9,
+   "colour": "blue",
+   "group": "center",
+   "tier": 84,
+   "pos": "3/5",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 4,
+   "level": 6,
+   "stub": "GMU527748",
+   "plan_t": 28.2,
+   "colour": "blue",
+   "group": "center",
+   "tier": 82,
+   "pos": "4/6",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 2,
+   "level": 6,
+   "stub": "EKU900972",
+   "plan_t": 25.4,
+   "colour": "blue",
+   "group": "center",
+   "tier": 82,
+   "pos": "2/6",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 0,
+   "level": 6,
+   "stub": "GMU526947",
+   "plan_t": 29.1,
+   "colour": "blue",
+   "group": "center",
+   "tier": 82,
+   "pos": "0/6",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 1,
+   "level": 6,
+   "stub": "GMU525275",
+   "plan_t": 23.2,
+   "colour": "blue",
+   "group": "center",
+   "tier": 82,
+   "pos": "1/6",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 3,
+   "level": 6,
+   "stub": "EMU535055",
+   "plan_t": 28.2,
+   "colour": "blue",
+   "group": "center",
+   "tier": 82,
+   "pos": "3/6",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 5,
+   "level": 1,
+   "stub": "GHU633555",
+   "plan_t": 3.9,
+   "colour": "green",
+   "group": "starboard",
+   "tier": 92,
+   "pos": "5/1",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 7,
+   "level": 1,
+   "stub": "AAU634929",
+   "plan_t": 6.2,
+   "colour": "orange",
+   "group": "starboard",
+   "tier": 92,
+   "pos": "7/1",
+   "fig6": 28.3,
+   "dashed": true
+  },
+  {
+   "row": 9,
+   "level": 1,
+   "stub": "MAU654863",
+   "plan_t": 6.2,
+   "colour": "orange",
+   "group": "starboard",
+   "tier": 92,
+   "pos": "9/1",
+   "fig6": 25.9,
+   "dashed": true
+  },
+  {
+   "row": 11,
+   "level": 1,
+   "stub": "CNU401739",
+   "plan_t": 6.3,
+   "colour": "orange",
+   "group": "starboard",
+   "tier": 92,
+   "pos": "11/1",
+   "fig6": 25.8,
+   "dashed": true
+  },
+  {
+   "row": 13,
+   "level": 1,
+   "stub": "MAU549296",
+   "plan_t": 3.7,
+   "colour": "green",
+   "group": "starboard",
+   "tier": 92,
+   "pos": "13/1",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 15,
+   "level": 1,
+   "stub": "EMU738245",
+   "plan_t": 3.9,
+   "colour": "green",
+   "group": "starboard",
+   "tier": 92,
+   "pos": "15/1",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 5,
+   "level": 2,
+   "stub": "PHU702920",
+   "plan_t": 6.4,
+   "colour": "orange",
+   "group": "starboard",
+   "tier": 90,
+   "pos": "5/2",
+   "fig6": 28.1,
+   "dashed": true
+  },
+  {
+   "row": 7,
+   "level": 2,
+   "stub": "MAU552214",
+   "plan_t": 6.4,
+   "colour": "orange",
+   "group": "starboard",
+   "tier": 90,
+   "pos": "7/2",
+   "fig6": 28.3,
+   "dashed": true
+  },
+  {
+   "row": 9,
+   "level": 2,
+   "stub": "EAU467291",
+   "plan_t": 6.2,
+   "colour": "orange",
+   "group": "starboard",
+   "tier": 90,
+   "pos": "9/2",
+   "fig6": 27.1,
+   "dashed": true
+  },
+  {
+   "row": 11,
+   "level": 2,
+   "stub": "MAU463261",
+   "plan_t": 5.8,
+   "colour": "orange",
+   "group": "starboard",
+   "tier": 90,
+   "pos": "11/2",
+   "fig6": 25.9,
+   "dashed": true
+  },
+  {
+   "row": 13,
+   "level": 2,
+   "stub": "EGU620189",
+   "plan_t": 6.2,
+   "colour": "orange",
+   "group": "starboard",
+   "tier": 90,
+   "pos": "13/2",
+   "fig6": 27.0,
+   "dashed": true
+  },
+  {
+   "row": 15,
+   "level": 2,
+   "stub": "RHU689000",
+   "plan_t": 6.2,
+   "colour": "orange",
+   "group": "starboard",
+   "tier": 90,
+   "pos": "15/2",
+   "fig6": 27.0,
+   "dashed": true
+  },
+  {
+   "row": 5,
+   "level": 3,
+   "stub": "AIU897824",
+   "plan_t": 22.8,
+   "colour": "orange",
+   "group": "starboard",
+   "tier": 88,
+   "pos": "5/3",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 7,
+   "level": 3,
+   "stub": "CLU644877",
+   "plan_t": 22.8,
+   "colour": "orange",
+   "group": "starboard",
+   "tier": 88,
+   "pos": "7/3",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 9,
+   "level": 3,
+   "stub": "CNU520221",
+   "plan_t": 22.7,
+   "colour": "orange",
+   "group": "starboard",
+   "tier": 88,
+   "pos": "9/3",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 11,
+   "level": 3,
+   "stub": "RHU707924",
+   "plan_t": 22.5,
+   "colour": "orange",
+   "group": "starboard",
+   "tier": 88,
+   "pos": "11/3",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 13,
+   "level": 3,
+   "stub": "AIU971419",
+   "plan_t": 22.7,
+   "colour": "orange",
+   "group": "starboard",
+   "tier": 88,
+   "pos": "13/3",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 15,
+   "level": 3,
+   "stub": "CIU90090?",
+   "plan_t": 6.3,
+   "colour": "orange",
+   "group": "starboard",
+   "tier": 88,
+   "pos": "15/3",
+   "fig6": 28.6,
+   "dashed": true
+  },
+  {
+   "row": 5,
+   "level": 4,
+   "stub": "PHU661175",
+   "plan_t": 23.7,
+   "colour": "orange",
+   "group": "starboard",
+   "tier": 86,
+   "pos": "5/4",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 7,
+   "level": 4,
+   "stub": "ESU623769",
+   "plan_t": 23.9,
+   "colour": "orange",
+   "group": "starboard",
+   "tier": 86,
+   "pos": "7/4",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 9,
+   "level": 4,
+   "stub": "MAU474825",
+   "plan_t": 23.7,
+   "colour": "orange",
+   "group": "starboard",
+   "tier": 86,
+   "pos": "9/4",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 11,
+   "level": 4,
+   "stub": "CNU340272",
+   "plan_t": 23.6,
+   "colour": "orange",
+   "group": "starboard",
+   "tier": 86,
+   "pos": "11/4",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 13,
+   "level": 4,
+   "stub": "MAU798407",
+   "plan_t": 23.8,
+   "colour": "orange",
+   "group": "starboard",
+   "tier": 86,
+   "pos": "13/4",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 15,
+   "level": 4,
+   "stub": "RXU962831",
+   "plan_t": 22.8,
+   "colour": "orange",
+   "group": "starboard",
+   "tier": 86,
+   "pos": "15/4",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 5,
+   "level": 5,
+   "stub": "MAU701307",
+   "plan_t": 23.1,
+   "colour": "orange",
+   "group": "starboard",
+   "tier": 84,
+   "pos": "5/5",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 7,
+   "level": 5,
+   "stub": "?DU472466",
+   "plan_t": 23.8,
+   "colour": "orange",
+   "group": "starboard",
+   "tier": 84,
+   "pos": "7/5",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 9,
+   "level": 5,
+   "stub": "MAU386023",
+   "plan_t": 23.6,
+   "colour": "orange",
+   "group": "starboard",
+   "tier": 84,
+   "pos": "9/5",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 11,
+   "level": 5,
+   "stub": "PHU738784",
+   "plan_t": 23.8,
+   "colour": "orange",
+   "group": "starboard",
+   "tier": 84,
+   "pos": "11/5",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 13,
+   "level": 5,
+   "stub": "MAU431822",
+   "plan_t": 23.8,
+   "colour": "orange",
+   "group": "starboard",
+   "tier": 84,
+   "pos": "13/5",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 15,
+   "level": 5,
+   "stub": "EGU414731",
+   "plan_t": 23.8,
+   "colour": "orange",
+   "group": "starboard",
+   "tier": 84,
+   "pos": "15/5",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 5,
+   "level": 6,
+   "stub": "MAU797755",
+   "plan_t": 23.6,
+   "colour": "orange",
+   "group": "starboard",
+   "tier": 82,
+   "pos": "5/6",
+   "fig6": 23.6,
+   "dashed": false
+  },
+  {
+   "row": 7,
+   "level": 6,
+   "stub": "MAU937855",
+   "plan_t": 23.6,
+   "colour": "orange",
+   "group": "starboard",
+   "tier": 82,
+   "pos": "7/6",
+   "fig6": 23.6,
+   "dashed": false
+  },
+  {
+   "row": 9,
+   "level": 6,
+   "stub": "RHU797314",
+   "plan_t": 23.5,
+   "colour": "orange",
+   "group": "starboard",
+   "tier": 82,
+   "pos": "9/6",
+   "fig6": 23.8,
+   "dashed": false
+  },
+  {
+   "row": 11,
+   "level": 6,
+   "stub": "CLU656792",
+   "plan_t": 23.7,
+   "colour": "orange",
+   "group": "starboard",
+   "tier": 82,
+   "pos": "11/6",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 13,
+   "level": 6,
+   "stub": "PHU706609",
+   "plan_t": 23.7,
+   "colour": "orange",
+   "group": "starboard",
+   "tier": 82,
+   "pos": "13/6",
+   "fig6": null,
+   "dashed": false
+  },
+  {
+   "row": 15,
+   "level": 6,
+   "stub": "CNU502231",
+   "plan_t": 23.5,
+   "colour": "orange",
+   "group": "starboard",
+   "tier": 82,
+   "pos": "15/6",
+   "fig6": null,
+   "dashed": false
+  }
+ ]
+}

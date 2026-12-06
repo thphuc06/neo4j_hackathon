@@ -1,0 +1,315 @@
+{
+ "case_id": "ntsb-dca24fm023",
+ "source_id": "ntsb-mir-25-06-final-report",
+ "page": 9,
+ "figure": "Figure 6",
+ "basis": "verified_vgm",
+ "unit": "t",
+ "bay": "42",
+ "plan_source_id": "ntsb-dca24fm023-bay-42-loading-plan",
+ "plan_tiers_from_top": [
+  92,
+  90,
+  88,
+  86,
+  84,
+  82
+ ],
+ "note": "Hand transcription of NTSB MIR-25-06 Figure 6 (actual verified gross mass by deck slot, metric tonnes to one decimal). Port rows 16 to 06 print a value in every cell; starboard rows print values only in the dashed cells and three bottom cells. Plan level 1 from the top is deck tier 92.",
+ "slots": [
+  {
+   "row": 16,
+   "tier": 92,
+   "raw_amount": "3.7",
+   "outlined": false
+  },
+  {
+   "row": 14,
+   "tier": 92,
+   "raw_amount": "28.1",
+   "outlined": true
+  },
+  {
+   "row": 12,
+   "tier": 92,
+   "raw_amount": "28.3",
+   "outlined": true
+  },
+  {
+   "row": 11,
+   "tier": 92,
+   "raw_amount": "25.8",
+   "outlined": true
+  },
+  {
+   "row": 10,
+   "tier": 92,
+   "raw_amount": "28.1",
+   "outlined": true
+  },
+  {
+   "row": 9,
+   "tier": 92,
+   "raw_amount": "25.9",
+   "outlined": true
+  },
+  {
+   "row": 8,
+   "tier": 92,
+   "raw_amount": "27.6",
+   "outlined": true
+  },
+  {
+   "row": 7,
+   "tier": 92,
+   "raw_amount": "28.3",
+   "outlined": true
+  },
+  {
+   "row": 6,
+   "tier": 92,
+   "raw_amount": "3.9",
+   "outlined": false
+  },
+  {
+   "row": 16,
+   "tier": 90,
+   "raw_amount": "25.1",
+   "outlined": true
+  },
+  {
+   "row": 15,
+   "tier": 90,
+   "raw_amount": "27.0",
+   "outlined": true
+  },
+  {
+   "row": 14,
+   "tier": 90,
+   "raw_amount": "26.0",
+   "outlined": true
+  },
+  {
+   "row": 13,
+   "tier": 90,
+   "raw_amount": "27.0",
+   "outlined": true
+  },
+  {
+   "row": 12,
+   "tier": 90,
+   "raw_amount": "27.0",
+   "outlined": true
+  },
+  {
+   "row": 11,
+   "tier": 90,
+   "raw_amount": "25.9",
+   "outlined": true
+  },
+  {
+   "row": 10,
+   "tier": 90,
+   "raw_amount": "26.0",
+   "outlined": true
+  },
+  {
+   "row": 9,
+   "tier": 90,
+   "raw_amount": "27.1",
+   "outlined": true
+  },
+  {
+   "row": 8,
+   "tier": 90,
+   "raw_amount": "25.8",
+   "outlined": true
+  },
+  {
+   "row": 7,
+   "tier": 90,
+   "raw_amount": "28.3",
+   "outlined": true
+  },
+  {
+   "row": 6,
+   "tier": 90,
+   "raw_amount": "26.7",
+   "outlined": true
+  },
+  {
+   "row": 5,
+   "tier": 90,
+   "raw_amount": "28.1",
+   "outlined": true
+  },
+  {
+   "row": 16,
+   "tier": 88,
+   "raw_amount": "10.9",
+   "outlined": false
+  },
+  {
+   "row": 15,
+   "tier": 88,
+   "raw_amount": "28.6",
+   "outlined": true
+  },
+  {
+   "row": 14,
+   "tier": 88,
+   "raw_amount": "20.7",
+   "outlined": false
+  },
+  {
+   "row": 12,
+   "tier": 88,
+   "raw_amount": "19.5",
+   "outlined": false
+  },
+  {
+   "row": 10,
+   "tier": 88,
+   "raw_amount": "21.5",
+   "outlined": false
+  },
+  {
+   "row": 8,
+   "tier": 88,
+   "raw_amount": "21.4",
+   "outlined": false
+  },
+  {
+   "row": 6,
+   "tier": 88,
+   "raw_amount": "22.2",
+   "outlined": false
+  },
+  {
+   "row": 16,
+   "tier": 86,
+   "raw_amount": "15.7",
+   "outlined": false
+  },
+  {
+   "row": 14,
+   "tier": 86,
+   "raw_amount": "23.0",
+   "outlined": false
+  },
+  {
+   "row": 12,
+   "tier": 86,
+   "raw_amount": "23.9",
+   "outlined": false
+  },
+  {
+   "row": 10,
+   "tier": 86,
+   "raw_amount": "23.7",
+   "outlined": false
+  },
+  {
+   "row": 8,
+   "tier": 86,
+   "raw_amount": "23.7",
+   "outlined": false
+  },
+  {
+   "row": 6,
+   "tier": 86,
+   "raw_amount": "23.7",
+   "outlined": false
+  },
+  {
+   "row": 16,
+   "tier": 84,
+   "raw_amount": "23.9",
+   "outlined": false
+  },
+  {
+   "row": 14,
+   "tier": 84,
+   "raw_amount": "19.6",
+   "outlined": false
+  },
+  {
+   "row": 12,
+   "tier": 84,
+   "raw_amount": "23.6",
+   "outlined": false
+  },
+  {
+   "row": 10,
+   "tier": 84,
+   "raw_amount": "23.4",
+   "outlined": false
+  },
+  {
+   "row": 8,
+   "tier": 84,
+   "raw_amount": "23.9",
+   "outlined": false
+  },
+  {
+   "row": 6,
+   "tier": 84,
+   "raw_amount": "23.8",
+   "outlined": false
+  },
+  {
+   "row": 16,
+   "tier": 82,
+   "raw_amount": "23.5",
+   "outlined": false
+  },
+  {
+   "row": 14,
+   "tier": 82,
+   "raw_amount": "28.6",
+   "outlined": false
+  },
+  {
+   "row": 12,
+   "tier": 82,
+   "raw_amount": "23.9",
+   "outlined": false
+  },
+  {
+   "row": 10,
+   "tier": 82,
+   "raw_amount": "23.2",
+   "outlined": false
+  },
+  {
+   "row": 9,
+   "tier": 82,
+   "raw_amount": "23.8",
+   "outlined": false
+  },
+  {
+   "row": 8,
+   "tier": 82,
+   "raw_amount": "23.6",
+   "outlined": false
+  },
+  {
+   "row": 7,
+   "tier": 82,
+   "raw_amount": "23.6",
+   "outlined": false
+  },
+  {
+   "row": 6,
+   "tier": 82,
+   "raw_amount": "25.0",
+   "outlined": false
+  },
+  {
+   "row": 5,
+   "tier": 82,
+   "raw_amount": "23.6",
+   "outlined": false
+  }
+ ]
+}

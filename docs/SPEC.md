@@ -105,7 +105,11 @@ Not used, and why: Neo4j NVL (licence restricts it to Neo4j's commercial product
 
 ### 6.1 Source and licence
 
-All data is **synthetic**, produced by `shipset/generate.py` from a fixed seed (42). Company names, people, vessels, booking numbers and addresses are invented. Port names and codes are real public reference facts. No real document, template or record from any company is used. Fixtures are released under the repo's MIT licence.
+The change-demo fixtures are **synthetic**, produced by `shipset/generate.py` from seed 42. Their
+company names, people, vessels, booking numbers and addresses are invented. Port names and codes
+are public reference facts. The fixtures are released under the repo's MIT licence. The
+[real-document workspace](real-document-ingestion.md) uses public and reviewed uploaded evidence
+in a separate local Relate store.
 
 ### 6.2 Document types
 

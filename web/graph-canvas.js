@@ -1,10 +1,12 @@
 import { documentName, fieldName } from './lineage.js';
+import { placeGraphTargets, startGraphMotion } from './graph-motion.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const DETAIL = new Set(['Value', 'Line']);
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 const MIN_SCALE = .14;
 const MAX_SCALE = 5;
+const WEIGHT_LABELS = { gross_cargo_weight: 'Cargo', planned_vgm: 'Planned VGM', verified_vgm: 'Verified VGM' };
 const squareDistance = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
 const motionOK = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -20,18 +22,37 @@ function label(node) {
   if (node.label === 'Value') return fieldName(props.field);
   if (node.label === 'Line') return `Line ${props.no}`;
   if (node.label === 'Finding') return `${props.check} · ${fieldName(node.key.split('/').at(-1).split('@')[0])}`;
+  if (node.label === 'EvidenceCase') return props.vessel ? `Case · ${props.vessel}` : props.bill_of_lading || props.title;
+  if (node.label === 'EvidenceBay') return `Bay ${props.number}`;
+  if (node.label === 'WeightObservation') return props.container_id || 'Weight record';
+  if (node.label === 'SealObservation') return props.seal_no;
+  if (node.label === 'AggregateObservation') return props.label || 'Published figure';
+  if (node.label === 'SlotObservation') return `Slot ${props.slot}`;
+  if (node.label === 'Decision') return `${{ confirmed: 'Linked', proposed: 'Review', rejected: 'Rejected' }[props.status] || 'Decision'} #${props.seq}`;
   return props.name || props.number || node.key;
 }
 
 function subtitle(node) {
   if (node.label === 'Value') return String(node.props.raw);
   if (node.label === 'Line') return node.props.description ?? '';
+  if (node.label === 'WeightObservation') {
+    const basis = WEIGHT_LABELS[node.props.basis] || 'Weight';
+    const amount = Number.isFinite(node.props.kg) ? `${node.props.kg.toLocaleString('en')} kg`
+      : `${node.props.raw_amount} ${node.props.unit}`;
+    return `${basis} · ${amount}`;
+  }
+  if (node.label === 'AggregateObservation') return `${node.props.value} ${node.props.unit || ''}`.trim();
+  if (node.label === 'SlotObservation') return `Figure 6 · ${node.props.raw_amount} ${node.props.unit}`;
+  if (node.label === 'Decision') return String(node.props.method || '').replace('rule:two-channel-v1', 'rule · ID + weight').replace(/^llm:claude-(.+)\+verify$/, '$1 + verifier').replace('human:reviewer', 'reviewer');
   return '';
 }
 
 function dimensions(node) {
   if (node.label === 'Shipment') return { width: 98, height: 36 };
   if (DETAIL.has(node.label)) return { width: 122, height: 41 };
+  if (node.label === 'EvidenceCase') return { width: 184, height: 38 };
+  if (node.label === 'EvidenceDocument') return { width: 152, height: 30 };
+  if (['WeightObservation', 'AggregateObservation', 'SlotObservation', 'Decision'].includes(node.label)) return { width: 146, height: 37 };
   return { width: Math.max(68, Math.min(144, label(node).length * 6.1 + 20)), height: 28 };
 }
 
@@ -98,7 +119,8 @@ function overviewPositions(nodes, incident, parent) {
   return positions;
 }
 
-export function createGraphCanvas({ root, info, zoomIn, zoomOut, fitButton, onNavigate }) {
+export function createGraphCanvas({ root, info, zoomIn, zoomOut, fitButton, onNavigate, onClear,
+  onDragStart, layout, draggable = false }) {
   const world = svg('g');
   const links = svg('g', { class: 'network-links' });
   const blocks = svg('g', { class: 'network-blocks' });
@@ -121,6 +143,14 @@ export function createGraphCanvas({ root, info, zoomIn, zoomOut, fitButton, onNa
   let drag = null;
   let dragged = false;
   let fitted = false;
+  const adjusted = new Map();
+  const traceAdjustments = new Map();
+  let motion = null;
+  let motionFrame = 0;
+
+  root.classList.toggle('can-move-nodes', draggable);
+
+  const offsets = () => state.trace ? traceAdjustments : adjusted;
 
   function parent(key) {
     const parts = key.split('/');
@@ -140,6 +170,12 @@ export function createGraphCanvas({ root, info, zoomIn, zoomOut, fitButton, onNa
       neighbors.add(other);
       const doc = parent(other);
       if (doc) neighbors.add(doc);
+      const source = data.nodes.get(other)?.props.document_key;
+      if (!state.relation && source && data.nodes.has(source)) neighbors.add(source);
+    }
+    if (!state.relation) for (const pair of state.comparisons ?? []) {
+      if (pair.a === key) neighbors.add(pair.b);
+      if (pair.b === key) neighbors.add(pair.a);
     }
     if (!state.relation && data.nodes.get(key)?.label === 'Document') {
       for (const child of data.incident.get(key) ?? []) {
@@ -154,6 +190,9 @@ export function createGraphCanvas({ root, info, zoomIn, zoomOut, fitButton, onNa
   }
 
   function load(next) {
+    stopNodeMotion({ finish: true });
+    for (const key of adjusted.keys()) if (!next.nodes.has(key)) adjusted.delete(key);
+    traceAdjustments.clear();
     data = next;
     relationNeighbors = new Map();
     for (const { type, from, to } of data.edges) {
@@ -168,7 +207,7 @@ export function createGraphCanvas({ root, info, zoomIn, zoomOut, fitButton, onNa
     cluster = new Set();
     signature = '';
     fitted = false;
-    base = overviewPositions(data.nodes, data.incident, parent);
+    base = layout ? layout(data, dimensions) : overviewPositions(data.nodes, data.incident, parent);
     effects.replaceChildren();
     info.hidden = true;
   }
@@ -205,7 +244,11 @@ export function createGraphCanvas({ root, info, zoomIn, zoomOut, fitButton, onNa
       const ancestor = parent(key);
       if (ancestor) visible.add(ancestor);
     }
-    const nextSignature = JSON.stringify([state.filter, state.relation, [...visible], state.view?.edges, focused]);
+    if (state.trace) for (const key of visible) {
+      if (!state.trace.has(key)) visible.delete(key);
+    }
+    const nextSignature = JSON.stringify([state.filter, state.relation, [...visible], state.view?.edges, state.comparisons,
+      focused, state.trace ? [...state.trace] : null]);
     if (nextSignature !== signature) {
       signature = nextSignature;
       rebuild(visible, selected);
@@ -219,25 +262,29 @@ export function createGraphCanvas({ root, info, zoomIn, zoomOut, fitButton, onNa
   }
 
   function rebuild(visible, selected) {
-    positions = new Map([...base].filter(([key]) => visible.has(key)));
+    stopNodeMotion({ finish: true });
+    const saved = offsets();
+    positions = new Map([...base].filter(([key]) => visible.has(key))
+      .map(([key, point]) => [key, { ...point, ...state.trace?.get(key), ...saved.get(key) }]));
     for (const key of visible) {
       const node = data.nodes.get(key);
       if (positions.has(key) || !node) continue;
       const anchor = base.get(parent(key));
-      place(positions, key, node, anchor ?? { x: 0, y: 0 });
+      place(positions, key, node, saved.get(key) ?? anchor ?? { x: 0, y: 0 });
     }
     shown = new Map();
     const nodes = document.createDocumentFragment();
     for (const [key, point] of positions) {
       const node = data.nodes.get(key);
+      const secondary = subtitle(node);
+      const description = [label(node), secondary, draggable ? '' : key].filter(Boolean).join(' · ');
       const item = svg('g', {
         class: 'graph-node', 'data-key': key, 'data-label': node.label,
-        'data-role': node.props.role ?? '', role: 'button', tabindex: 0,
-        'aria-label': `${label(node)}, ${key}`, transform: `translate(${point.x} ${point.y})`,
+        'data-role': node.props.role ?? '', 'data-basis': node.props.basis ?? '', 'data-status': node.props.status ?? '', role: 'button', tabindex: 0,
+        'aria-label': description, transform: `translate(${point.x} ${point.y})`,
       });
       const title = svg('title');
-      const secondary = subtitle(node);
-      title.textContent = [label(node), secondary, key].filter(Boolean).join(' · ');
+      title.textContent = description;
       const text = svg('text', { y: secondary ? -4 : 4 });
       text.textContent = truncate(label(node), Math.floor((point.width - 10) / 6.2));
       item.append(title, svg('rect', { x: -point.width / 2, y: -point.height / 2, width: point.width, height: point.height, rx: 5 }), text);
@@ -248,9 +295,9 @@ export function createGraphCanvas({ root, info, zoomIn, zoomOut, fitButton, onNa
       }
       item.append(svg('text', { x: -point.width / 2 + 11, y: -point.height / 2 + 12,
         class: 'graph-node-hop', visibility: 'hidden' }));
-      item.addEventListener('pointerenter', () => { hovered = key; paint(); });
+      item.addEventListener('pointerenter', () => { if (!motion) { hovered = key; paint(); } });
       item.addEventListener('pointerleave', () => { if (hovered === key) { hovered = null; paint(); } });
-      item.addEventListener('click', () => { if (!dragged) onNavigate(key); });
+      if (!draggable) item.addEventListener('click', () => { if (!dragged) onNavigate(key); });
       item.addEventListener('keydown', event => {
         if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onNavigate(key); }
       });
@@ -273,17 +320,22 @@ export function createGraphCanvas({ root, info, zoomIn, zoomOut, fitButton, onNa
       displayed.delete(`${type}|${edge.b}|${edge.a}`);
       displayed.set(`${type}|${edge.a}|${edge.b}`, { ...edge, type });
     }
+    for (const edge of state.comparisons ?? []) {
+      if (state.relation || !positions.has(edge.a) || !positions.has(edge.b)) continue;
+      displayed.set(`comparison|${edge.a}|${edge.b}`, { ...edge, type: 'EVIDENCE_COMPARISON' });
+    }
     drawnEdges = [...displayed.values()].map(edge => {
       const a = positions.get(edge.a), b = positions.get(edge.b);
       const line = svg('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, class: 'graph-edge',
         'data-relation': edge.type, 'data-tone': edge.tone ?? '' });
-      const comparison = edge.type === 'DERIVED_FROM' && compareValues(data.nodes.get(edge.a), data.nodes.get(edge.b));
+      const comparison = edge.caption || (edge.type === 'DERIVED_FROM' && compareValues(data.nodes.get(edge.a), data.nodes.get(edge.b)));
       let badge = null;
       if (comparison) {
         const title = svg('title');
         title.textContent = comparison.text;
         line.append(title);
-        badge = svg('text', { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - 4, class: 'graph-link-label', visibility: 'hidden' });
+        badge = svg('text', { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - 4, class: 'graph-link-label',
+          'data-tone': edge.tone ?? '', visibility: 'hidden' });
         badge.textContent = comparison.mark;
       }
       return { ...edge, line, badge };
@@ -295,7 +347,9 @@ export function createGraphCanvas({ root, info, zoomIn, zoomOut, fitButton, onNa
     const cited = new Set(state.keys ?? []);
     const contextual = new Set([...(state.view?.rows ?? []), ...cluster]);
     const pointer = hovered ? adjacent(hovered) : new Set();
-    const lit = new Set([...cited, ...contextual, ...pointer]);
+    const selected = new Set([...cited, ...contextual]);
+    const lit = motion ? new Set(motion.points.keys())
+      : draggable && selected.size ? selected : new Set([...selected, ...pointer]);
     for (const key of lit) {
       const ancestor = parent(key);
       if (ancestor) lit.add(ancestor);
@@ -304,7 +358,9 @@ export function createGraphCanvas({ root, info, zoomIn, zoomOut, fitButton, onNa
       item.classList.toggle('is-muted', lit.size > 0 && !lit.has(key));
       item.classList.toggle('is-cited', cited.has(key));
       item.classList.toggle('is-focused', focused === key || state.lift === key);
+      if (draggable) item.setAttribute('aria-pressed', String(focused === key));
       item.classList.toggle('is-neighbor', cluster.has(key) || pointer.has(key));
+      item.classList.toggle('is-grabbed', motion?.key === key && !motion.released);
       item.dataset.tone = state.view?.warn.has(key) ? 'preview' : state.view?.bad.has(key) ? 'bad'
         : state.view?.ok.has(key) ? 'ok' : '';
       item.classList.toggle('is-stale', state.view?.swap.has(key) ?? false);
@@ -317,7 +373,7 @@ export function createGraphCanvas({ root, info, zoomIn, zoomOut, fitButton, onNa
       const both = lit.has(a) && lit.has(b);
       line.classList.toggle('is-muted', lit.size > 0 && !both);
       line.classList.toggle('is-lit', both);
-      badge?.setAttribute('visibility', both && lit.size < 25 ? 'visible' : 'hidden');
+      badge?.setAttribute('visibility', state.trace || (both && lit.size < 25) ? 'visible' : 'hidden');
     }
   }
 
@@ -361,7 +417,7 @@ export function createGraphCanvas({ root, info, zoomIn, zoomOut, fitButton, onNa
     move({ x: width / 2 - (left + right) / 2 * k, y: height / 2 - (top + bottom) / 2 * k, k }, animated);
   }
 
-  function visit(key) {
+  function visit(key, { zoom = true } = {}) {
     const node = data.nodes.get(key);
     if (!node) return;
     focused = key;
@@ -372,18 +428,18 @@ export function createGraphCanvas({ root, info, zoomIn, zoomOut, fitButton, onNa
     if (!center) return;
     const neighbors = [...cluster].filter(key => positions.has(key))
       .sort((a, b) => squareDistance(positions.get(a), center) - squareDistance(positions.get(b), center));
-    fit(neighbors.filter(key => squareDistance(positions.get(key), center) < 275 ** 2).slice(0, 18), true);
+    if (zoom) fit(neighbors.filter(key => squareDistance(positions.get(key), center) < 275 ** 2).slice(0, 18), true);
     const kind = node.label === 'Document' ? documentName(node.props.type) : label(node);
     info.textContent = [kind, subtitle(node), `${cluster.size - 1} related nodes`].filter(Boolean).join(' · ');
     info.hidden = false;
   }
 
-  function clearFocus() {
-    if (!focused) return;
+  function clearFocus({ preserveCamera = false } = {}) {
+    const hadFocus = Boolean(focused);
     focused = hovered = null;
     cluster = new Set();
     info.hidden = true;
-    fitted = false;
+    if (hadFocus && !preserveCamera) fitted = false;
   }
 
   function zoom(factor, x, y) {
@@ -397,29 +453,136 @@ export function createGraphCanvas({ root, info, zoomIn, zoomOut, fitButton, onNa
     zoom(factor, width / 2, height / 2);
   }
 
+  function stopNodeMotion({ finish = false } = {}) {
+    cancelAnimationFrame(motionFrame);
+    motionFrame = 0;
+    if (finish && motion?.released) {
+      if (motion.dirty) placeGraphTargets(motion);
+      for (const [id, target] of motion.targets) setCardPosition(id, target.x, target.y, motion.saved);
+      moveAttachedEdges(motion.points);
+    }
+    if (motion) shown.get(motion.key)?.classList.remove('is-grabbed');
+    motion = null;
+    root.classList.remove('is-settling');
+  }
+
+  function startNodeMotion(key) {
+    stopNodeMotion({ finish: true });
+    clearFocus({ preserveCamera: true });
+    onDragStart?.();
+    state = { ...state, keys: [] };
+    motion = { ...startGraphMotion(key, positions, drawnEdges), saved: offsets(),
+      last: performance.now(), animated: motionOK() };
+    blocks.append(shown.get(key));
+    paint();
+  }
+
+  function updateNodeMotion(now) {
+    motionFrame = 0;
+    if (!motion) return;
+    if (motion.dirty) {
+      placeGraphTargets(motion);
+      motion.dirty = false;
+    }
+    const { points, key, targets, released, animated, saved } = motion;
+    const dt = Math.min(Math.max(now - motion.last, 1), 48);
+    motion.last = now;
+    let settled = true;
+    for (const [id, start] of points) {
+      const point = positions.get(id);
+      const { x: targetX, y: targetY } = targets.get(id);
+      const moving = Math.hypot(targetX - point.x, targetY - point.y) > .18;
+      const fraction = (id === key && !released) || !moving || !animated ? 1 : 1 - Math.exp(-dt / start.damping);
+      setCardPosition(id, point.x + (targetX - point.x) * fraction, point.y + (targetY - point.y) * fraction, saved);
+      if (fraction < 1) settled = false;
+    }
+    moveAttachedEdges(points);
+    if (released && settled) { stopNodeMotion(); paint(); }
+    else if (!settled) queueNodeMotion();
+  }
+
+  function setCardPosition(key, x, y, saved) {
+    Object.assign(positions.get(key), { x, y });
+    saved.set(key, { x, y });
+    shown.get(key).setAttribute('transform', `translate(${x} ${y})`);
+  }
+
+  function moveAttachedEdges(points) {
+    for (const edge of drawnEdges) {
+      if (!points.has(edge.a) && !points.has(edge.b)) continue;
+      const a = positions.get(edge.a), b = positions.get(edge.b);
+      for (const [attr, value] of Object.entries({ x1: a.x, y1: a.y, x2: b.x, y2: b.y })) edge.line.setAttribute(attr, value);
+      edge.badge?.setAttribute('x', (a.x + b.x) / 2);
+      edge.badge?.setAttribute('y', (a.y + b.y) / 2 - 4);
+    }
+  }
+
+  function queueNodeMotion() {
+    if (!motionFrame) motionFrame = requestAnimationFrame(updateNodeMotion);
+  }
+
+  function pointerPosition(event, element) {
+    return new DOMPoint(event.clientX, event.clientY).matrixTransform(element.getScreenCTM().inverse());
+  }
+
   root.addEventListener('wheel', event => {
     event.preventDefault();
+    if (drag?.key && dragged) return;
     const bounds = root.getBoundingClientRect();
     zoom(Math.exp(-event.deltaY * .0014), event.clientX - bounds.left, event.clientY - bounds.top);
   }, { passive: false });
   root.addEventListener('pointerdown', event => {
-    if (event.button !== 0) return;
+    if (event.button !== 0 || drag) return;
     cancelAnimationFrame(animation);
+    if (!motion?.released) stopNodeMotion();
     dragged = false;
-    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, before: camera };
+    const key = draggable ? event.target.closest?.('.graph-node')?.dataset.key : null;
+    drag = { id: event.pointerId, key, x: event.clientX, y: event.clientY, before: camera,
+      origin: key ? pointerPosition(event, world) : null };
+    if (draggable) root.setPointerCapture(event.pointerId);
   });
   root.addEventListener('pointermove', event => {
     if (!drag || drag.id !== event.pointerId) return;
     const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
     if (!dragged && Math.hypot(dx, dy) < 5) return;
-    if (!dragged) root.setPointerCapture(event.pointerId);
+    if (!dragged) {
+      if (!draggable) root.setPointerCapture(event.pointerId);
+      if (drag.key) startNodeMotion(drag.key);
+    }
     dragged = true;
     root.classList.add('is-dragging');
-    transform({ ...drag.before, x: drag.before.x + dx, y: drag.before.y + dy });
+    if (drag.key && motion && !motion.released) {
+      const pointer = pointerPosition(event, world);
+      motion.x = pointer.x - drag.origin.x;
+      motion.y = pointer.y - drag.origin.y;
+      motion.dirty = true;
+      queueNodeMotion();
+    } else if (!drag.key) transform({ ...drag.before, x: drag.before.x + dx, y: drag.before.y + dy });
   });
-  const release = () => { drag = null; root.classList.remove('is-dragging'); };
+  const release = event => {
+    if (event.pointerId !== drag?.id) return;
+    const key = drag.key;
+    drag = null;
+    root.classList.remove('is-dragging');
+    if (draggable && !dragged && event.type === 'pointerup') {
+      if (key) onNavigate(key);
+      else onClear?.();
+    }
+    if (!motion || !key || !dragged) return;
+    motion.released = true;
+    motion.dirty = true;
+    root.classList.add('is-settling');
+    paint();
+    queueNodeMotion();
+  };
   root.addEventListener('pointerup', release);
   root.addEventListener('pointercancel', release);
+  root.addEventListener('lostpointercapture', release);
+  root.addEventListener('pointerleave', event => {
+    hovered = null;
+    if (!draggable && !dragged) release(event);
+    paint();
+  });
   zoomIn.addEventListener('click', () => zoomCenter(1.27));
   zoomOut.addEventListener('click', () => zoomCenter(1 / 1.27));
   fitButton.addEventListener('click', () => { clearFocus(); fitted = true; draw(); fit([], true); });
@@ -455,5 +618,8 @@ export function createGraphCanvas({ root, info, zoomIn, zoomOut, fitButton, onNa
   }
 
   return { load, draw, visit, clearFocus, fitKeys: keys => fit(keys, true),
-    resetCamera: () => { fitted = false; }, pulse, comet, callout };
+    resetCamera: () => { fitted = false; },
+    resetLayout: () => { stopNodeMotion(); offsets().clear(); signature = ''; clearFocus(); fitted = false; draw(); },
+    resetTrace: () => traceAdjustments.clear(),
+    pulse, comet, callout };
 }

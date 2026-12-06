@@ -181,3 +181,14 @@ Details worth keeping:
   the reader (`AskEngine.restart_reader()`) before it replaces `data/store`.
 - One `relate serve` child per engine; `close()` and process exit stop it (checked with
   `tasklist` after a live run).
+
+## 2026-12-06 Link decisions (two-channel resolution)
+
+- `MERGE (c:Container {key: K, number: N, valid_check: true})` on a node that already exists with
+  only `key` and `number` creates a second node with the same key. Always `MERGE` on `key` alone
+  and `SET` the rest (found by `research/experiments/decision_graph_demo.py`).
+- `WHERE NOT (d)<-[:SUPERSEDES]-()` selects the current decision of each chain; `OPTIONAL MATCH
+  (newer:Decision)-[:SUPERSEDES]->(d) RETURN newer.key` gives the same answer per row and is what
+  `shipset.resolution` reads.
+- `MERGE (d)-[r:SUPPORTED_BY]->(w) SET r.role = ...` keeps one edge per pair on reload;
+  loading the public case twice leaves 16 decisions, not 32.

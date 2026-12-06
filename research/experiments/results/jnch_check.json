@@ -1,0 +1,104 @@
+{
+ "containers": {
+  "DFSU7485925": {
+   "iso6346_valid": true,
+   "declared": [
+    "OOLJVC6382"
+   ],
+   "observed": {
+    "OOLJVC6182": [
+     "gate-in-email",
+     "terminal-incident-report",
+     "terminal-follow-up"
+    ]
+   },
+   "status": "observed_differs_from_declared_corroborated"
+  },
+  "OOCU8650488": {
+   "iso6346_valid": true,
+   "declared": [
+    "OOLJVC6383"
+   ],
+   "observed": {
+    "OOLJVC6183": [
+     "terminal-incident-report"
+    ],
+    "OOLJVC6383": [
+     "terminal-follow-up"
+    ]
+   },
+   "status": "observed_sources_conflict"
+  }
+ },
+ "seal_pairs": [
+  {
+   "a": "OOLJVC6182",
+   "b": "OOLJVC6183",
+   "hamming": 1,
+   "similarity_ratio": 0.9
+  },
+  {
+   "a": "OOLJVC6182",
+   "b": "OOLJVC6382",
+   "hamming": 1,
+   "similarity_ratio": 0.9
+  },
+  {
+   "a": "OOLJVC6182",
+   "b": "OOLJVC6383",
+   "hamming": 2,
+   "similarity_ratio": 0.8
+  },
+  {
+   "a": "OOLJVC6183",
+   "b": "OOLJVC6382",
+   "hamming": 2,
+   "similarity_ratio": 0.8
+  },
+  {
+   "a": "OOLJVC6183",
+   "b": "OOLJVC6383",
+   "hamming": 1,
+   "similarity_ratio": 0.9
+  },
+  {
+   "a": "OOLJVC6382",
+   "b": "OOLJVC6383",
+   "hamming": 1,
+   "similarity_ratio": 0.9
+  }
+ ],
+ "fuzzy_threshold_0.9_would_merge": [
+  {
+   "a": "OOLJVC6182",
+   "b": "OOLJVC6183",
+   "hamming": 1,
+   "similarity_ratio": 0.9
+  },
+  {
+   "a": "OOLJVC6182",
+   "b": "OOLJVC6382",
+   "hamming": 1,
+   "similarity_ratio": 0.9
+  },
+  {
+   "a": "OOLJVC6183",
+   "b": "OOLJVC6383",
+   "hamming": 1,
+   "similarity_ratio": 0.9
+  },
+  {
+   "a": "OOLJVC6382",
+   "b": "OOLJVC6383",
+   "hamming": 1,
+   "similarity_ratio": 0.9
+  }
+ ],
+ "weight_basis_note": {
+  "bl_gross_per_container_kg": 26532,
+  "bl_total_gross_kg": 53064,
+  "terminal_follow_up_cont_wt_kg": 30820,
+  "difference_kg": 4288,
+  "reading": "The B/L gross weight and the terminal container weight are different quantities (cargo gross vs weighed container). The difference is not a discrepancy until the basis of each figure is known."
+ }
+}

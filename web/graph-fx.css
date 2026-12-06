@@ -11,12 +11,16 @@
 .graph-edge[data-tone="preview"] { stroke: var(--amber); stroke-dasharray: 4 3; }
 .graph-edge[data-tone="bad"] { stroke: var(--red); }
 .graph-edge[data-tone="ok"] { stroke: var(--green); }
+.graph-edge[data-relation="EVIDENCE_COMPARISON"] { stroke-width: 2; stroke-dasharray: 5 4; opacity: .95; }
 .graph-node { cursor: pointer; outline: none; transition: opacity .16s ease; }
+.can-move-nodes .graph-node { cursor: grab; }
+.can-move-nodes.is-dragging .graph-node { cursor: grabbing; }
 .graph-node rect { fill: #fff; stroke: #adc1d5; stroke-width: 1.1; vector-effect: non-scaling-stroke; }
 .graph-node text { fill: var(--ink2); font: 600 11.5px system-ui, sans-serif; text-anchor: middle; pointer-events: none; user-select: none; }
 .graph-node .graph-node-value { fill: var(--muted); font: 10.5px var(--mono); }
 .graph-node .graph-node-hop { font-size: 8px; fill: var(--blue-ink); }
 .graph-link-label { fill: var(--blue-ink); stroke: #f9fbfe; stroke-width: 3; paint-order: stroke; text-anchor: middle; pointer-events: none; font: 600 10px system-ui, sans-serif; }
+.graph-link-label[data-tone="preview"] { fill: var(--amber-ink); }
 .graph-node[data-label="Shipment"] rect { fill: #244d72; stroke: #244d72; }
 .graph-node[data-label="Shipment"] text { fill: white; font-weight: 750; }
 .graph-node[data-role="source"] rect { fill: #e4f5f2; stroke: #88bbb6; }
@@ -44,8 +48,10 @@
   position: absolute; bottom: 10px; left: 10px; max-width: calc(100% - 135px); padding: 5px 8px;
   border: 1px solid var(--line); border-radius: 6px; background: white; color: var(--ink2); font-size: 11.5px;
 }
+[data-workspace="real"] .graph-node-info { max-width: calc(100% - 195px); }
 .graph-comet { fill: #fff; stroke: var(--red); stroke-width: 2; }
 .graph-callout { fill: var(--red-ink); stroke: #fff; stroke-width: 3; paint-order: stroke; font: 700 12px system-ui, sans-serif; text-anchor: middle; }
 .graph-comet[data-tone="preview"] { stroke: var(--amber); }
 .graph-callout[data-tone="preview"] { fill: var(--amber-ink); }
 .network-effects { pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .graph-node { transition: none; } }

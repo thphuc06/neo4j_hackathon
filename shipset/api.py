@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import logging
 import os
@@ -20,9 +21,10 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from shipset import ask_tools, insights
+from shipset import ask_tools, evidence, insights
 from shipset.change import ChangeResult, CorrectionResult, apply_corrections, receive_change
 from shipset.checks import QUERIES, run_checks
 from shipset.cli import COUNT_NODES, fixtures_path, persist_all_findings, rebuild_store
@@ -67,6 +69,57 @@ class _AskRequest(BaseModel):
     question: str = Field(strict=True)
     ref: Optional[str] = Field(default=None, strict=True)
     mode: Optional[str] = Field(default=None, strict=True)
+
+
+class _SealReview(BaseModel):
+    container_no: str = Field(strict=True, min_length=1, max_length=40)
+    seal_no: str = Field(strict=True, min_length=1, max_length=100)
+    page: int = Field(strict=True, ge=1, le=500)
+    evidence: str = Field(strict=True, min_length=1, max_length=500)
+
+
+class _DocumentReview(BaseModel):
+    bill_of_lading: str = Field(strict=True, min_length=3, max_length=60)
+    document_type: str = Field(strict=True, max_length=40)
+    name: str = Field(strict=True, min_length=1, max_length=255)
+    source_sha256: str = Field(strict=True, pattern=r"^[0-9a-f]{64}$")
+    observations: list[_SealReview] = Field(min_length=1, max_length=100)
+
+
+class _EvidenceQuestion(BaseModel):
+    question: str = Field(strict=True, min_length=1, max_length=500)
+    case_key: Optional[str] = Field(default=None, strict=True, max_length=180)
+
+
+class _WeightObservationReview(BaseModel):
+    container_id: str = Field(strict=True, min_length=1, max_length=40)
+    basis: str = Field(strict=True, max_length=40)
+    raw_amount: str = Field(strict=True, min_length=1, max_length=40)
+    unit: str = Field(strict=True, min_length=1, max_length=20)
+    page: int = Field(strict=True, ge=1, le=500)
+    evidence: str = Field(strict=True, min_length=1, max_length=500)
+
+
+class _WeightDocumentReview(BaseModel):
+    case_id: Optional[str] = Field(default=None, strict=True, max_length=60)
+    vessel: str = Field(strict=True, min_length=1, max_length=100)
+    bay: Optional[str] = Field(default=None, strict=True, max_length=20)
+    name: str = Field(strict=True, min_length=1, max_length=255)
+    source_sha256: str = Field(strict=True, pattern=r"^[0-9a-f]{64}$")
+    observations: list[_WeightObservationReview] = Field(min_length=1, max_length=100)
+
+
+class _LinkReview(BaseModel):
+    case_key: str = Field(strict=True, min_length=1, max_length=180)
+    plan_key: str = Field(strict=True, min_length=1, max_length=300)
+    action: str = Field(strict=True, pattern=r"^(confirm|reject)$")
+    container_no: Optional[str] = Field(default=None, strict=True, max_length=20)
+    note: str = Field(default="", strict=True, max_length=300)
+
+
+class _LinkAdjudication(BaseModel):
+    case_key: str = Field(strict=True, min_length=1, max_length=180)
+    plan_key: str = Field(strict=True, min_length=1, max_length=300)
 
 
 _AskCall = tuple[Any, str, Optional[str], Optional[str]]
@@ -294,13 +347,14 @@ def create_app(
     ask_status: Optional[Callable[[], dict]] = None,
     extract: Optional[Callable[[Any, str, str], dict]] = None,
     extract_status: Optional[Callable[[], dict]] = None,
+    adjudicate: Optional[Callable[[Any, str, str], dict]] = None,
 ) -> FastAPI:
     """Create the app. One ``GraphStore`` is opened at startup and closed at shutdown.
 
     The keyword hooks are for tests. By default the optional ``shipset.ask`` and
     ``shipset.extract`` modules are imported inside the handlers that need them (SPEC 7.2). An
     injected ``ask_factory(store, store_path)`` or ``extract(store, ref, text)`` without its
-    status hook counts as available.
+    status hook counts as available, as does an injected ``adjudicate(store, case, cell)``.
     """
     ask_factory_fn = ask_factory or _default_ask_factory
     ask_status_fn = ask_status or (None if ask_factory else _default_ask_status)
@@ -321,6 +375,7 @@ def create_app(
         app.state.store_lock = asyncio.Lock()
         app.state.ask_lock = threading.Lock()
         app.state.ask_engine = None
+        app.state.evidence_store = None
         app.state.store = GraphStore(str(store_path))
         try:
             yield
@@ -328,7 +383,11 @@ def create_app(
             try:
                 _drop_engine(app)
             finally:
-                app.state.store.close()
+                try:
+                    if app.state.evidence_store is not None:
+                        app.state.evidence_store.close()
+                finally:
+                    app.state.store.close()
 
     app = FastAPI(
         title="Shipset",
@@ -358,6 +417,19 @@ def create_app(
 
     def store_of(request: Request) -> GraphStore:
         return request.app.state.store
+
+    def evidence_store_of(request: Request) -> GraphStore:
+        state = request.app.state
+        if state.evidence_store is None:
+            demo_path = Path(store_path)
+            store = GraphStore(str(demo_path.with_name(f"{demo_path.name}-evidence")))
+            try:
+                evidence.load_public_case(store)
+            except BaseException:
+                store.close()
+                raise
+            state.evidence_store = store
+        return state.evidence_store
 
     def _drop_engine(app: FastAPI) -> None:
         """Close and forget the ask engine; a later ``/api/ask`` builds a new one."""
@@ -605,6 +677,123 @@ def create_app(
             if failure is None:
                 raise
             raise failure from None
+
+    @app.get("/api/evidence/status")
+    def evidence_status() -> dict:
+        return _plain_status(_default_extract_status())
+
+    @app.get("/api/evidence/cases")
+    def evidence_cases(request: Request) -> list[dict]:
+        return evidence.list_cases(evidence_store_of(request))
+
+    @app.post("/api/evidence/ask")
+    def evidence_question(body: _EvidenceQuestion, request: Request) -> dict:
+        from shipset.evidence_ask import answer_evidence
+
+        require_available(_default_extract_status)
+        question = body.question.strip()
+        if not question:
+            raise HTTPException(400, "Enter a question about the evidence graph.")
+        try:
+            return answer_evidence(evidence_store_of(request), question, body.case_key)
+        except Exception as exc:
+            failure = _extract_failure(exc)
+            if failure is None:
+                raise
+            raise failure from None
+
+    @app.get("/api/evidence/cases/{key:path}")
+    def evidence_case(key: str, request: Request) -> dict:
+        result = evidence.case_detail(evidence_store_of(request), key)
+        if result is None:
+            raise HTTPException(404, "Evidence case not found.")
+        return result
+
+    @app.post("/api/evidence/cases")
+    def evidence_review(review: _DocumentReview, request: Request) -> dict:
+        store = evidence_store_of(request)
+        try:
+            key = evidence.save_reviewed_document(store, review.model_dump())
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
+        return evidence.case_detail(store, key)
+
+    @app.post("/api/evidence/weights")
+    def weight_review(review: _WeightDocumentReview, request: Request) -> dict:
+        from shipset.weight_evidence import save_reviewed_weights
+
+        store = evidence_store_of(request)
+        try:
+            key = save_reviewed_weights(store, review.model_dump())
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
+        return evidence.case_detail(store, key)
+
+    @app.post("/api/evidence/links/review")
+    def link_review(body: _LinkReview, request: Request) -> dict:
+        from shipset import resolution
+
+        store = evidence_store_of(request)
+        try:
+            decision = resolution.review_cell(store, body.case_key, body.plan_key,
+                                              action=body.action, container_no=body.container_no,
+                                              note=body.note)
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
+        return {"decision": decision, "detail": evidence.case_detail(store, body.case_key)}
+
+    @app.post("/api/evidence/links/adjudicate")
+    def link_adjudicate(body: _LinkAdjudication, request: Request) -> dict:
+        store = evidence_store_of(request)
+        if adjudicate is None:
+            require_available(_default_extract_status)
+            from shipset.resolution_adjudicate import adjudicate as run
+        else:
+            run = adjudicate
+        try:
+            decision = run(store, body.case_key, body.plan_key)
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
+        except Exception as exc:
+            failure = _extract_failure(exc)
+            if failure is None:
+                raise
+            raise failure from None
+        return {"decision": decision, "detail": evidence.case_detail(store, body.case_key)}
+
+    @app.post("/api/evidence/extract")
+    async def evidence_extract(request: Request, basis: Optional[str] = None) -> dict:
+        from shipset import document_extract
+
+        require_available(_default_extract_status)
+        media_type = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+        if media_type not in document_extract.SUPPORTED_MEDIA_TYPES:
+            raise HTTPException(415, "Upload a JPEG, PNG or PDF document.")
+        limit = document_extract.MAX_UPLOAD_BYTES
+        if media_type != "application/pdf":
+            limit = document_extract.MAX_IMAGE_UPLOAD_BYTES
+        data = bytearray()
+        async for chunk in request.stream():
+            if len(data) + len(chunk) > limit:
+                raise HTTPException(413, "The document exceeds the upload size limit.")
+            data.extend(chunk)
+        try:
+            if basis is None:
+                result = await run_in_threadpool(document_extract.extract_document, bytes(data),
+                                                 media_type)
+            else:
+                from shipset.weight_extract import extract_weight_document
+
+                result = await run_in_threadpool(extract_weight_document, bytes(data), media_type,
+                                                 document_basis=basis)
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
+        except Exception as exc:
+            failure = _extract_failure(exc)
+            if failure is None:
+                raise
+            raise failure from None
+        return {**result, "source_sha256": hashlib.sha256(data).hexdigest()}
 
     @app.get("/api/queries")
     def queries() -> dict[str, str]:

@@ -1,0 +1,671 @@
+{
+  "case_id": "ntsb-dca24fm023",
+  "title": "President Eisenhower | Bay 42 cargo weight evidence",
+  "vessel": "President Eisenhower",
+  "bay": "42",
+  "investigation_url": "https://www.ntsb.gov/investigations/Pages/DCA24FM023.aspx",
+  "sources": [
+    {
+      "id": "ntsb-dca24fm023-bill-of-lading",
+      "title": "Cargo bill of lading, draft NAM6559478A",
+      "url": "https://data.ntsb.gov/Docket/Document/docBLOB?FileExtension=pdf&FileName=Cargo-Bill+of+Lading-Rel.pdf&ID=17721823",
+      "evidence_basis": "gross_cargo_weight",
+      "sha256": "85d059ec08f315d14ca529653be2e9aaac858bdc7efa7de38b6c8c917a67e6a7",
+      "source_note": "Docket item 7. Individual gross cargo weights appear under GROSS WEIGHT (19) on PDF pages 1–5. Pages 6–7 are terms."
+    },
+    {
+      "id": "ntsb-dca24fm023-bay-42-loading-plan",
+      "title": "Bay 42 cargo loading plan",
+      "url": "https://data.ntsb.gov/Docket/Document/docBLOB?FileExtension=pdf&FileName=President+Eisenhower-Cargo+Loading+Plan+Bay+42-Rel.pdf&ID=17721688",
+      "evidence_basis": "planned_vgm",
+      "page": 1,
+      "sha256": "009c45fb77a49db7766ec28356e8db8a5b594803a785602479f8dde558835ee3",
+      "source_note": "Docket item 6. The screenshot header displays Bay 41(aft), while the docket describes the exhibit as Bay 42. Mt is handwritten on the page. Legible ID tails are preserved without completing hidden characters."
+    },
+    {
+      "id": "ntsb-mir-25-06-final-report",
+      "title": "NTSB investigation report MIR-25-06",
+      "url": "https://www.ntsb.gov/investigations/AccidentReports/Reports/MIR2506.pdf",
+      "evidence_basis": "investigation_report",
+      "sha256": "363a89c1130bc4c1a0fae192c729119a578bd8f577576d3cf724ce5532449f89",
+      "source_note": "Pages 8–9 describe the booking and load-planning VGM discrepancy. Figure 6 identifies stow positions and weights, without container IDs."
+    }
+  ],
+  "extraction": [
+    {
+      "source_id": "ntsb-dca24fm023-bill-of-lading",
+      "model": "claude-sonnet-5-5",
+      "method": "Live Anthropic Messages API on the five cargo-table crops, followed by visual verification against the five original PDF pages.",
+      "input_pages": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "input_sha256": "620451f781a382edb3a83100df5d92612d32a78d403bb14d3c43757cb089526b",
+      "rows_proposed": 39,
+      "rows_retained": 39,
+      "source_total_raw": "1052542.000KGS",
+      "source_total_check": "The sum of all 39 retained gross weights equals the source total."
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bay-42-loading-plan",
+      "model": "claude-sonnet-5-5",
+      "method": "Live Anthropic Messages API on source crops with VGM context from MIR-25-06 section 1.3.2.2, followed by independent visual verification and transcription corrections. Retained legible, relevant cargo cells only.",
+      "input_pages": [
+        1
+      ],
+      "input_sha256": {
+        "port": "b5076e925f9f78aa770ed4af40d0966f5abf44f587a45188e5a2b19c71db8389",
+        "center": "5ab78fcad901357ff975b19d80486c069d8ccc44dc869b5180e29c1cf9d60571",
+        "starboard": "3d246afeafec9f1276c4bcf476b0b0dee770e54e11d1428cf31b6be7760ef031"
+      },
+      "rows_proposed": 63,
+      "rows_retained": 16,
+      "note": "The exhibit unit and cell values are separate parts of the same page. Visual review excluded ambiguous IDs and nonrelevant rows. Level counts the visible containers from the top in each column and is not a certified tier number."
+    }
+  ],
+  "observations": [
+    {
+      "source_id": "ntsb-dca24fm023-bill-of-lading",
+      "basis": "gross_cargo_weight",
+      "container_id": "GESU6768428",
+      "raw_amount": "27615.000",
+      "unit": "KGS",
+      "page": 1,
+      "evidence": "GESU6768428 | 27615.000KGS"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bill-of-lading",
+      "basis": "gross_cargo_weight",
+      "container_id": "TRHU8690004",
+      "raw_amount": "27043.000",
+      "unit": "KGS",
+      "page": 1,
+      "evidence": "TRHU8690004 | 27043.000KGS"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bill-of-lading",
+      "basis": "gross_cargo_weight",
+      "container_id": "TRHU7689605",
+      "raw_amount": "27878.000",
+      "unit": "KGS",
+      "page": 1,
+      "evidence": "TRHU7689605 | 27878.000KGS"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bill-of-lading",
+      "basis": "gross_cargo_weight",
+      "container_id": "CAAU6172979",
+      "raw_amount": "27624.000",
+      "unit": "KGS",
+      "page": 1,
+      "evidence": "CAAU6172979 | 27624.000KGS"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bill-of-lading",
+      "basis": "gross_cargo_weight",
+      "container_id": "TCNU7936445",
+      "raw_amount": "26590.000",
+      "unit": "KGS",
+      "page": 1,
+      "evidence": "TCNU7936445 | 26590.000KGS"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bill-of-lading",
+      "basis": "gross_cargo_weight",
+      "container_id": "MAGU5437620",
+      "raw_amount": "26054.000",
+      "unit": "KGS",
+      "page": 1,
+      "evidence": "MAGU5437620 | 26054.000KGS"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bill-of-lading",
+      "basis": "gross_cargo_weight",
+      "container_id": "TCNU3619191",
+      "raw_amount": "27569.000",
+      "unit": "KGS",
+      "page": 2,
+      "evidence": "TCNU3619191 | 27569.000KGS"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bill-of-lading",
+      "basis": "gross_cargo_weight",
+      "container_id": "FFAU1217246",
+      "raw_amount": "28304.000",
+      "unit": "KGS",
+      "page": 2,
+      "evidence": "FFAU1217246 | 28304.000KGS"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bill-of-lading",
+      "basis": "gross_cargo_weight",
+      "container_id": "TGHU9816420",
+      "raw_amount": "26735.000",
+      "unit": "KGS",
+      "page": 2,
+      "evidence": "TGHU9816420 | 26735.000KGS"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bill-of-lading",
+      "basis": "gross_cargo_weight",
+      "container_id": "CAAU6349299",
+      "raw_amount": "28395.000",
+      "unit": "KGS",
+      "page": 2,
+      "evidence": "CAAU6349299 | 28395.000KGS"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bill-of-lading",
+      "basis": "gross_cargo_weight",
+      "container_id": "CMAU8549835",
+      "raw_amount": "25946.000",
+      "unit": "KGS",
+      "page": 2,
+      "evidence": "CMAU8549835 | 25946.000KGS"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bill-of-lading",
+      "basis": "gross_cargo_weight",
+      "container_id": "TCNU7915648",
+      "raw_amount": "26771.000",
+      "unit": "KGS",
+      "page": 2,
+      "evidence": "TCNU7915648 | 26771.000KGS"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bill-of-lading",
+      "basis": "gross_cargo_weight",
+      "container_id": "CMAU8768664",
+      "raw_amount": "27406.000",
+      "unit": "KGS",
+      "page": 2,
+      "evidence": "CMAU8768664 | 27406.000KGS"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bill-of-lading",
+      "basis": "gross_cargo_weight",
+      "container_id": "CMAU5522147",
+      "raw_amount": "28291.000",
+      "unit": "KGS",
+      "page": 2,
+      "evidence": "CMAU5522147 | 28291.000KGS"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bill-of-lading",
+      "basis": "gross_cargo_weight",
+      "container_id": "SEKU5732369",
+      "raw_amount": "27479.000",
+      "unit": "KGS",
+      "page": 2,
+      "evidence": "SEKU5732369 | 27479.000KGS"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bill-of-lading",
+      "basis": "gross_cargo_weight",
+      "container_id": "CMAU6832867",
+      "raw_amount": "27161.000",
+      "unit": "KGS",
+      "page": 3,
+      "evidence": "CMAU6832867 | 27161.000KGS"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bill-of-lading",
+      "basis": "gross_cargo_weight",
+      "container_id": "FCIU9009014",
+      "raw_amount": "28649.000",
+      "unit": "KGS",
+      "page": 3,
+      "evidence": "FCIU9009014 | 28649.000KGS"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bill-of-lading",
+      "basis": "gross_cargo_weight",
+      "container_id": "MAGU5727701",
+      "raw_amount": "28195.000",
+      "unit": "KGS",
+      "page": 3,
+      "evidence": "MAGU5727701 | 28195.000KGS"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bill-of-lading",
+      "basis": "gross_cargo_weight",
+      "container_id": "TCNU4017394",
+      "raw_amount": "25800.000",
+      "unit": "KGS",
+      "page": 3,
+      "evidence": "TCNU4017394 | 25800.000KGS"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bill-of-lading",
+      "basis": "gross_cargo_weight",
+      "container_id": "APHU7029208",
+      "raw_amount": "28141.000",
+      "unit": "KGS",
+      "page": 3,
+      "evidence": "APHU7029208 | 28141.000KGS"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bill-of-lading",
+      "basis": "gross_cargo_weight",
+      "container_id": "TCNU2198966",
+      "raw_amount": "26980.000",
+      "unit": "KGS",
+      "page": 3,
+      "evidence": "TCNU2198966 | 26980.000KGS"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bill-of-lading",
+      "basis": "gross_cargo_weight",
+      "container_id": "BEAU4043292",
+      "raw_amount": "27161.000",
+      "unit": "KGS",
+      "page": 3,
+      "evidence": "BEAU4043292 | 27161.000KGS"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bill-of-lading",
+      "basis": "gross_cargo_weight",
+      "container_id": "TRHU6499004",
+      "raw_amount": "27715.000",
+      "unit": "KGS",
+      "page": 3,
+      "evidence": "TRHU6499004 | 27715.000KGS"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bill-of-lading",
+      "basis": "gross_cargo_weight",
+      "container_id": "TRLU7434006",
+      "raw_amount": "25855.000",
+      "unit": "KGS",
+      "page": 4,
+      "evidence": "TRLU7434006 | 25855.000KGS"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bill-of-lading",
+      "basis": "gross_cargo_weight",
+      "container_id": "APHU7035710",
+      "raw_amount": "28395.000",
+      "unit": "KGS",
+      "page": 4,
+      "evidence": "APHU7035710 | 28395.000KGS"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bill-of-lading",
+      "basis": "gross_cargo_weight",
+      "container_id": "CMAU4708219",
+      "raw_amount": "27052.000",
+      "unit": "KGS",
+      "page": 4,
+      "evidence": "CMAU4708219 | 27052.000KGS"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bill-of-lading",
+      "basis": "gross_cargo_weight",
+      "container_id": "SEGU6201892",
+      "raw_amount": "27052.000",
+      "unit": "KGS",
+      "page": 4,
+      "evidence": "SEGU6201892 | 27052.000KGS"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bill-of-lading",
+      "basis": "gross_cargo_weight",
+      "container_id": "SEGU6367190",
+      "raw_amount": "26771.000",
+      "unit": "KGS",
+      "page": 4,
+      "evidence": "SEGU6367190 | 26771.000KGS"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bill-of-lading",
+      "basis": "gross_cargo_weight",
+      "container_id": "CMAU4832615",
+      "raw_amount": "25955.000",
+      "unit": "KGS",
+      "page": 4,
+      "evidence": "CMAU4832615 | 25955.000KGS"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bill-of-lading",
+      "basis": "gross_cargo_weight",
+      "container_id": "FFAU4356076",
+      "raw_amount": "25574.000",
+      "unit": "KGS",
+      "page": 4,
+      "evidence": "FFAU4356076 | 25574.000KGS"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bill-of-lading",
+      "basis": "gross_cargo_weight",
+      "container_id": "BEAU4158666",
+      "raw_amount": "25791.000",
+      "unit": "KGS",
+      "page": 4,
+      "evidence": "BEAU4158666 | 25791.000KGS"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bill-of-lading",
+      "basis": "gross_cargo_weight",
+      "container_id": "BEAU4025684",
+      "raw_amount": "27070.000",
+      "unit": "KGS",
+      "page": 5,
+      "evidence": "BEAU4025684 | 27070.000KGS"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bill-of-lading",
+      "basis": "gross_cargo_weight",
+      "container_id": "BEAU4672910",
+      "raw_amount": "27107.000",
+      "unit": "KGS",
+      "page": 5,
+      "evidence": "BEAU4672910 | 27107.000KGS"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bill-of-lading",
+      "basis": "gross_cargo_weight",
+      "container_id": "APZU4789180",
+      "raw_amount": "25138.000",
+      "unit": "KGS",
+      "page": 5,
+      "evidence": "APZU4789180 | 25138.000KGS"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bill-of-lading",
+      "basis": "gross_cargo_weight",
+      "container_id": "CMAU8357154",
+      "raw_amount": "25592.000",
+      "unit": "KGS",
+      "page": 5,
+      "evidence": "CMAU8357154 | 25592.000KGS"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bill-of-lading",
+      "basis": "gross_cargo_weight",
+      "container_id": "CMAU9110549",
+      "raw_amount": "25410.000",
+      "unit": "KGS",
+      "page": 5,
+      "evidence": "CMAU9110549 | 25410.000KGS"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bill-of-lading",
+      "basis": "gross_cargo_weight",
+      "container_id": "DFSU4281907",
+      "raw_amount": "24558.000",
+      "unit": "KGS",
+      "page": 5,
+      "evidence": "DFSU4281907 | 24558.000KGS"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bill-of-lading",
+      "basis": "gross_cargo_weight",
+      "container_id": "DRYU4074909",
+      "raw_amount": "28132.000",
+      "unit": "KGS",
+      "page": 5,
+      "evidence": "DRYU4074909 | 28132.000KGS"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bill-of-lading",
+      "basis": "gross_cargo_weight",
+      "container_id": "TCLU4446262",
+      "raw_amount": "27588.000",
+      "unit": "KGS",
+      "page": 5,
+      "evidence": "TCLU4446262 | 27588.000KGS"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bay-42-loading-plan",
+      "basis": "planned_vgm",
+      "container_id": "CNU793644",
+      "raw_amount": "6.4",
+      "unit": "Mt",
+      "page": 1,
+      "evidence": "CNU793644 | 6.4",
+      "bay": "42",
+      "plan_row": "14",
+      "display_level_from_top": 1,
+      "identifier_scope": "clipped_tail",
+      "source_crop": "port"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bay-42-loading-plan",
+      "basis": "planned_vgm",
+      "container_id": "PHU703571",
+      "raw_amount": "6.4",
+      "unit": "Mt",
+      "page": 1,
+      "evidence": "PHU703571 | 6.4",
+      "bay": "42",
+      "plan_row": "12",
+      "display_level_from_top": 1,
+      "identifier_scope": "clipped_tail",
+      "source_crop": "port"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bay-42-loading-plan",
+      "basis": "planned_vgm",
+      "container_id": "PZU478918",
+      "raw_amount": "6.2",
+      "unit": "Mt",
+      "page": 1,
+      "evidence": "PZU478918 | 6.2",
+      "bay": "42",
+      "plan_row": "16",
+      "display_level_from_top": 2,
+      "identifier_scope": "clipped_tail",
+      "source_crop": "port"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bay-42-loading-plan",
+      "basis": "planned_vgm",
+      "container_id": "MAU470821",
+      "raw_amount": "6.4",
+      "unit": "Mt",
+      "page": 1,
+      "evidence": "MAU470821 | 6.4",
+      "bay": "42",
+      "plan_row": "14",
+      "display_level_from_top": 2,
+      "identifier_scope": "clipped_tail",
+      "source_crop": "port"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bay-42-loading-plan",
+      "basis": "planned_vgm",
+      "container_id": "EAU402568",
+      "raw_amount": "6.4",
+      "unit": "Mt",
+      "page": 1,
+      "evidence": "EAU402568 | 6.4",
+      "bay": "42",
+      "plan_row": "12",
+      "display_level_from_top": 2,
+      "identifier_scope": "clipped_tail",
+      "source_crop": "port"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bay-42-loading-plan",
+      "basis": "planned_vgm",
+      "container_id": "AGU543762",
+      "raw_amount": "6.3",
+      "unit": "Mt",
+      "page": 1,
+      "evidence": "AGU543762 | 6.3",
+      "bay": "42",
+      "plan_row": "10",
+      "display_level_from_top": 2,
+      "identifier_scope": "clipped_tail",
+      "source_crop": "port"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bay-42-loading-plan",
+      "basis": "planned_vgm",
+      "container_id": "RLU743400",
+      "raw_amount": "6.4",
+      "unit": "Mt",
+      "page": 1,
+      "evidence": "RLU743400 | 6.4",
+      "bay": "42",
+      "plan_row": "08",
+      "display_level_from_top": 2,
+      "identifier_scope": "clipped_tail",
+      "source_crop": "port"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bay-42-loading-plan",
+      "basis": "planned_vgm",
+      "container_id": "AAU634929",
+      "raw_amount": "6.2",
+      "unit": "Mt",
+      "page": 1,
+      "evidence": "AAU634929 | 6.2",
+      "bay": "42",
+      "plan_row": "07",
+      "display_level_from_top": 1,
+      "identifier_scope": "clipped_tail",
+      "source_crop": "starboard"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bay-42-loading-plan",
+      "basis": "planned_vgm",
+      "container_id": "MAU854983",
+      "raw_amount": "6.2",
+      "unit": "Mt",
+      "page": 1,
+      "evidence": "MAU854983 | 6.2",
+      "bay": "42",
+      "plan_row": "09",
+      "display_level_from_top": 1,
+      "identifier_scope": "clipped_tail",
+      "source_crop": "starboard"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bay-42-loading-plan",
+      "basis": "planned_vgm",
+      "container_id": "CNU401739",
+      "raw_amount": "6.3",
+      "unit": "Mt",
+      "page": 1,
+      "evidence": "CNU401739 | 6.3",
+      "bay": "42",
+      "plan_row": "11",
+      "display_level_from_top": 1,
+      "identifier_scope": "clipped_tail",
+      "source_crop": "starboard"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bay-42-loading-plan",
+      "basis": "planned_vgm",
+      "container_id": "PHU702920",
+      "raw_amount": "6.4",
+      "unit": "Mt",
+      "page": 1,
+      "evidence": "PHU702920 | 6.4",
+      "bay": "42",
+      "plan_row": "05",
+      "display_level_from_top": 2,
+      "identifier_scope": "clipped_tail",
+      "source_crop": "starboard"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bay-42-loading-plan",
+      "basis": "planned_vgm",
+      "container_id": "MAU552214",
+      "raw_amount": "6.4",
+      "unit": "Mt",
+      "page": 1,
+      "evidence": "MAU552214 | 6.4",
+      "bay": "42",
+      "plan_row": "07",
+      "display_level_from_top": 2,
+      "identifier_scope": "clipped_tail",
+      "source_crop": "starboard"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bay-42-loading-plan",
+      "basis": "planned_vgm",
+      "container_id": "EAU467291",
+      "raw_amount": "6.2",
+      "unit": "Mt",
+      "page": 1,
+      "evidence": "EAU467291 | 6.2",
+      "bay": "42",
+      "plan_row": "09",
+      "display_level_from_top": 2,
+      "identifier_scope": "clipped_tail",
+      "source_crop": "starboard"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bay-42-loading-plan",
+      "basis": "planned_vgm",
+      "container_id": "MAU483261",
+      "raw_amount": "5.8",
+      "unit": "Mt",
+      "page": 1,
+      "evidence": "MAU483261 | 5.8",
+      "bay": "42",
+      "plan_row": "11",
+      "display_level_from_top": 2,
+      "identifier_scope": "clipped_tail",
+      "source_crop": "starboard"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bay-42-loading-plan",
+      "basis": "planned_vgm",
+      "container_id": "EGU620189",
+      "raw_amount": "6.2",
+      "unit": "Mt",
+      "page": 1,
+      "evidence": "EGU620189 | 6.2",
+      "bay": "42",
+      "plan_row": "13",
+      "display_level_from_top": 2,
+      "identifier_scope": "clipped_tail",
+      "source_crop": "starboard"
+    },
+    {
+      "source_id": "ntsb-dca24fm023-bay-42-loading-plan",
+      "basis": "planned_vgm",
+      "container_id": "RHU869000",
+      "raw_amount": "6.2",
+      "unit": "Mt",
+      "page": 1,
+      "evidence": "RHU869000 | 6.2",
+      "bay": "42",
+      "plan_row": "15",
+      "display_level_from_top": 2,
+      "identifier_scope": "clipped_tail",
+      "source_crop": "starboard"
+    }
+  ],
+  "expected_anomaly": {
+    "status": "candidate",
+    "full_container_id": "TCNU7936445",
+    "plan_id_tail": "CNU793644",
+    "gross_cargo_weight_kg": 26590,
+    "planned_vgm_kg": 6400,
+    "minimum_shortfall_kg": 20190,
+    "gross_source_id": "ntsb-dca24fm023-bill-of-lading",
+    "plan_source_id": "ntsb-dca24fm023-bay-42-loading-plan",
+    "note": "A unique matching ID tail supports a candidate for review. The plan does not independently confirm the full ID. If it is the same container, planned VGM is below cargo-only weight before tare."
+  },
+  "investigation_context": {
+    "source_id": "ntsb-mir-25-06-final-report",
+    "pages": [
+      8,
+      9
+    ],
+    "summary": "The booking agent re-entered 39 cargo weights as 2,500 kg after a booking split. The system then added tare and supplied 6.2–6.4 metric tons to planners. Reported actual VGM for those containers ranged from 24.5–28.6 metric tons. Figure 6 shows actual shipper-provided weights by position; it does not independently tie those positions to an ISO container ID."
+  },
+  "review_notes": [
+    "Planned VGM and gross cargo weight measure different quantities. A planned VGM lower than the matching cargo-only weight is implausible because VGM includes container tare.",
+    "Only the visible identifiers are transcribed from the plan. The clipped plan ID tails are candidate matches, not verified joins.",
+    "The GESU6768428 cargo row is retained but the similar loading-plan cell has an ambiguous serial digit and is not retained as a paired observation.",
+    "No container-level verified VGM is inferred from navigation labels, position alone, sums, or numeric similarity."
+  ]
+}

@@ -6,9 +6,11 @@
   <title>Shipset</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="graph-fx.css">
+  <link rel="stylesheet" href="graph-fx.css?v=motion-2">
+  <link rel="stylesheet" href="evidence.css?v=motion-2">
+  <link rel="stylesheet" href="resolution.css?v=links-1">
 </head>
-<body>
+<body data-workspace="real">
   <header class="topbar">
     <div class="brand">
       <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -17,17 +19,19 @@
     <span class="spacer"></span>
     <span id="active-shipment" class="edit-scope" hidden></span>
     <span id="engine" class="engine" title="Relate engine version"></span>
-    <button id="reset-demo" class="btn ghost" type="button">Reset demo</button>
-    <button id="apply-corrections" class="btn" type="button" disabled>Apply corrections</button>
-    <button id="receive-change" class="btn primary" type="button" disabled>Receive change</button>
+    <button id="open-evidence" class="btn" type="button" aria-haspopup="dialog" data-real-only>Upload documents</button>
+    <button id="reset-demo" class="btn ghost" type="button" data-demo-only>Reset demo</button>
+    <button id="apply-corrections" class="btn" type="button" data-demo-only disabled>Apply corrections</button>
+    <button id="receive-change" class="btn primary" type="button" data-demo-only disabled>Receive change</button>
   </header>
 
   <main class="layout">
     <section class="center" aria-label="Document lineage">
       <div class="graph-toolbar">
-        <h2>Shipment graph</h2>
-        <button id="preview-demo-seal" class="btn small demo-preview" type="button" disabled>Preview SHP-001 seal change</button>
-        <label>Shipment <select id="shipment-filter"><option value="">All shipments</option></select></label>
+        <h2 id="workspace-title">Shipment graph</h2>
+        <button id="trace-vgm" class="btn small" type="button" aria-pressed="false" data-real-only hidden>Trace VGM example</button>
+        <button id="preview-demo-seal" class="btn small demo-preview" type="button" data-demo-only disabled>Preview SHP-001 seal change</button>
+        <label><span id="case-filter-label">Case</span> <select id="shipment-filter"><option value="">All cases</option></select></label>
         <label>Relationship <select id="relation-filter"><option value="">All relationships</option></select></label>
       </div>
       <nav id="shipments" class="graph-overview" aria-label="Jump to a shipment"></nav>
@@ -60,6 +64,7 @@
           <button id="graph-zoom-in" type="button" aria-label="Zoom in" title="Zoom in">+</button>
           <button id="graph-zoom-out" type="button" aria-label="Zoom out" title="Zoom out">−</button>
           <button id="graph-fit" type="button" aria-label="Fit graph" title="Fit graph">Fit</button>
+          <button id="graph-reset-layout" type="button" data-real-only title="Reset node positions">Reset layout</button>
         </div>
         <p id="graph-node-info" class="graph-node-info" role="status" hidden></p>
         <div id="empty" class="empty" hidden>
@@ -69,14 +74,14 @@
       </div>
     </section>
 
-    <aside class="panel" aria-label="Findings, questions and re-issue list">
+    <aside class="panel" aria-label="Questions, findings and sources">
       <div class="ptabs" role="tablist" aria-label="Side panel">
         <button id="tab-ask" class="ptab" type="button" role="tab" data-tab="ask" aria-selected="true" aria-controls="pane-ask">Ask</button>
         <button id="tab-findings" class="ptab" type="button" role="tab" data-tab="findings" aria-selected="false" aria-controls="pane-findings" tabindex="-1">
           Findings <span id="finding-count" class="count" hidden></span>
         </button>
         <button id="tab-reissue" class="ptab" type="button" role="tab" data-tab="reissue" aria-selected="false" aria-controls="pane-reissue" tabindex="-1">
-          Re-issue <span id="reissue-count" class="count" hidden></span>
+          <span data-demo-only>Re-issue</span><span data-real-only>Sources</span> <span id="reissue-count" class="count" hidden></span>
         </button>
       </div>
 
@@ -162,6 +167,57 @@
     </form>
   </dialog>
 
-  <script type="module" src="app.js"></script>
+  <dialog id="evidence-dialog" aria-labelledby="evidence-title">
+    <header class="evidence-header">
+      <h2 id="evidence-title">Upload documents</h2>
+      <button id="close-evidence" class="btn small ghost" type="button" aria-label="Close upload">Close</button>
+    </header>
+    <div class="evidence-body">
+      <div class="evidence-upload-panel">
+          <form id="evidence-upload-form" class="evidence-upload-form">
+            <label for="evidence-basis">Evidence to extract</label>
+            <select id="evidence-basis">
+              <option value="">Container seals</option>
+              <option value="gross_cargo_weight">Gross cargo weight · bill of lading</option>
+              <option value="planned_vgm">Planned VGM · loading plan</option>
+              <option value="verified_vgm">Shipper-provided VGM · verified record</option>
+            </select>
+            <label for="evidence-file">Source file</label>
+            <input id="evidence-file" type="file" accept=".pdf,application/pdf,image/jpeg,image/png" required disabled>
+            <button id="extract-evidence" class="btn primary" type="submit" disabled>Extract evidence</button>
+          </form>
+          <p id="evidence-provider-status" class="evidence-status" role="status">Checking extraction availability…</p>
+      </div>
+
+      <section id="evidence-review" class="evidence-review" aria-labelledby="evidence-review-title" hidden>
+        <div class="evidence-review-head">
+          <h3 id="evidence-review-title" tabindex="-1">Review extracted evidence</h3>
+          <p id="evidence-review-file" class="evidence-status"></p>
+        </div>
+        <div class="evidence-review-grid">
+          <div id="evidence-preview" class="evidence-preview"></div>
+          <form id="evidence-review-form" class="evidence-review-form">
+            <div id="evidence-seal-controls" class="evidence-review-controls">
+              <label>Document type <select id="evidence-document-type" required></select></label>
+              <label>Bill of lading number <input id="evidence-bill" type="text" list="evidence-known-bills" required></label>
+              <datalist id="evidence-known-bills"></datalist>
+            </div>
+            <div id="evidence-weight-controls" class="evidence-review-controls" hidden>
+              <label>Weight case ID <input id="evidence-weight-case" type="text" maxlength="60" disabled required></label>
+              <label>Vessel <input id="evidence-vessel" type="text" maxlength="100" disabled required></label>
+              <label>Bay <input id="evidence-bay" type="text" maxlength="20" disabled></label>
+            </div>
+            <fieldset id="evidence-review-rows" class="evidence-review-rows">
+              <legend id="evidence-review-legend">Container evidence</legend>
+            </fieldset>
+            <button id="save-evidence" class="btn primary" type="submit">Save reviewed evidence</button>
+            <p id="evidence-review-status" class="evidence-status" role="status"></p>
+          </form>
+        </div>
+      </section>
+    </div>
+  </dialog>
+
+  <script type="module" src="boot.js?v=motion-2"></script>
 </body>
 </html>

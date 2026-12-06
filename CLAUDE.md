@@ -6,9 +6,13 @@ Shipset is an entry for the Relate by Neo4j Hackathon. Read `docs/SPEC.md` befor
 
 - Edit only the files your work package owns. Report anything you need changed elsewhere.
 - Data contracts in `docs/SPEC.md` §7.5 are fixed. Change the SPEC first, with the owner's agreement.
-- No LLM, embedding model, API key or network call in the application. The only exceptions are the optional `shipset/ask.py`, `shipset/ask_agent.py` and `shipset/extract.py` (SPEC FR-17 to FR-27). `ask.py` and `extract.py` may be imported only inside the `ask`/`extract` handlers of `api.py` and `cli.py` (and by `ask_eval.py` inside its live path); `ask_agent.py` only by `ask.py`; no other module imports them, and the app, the tests and every deterministic Phase 7 feature (`insights.py`, `ask_tools.py`) work with no key and no extra installed.
+- Keep LLM setup and network calls inside optional ask, email extraction and document extraction
+  paths. Import `shipset.ask` and `shipset.extract` lazily from the handlers or optional adapters.
+  `shipset.ask_agent` is used by `shipset.ask`. The deterministic features, test suite and public
+  evidence case work without an API key or the optional dependencies.
 - Phase 7 (SPEC §7.10–§7.12, PLAN Phase 7): read `research/ask-and-insight.md` first. Do not shrink or replace a feature; report blockers with evidence.
-- All data is synthetic. Never add a real company name, document or person.
+- The seed fixtures use synthetic data. The real-document workspace uses sourced observations
+  from public records or reviewed user uploads. Keep raw uploads and local sample PDFs out of Git.
 - Do not commit or push unless the owner asks.
 - Use the project venv: `.venv\Scripts\python`.
 - Done means your package's acceptance boxes pass, plus `pytest -q` and `ruff check .`.

@@ -6,7 +6,7 @@ When one shipment detail changes, see which export documents are stale, why, and
 
 ## Use case
 
-An export documentation clerk handles documents that repeat container, seal, vessel and weight details. A late source change can leave issued documents inconsistent. Shipset follows each value back to its source, identifies stale or conflicting statements, and shows the evidence before applying corrections. A carrier's [shipping instruction amendment FAQ](https://www.maersk.com/support/faqs/when-does-a-shipping-instruction-amendment-charge-apply) describes when changes to details such as weight or container number may incur charges; it explicitly exempts seal updates. The demonstration uses synthetic data.
+An export documentation clerk handles documents that repeat container, seal, vessel and weight details. A late source change can leave issued documents inconsistent. Shipset follows each value back to its source, identifies stale or conflicting statements, and shows the evidence before applying corrections. A carrier's [shipping instruction amendment FAQ](https://www.maersk.com/support/faqs/when-does-a-shipping-instruction-amendment-charge-apply) describes when changes to details such as weight or container number may incur charges; it explicitly exempts seal updates. The seal-amendment walkthrough uses synthetic data. **Real documents** demonstrates seal comparison with public records.
 
 ## How it uses Relate
 
@@ -23,7 +23,39 @@ python -m shipset serve
 
 Open http://127.0.0.1:8000 if the browser does not open automatically. The committed demo store is ready before any build; no API key is needed for the core application, evaluation or MCP. The Python package is pinned to `relate-db==1.5.0`. For the separate CLI and MCP, install the matching binary from the [Relate 1.5.0 release](https://github.com/relatedb/relate/releases/tag/v1.5.0), add it to PATH and check `relate --version`.
 
-### Try the demo without an API key
+### Explore real shipping documents
+
+The [main workspace](http://127.0.0.1:8000/) opens the real evidence graph. Select the Nhava Sheva
+case to compare the seal on
+the carrier's B/L with seals reported for the same container at the terminal. Click the document
+links to read the original pages. The six public records were transcribed from the source, and the
+case works offline. See the [source catalogue](docs/real-evidence-sources.md).
+
+Open the [President Eisenhower case](http://127.0.0.1:8000/?case=public%3ADCA24FM023)
+to trace gross cargo weights from draft B/L `NAM6559478A` and planned VGM from the Bay 42 stowage
+plan. VGM includes the container as well as its cargo. A plan value below the cargo weight is
+implausible for a confirmed pair. The interface labels candidates from clipped plan identifiers
+for manual review. Two MAIB cases add source-published fleet and incident figures. Copies of the
+public PDFs and demo excerpts live in `output/pdf/` with a [source and SHA-256 manifest](data/maritime-sources.json).
+
+With the optional Anthropic setup below, choose **Upload documents** and select a JPEG, PNG or
+PDF containing one document.
+Start with the bill of lading, review each container, seal and page against the preview, and save it.
+Upload the terminal report or email next and review the B/L number linking it to that case. The
+graph keeps each observation and reports differing seals and conflicting evidence by container.
+The **Extract** action sends the selected file to Anthropic. Confirmed values, filenames, page
+references, quotes, and file hashes are stored locally in `data/store-evidence/`. Keep the original
+files to reopen the source pages from reviewed uploads.
+
+For a weight replay, select **Gross cargo weight** for the draft B/L and **Planned VGM** for a
+loading-plan excerpt. Save both under the same weight case ID after reviewing the container IDs,
+basis, units and physical PDF pages. **Ask the evidence graph** reads the real cases, lists its
+lookups and cites the public source documents. Try asking it to explain the Bay 42 weight
+candidate and distinguish the uncertain identifier join from the investigation's findings.
+
+### Try the seed-based change walkthrough without an API key
+
+Open the [change walkthrough](http://127.0.0.1:8000/?demo=1).
 
 1. Click **Preview SHP-001 seal change**. The graph focuses on SHP-001 and highlights the five documents that would still show the old seal. The [preview](docs/screenshots/ripple.png) leaves the store unchanged.
 2. Click **Apply change** and open **Re-issue**. The [re-issue list](docs/screenshots/stale-seal.png) shows which documents need a new version and the old and new seal numbers. The **Findings** tab also shows the [full-text comparison](docs/screenshots/text-search.png).
@@ -77,7 +109,9 @@ source and replacement value through the document's lineage.
 
 ## Where the data lives
 
-`data/store/` is the committed Relate directory store; `fixtures/` contains seeded synthetic documents and expected results. No real company documents or personal records are used.
+`data/store/` and `fixtures/` hold the synthetic change demo and its expected results.
+`data/jnch-3383103.json` holds the sourced public case used by **Real documents**.
+See [design and verification notes](docs/real-document-ingestion.md) for the real-document flow.
 
 ## LLM and API keys
 Free-text **Ask** in the browser and CLI, and **Receive change → Email** in the browser, use

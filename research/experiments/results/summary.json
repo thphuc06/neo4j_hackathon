@@ -1,0 +1,359 @@
+{
+ "rows": [
+  {
+   "variant": "baseline_R16",
+   "correct_links": 0,
+   "wrong_links": 0,
+   "links_on_unresolvable": 0,
+   "review_total": 16,
+   "review_on_match_with_right_candidate": 14,
+   "review_on_unresolvable": 2,
+   "review_on_none_cells": 0,
+   "missed_matches": 0
+  },
+  {
+   "variant": "baseline_F",
+   "correct_links": 0,
+   "wrong_links": 0,
+   "links_on_unresolvable": 0,
+   "review_total": 11,
+   "review_on_match_with_right_candidate": 9,
+   "review_on_unresolvable": 2,
+   "review_on_none_cells": 0,
+   "missed_matches": 9
+  },
+  {
+   "variant": "b0_id_only_F",
+   "correct_links": 10,
+   "wrong_links": 0,
+   "links_on_unresolvable": 2,
+   "review_total": 0,
+   "review_on_match_with_right_candidate": 0,
+   "review_on_unresolvable": 0,
+   "review_on_none_cells": 0,
+   "missed_matches": 8
+  },
+  {
+   "variant": "b_R16",
+   "correct_links": 14,
+   "wrong_links": 0,
+   "links_on_unresolvable": 0,
+   "review_total": 2,
+   "review_on_match_with_right_candidate": 0,
+   "review_on_unresolvable": 2,
+   "review_on_none_cells": 0,
+   "missed_matches": 0
+  },
+  {
+   "variant": "b_F",
+   "correct_links": 10,
+   "wrong_links": 0,
+   "links_on_unresolvable": 0,
+   "review_total": 11,
+   "review_on_match_with_right_candidate": 8,
+   "review_on_unresolvable": 2,
+   "review_on_none_cells": 1,
+   "missed_matches": 0
+  },
+  {
+   "variant": "b2_plain_rule_F",
+   "correct_links": 17,
+   "wrong_links": 0,
+   "links_on_unresolvable": 0,
+   "review_total": 4,
+   "review_on_match_with_right_candidate": 1,
+   "review_on_unresolvable": 2,
+   "review_on_none_cells": 1,
+   "missed_matches": 0
+  },
+  {
+   "variant": "b3_one_to_one_F",
+   "correct_links": 18,
+   "wrong_links": 0,
+   "links_on_unresolvable": 0,
+   "review_total": 3,
+   "review_on_match_with_right_candidate": 0,
+   "review_on_unresolvable": 2,
+   "review_on_none_cells": 1,
+   "missed_matches": 0
+  },
+  {
+   "variant": "c_claude-haiku-5-5_raw",
+   "correct_links": 14,
+   "wrong_links": 0,
+   "links_on_unresolvable": 1,
+   "review_total": 6,
+   "review_on_match_with_right_candidate": 4,
+   "review_on_unresolvable": 1,
+   "review_on_none_cells": 1,
+   "missed_matches": 0,
+   "llm_calls": 11,
+   "tokens_in": 18302,
+   "tokens_out": 2329,
+   "wall_s": 7.5,
+   "call_s": 47.1,
+   "usd": 0.003
+  },
+  {
+   "variant": "c_claude-haiku-5-5_gated",
+   "correct_links": 14,
+   "wrong_links": 0,
+   "links_on_unresolvable": 0,
+   "review_total": 7,
+   "review_on_match_with_right_candidate": 4,
+   "review_on_unresolvable": 2,
+   "review_on_none_cells": 1,
+   "missed_matches": 0,
+   "llm_calls": 11,
+   "tokens_in": 18302,
+   "tokens_out": 2329,
+   "wall_s": 7.5,
+   "call_s": 47.1,
+   "usd": 0.003
+  },
+  {
+   "variant": "c_claude-sonnet-5-5_raw",
+   "correct_links": 15,
+   "wrong_links": 0,
+   "links_on_unresolvable": 0,
+   "review_total": 6,
+   "review_on_match_with_right_candidate": 3,
+   "review_on_unresolvable": 2,
+   "review_on_none_cells": 1,
+   "missed_matches": 0,
+   "llm_calls": 11,
+   "tokens_in": 18302,
+   "tokens_out": 2474,
+   "wall_s": 9.5,
+   "call_s": 57.0,
+   "usd": 0.0613
+  },
+  {
+   "variant": "c_claude-sonnet-5-5_gated",
+   "correct_links": 15,
+   "wrong_links": 0,
+   "links_on_unresolvable": 0,
+   "review_total": 6,
+   "review_on_match_with_right_candidate": 3,
+   "review_on_unresolvable": 2,
+   "review_on_none_cells": 1,
+   "missed_matches": 0,
+   "llm_calls": 11,
+   "tokens_in": 18302,
+   "tokens_out": 2474,
+   "wall_s": 9.5,
+   "call_s": 57.0,
+   "usd": 0.0613
+  },
+  {
+   "variant": "d_claude-haiku-5-5_raw",
+   "correct_links": 9,
+   "wrong_links": 0,
+   "links_on_unresolvable": 1,
+   "review_total": 78,
+   "review_on_match_with_right_candidate": 9,
+   "review_on_unresolvable": 1,
+   "review_on_none_cells": 68,
+   "missed_matches": 0,
+   "llm_calls": 102,
+   "tokens_in": 190459,
+   "tokens_out": 19808,
+   "wall_s": 35.9,
+   "call_s": 274.1,
+   "usd": 0.0289
+  },
+  {
+   "variant": "d_claude-haiku-5-5_gated",
+   "correct_links": 9,
+   "wrong_links": 0,
+   "links_on_unresolvable": 0,
+   "review_total": 79,
+   "review_on_match_with_right_candidate": 9,
+   "review_on_unresolvable": 2,
+   "review_on_none_cells": 68,
+   "missed_matches": 0,
+   "llm_calls": 102,
+   "tokens_in": 190459,
+   "tokens_out": 19808,
+   "wall_s": 35.9,
+   "call_s": 274.1,
+   "usd": 0.0289
+  },
+  {
+   "variant": "d_claude-sonnet-5-5_raw",
+   "correct_links": 3,
+   "wrong_links": 0,
+   "links_on_unresolvable": 1,
+   "review_total": 35,
+   "review_on_match_with_right_candidate": 15,
+   "review_on_unresolvable": 1,
+   "review_on_none_cells": 19,
+   "missed_matches": 0,
+   "llm_calls": 102,
+   "tokens_in": 190459,
+   "tokens_out": 19541,
+   "wall_s": 50.7,
+   "call_s": 394.0,
+   "usd": 0.5763
+  },
+  {
+   "variant": "d_claude-sonnet-5-5_gated",
+   "correct_links": 3,
+   "wrong_links": 0,
+   "links_on_unresolvable": 0,
+   "review_total": 36,
+   "review_on_match_with_right_candidate": 15,
+   "review_on_unresolvable": 2,
+   "review_on_none_cells": 19,
+   "missed_matches": 0,
+   "llm_calls": 102,
+   "tokens_in": 190459,
+   "tokens_out": 19541,
+   "wall_s": 50.7,
+   "call_s": 394.0,
+   "usd": 0.5763
+  }
+ ],
+ "llm_c_second_run": {
+  "claude-haiku-5-5": {
+   "gated": {
+    "correct_links": 14,
+    "wrong_links": 0,
+    "links_on_unresolvable": 0,
+    "review_total": 7,
+    "review_on_match_with_right_candidate": 4,
+    "review_on_unresolvable": 2,
+    "review_on_none_cells": 1,
+    "missed_matches": 0
+   },
+   "raw": {
+    "correct_links": 14,
+    "wrong_links": 0,
+    "links_on_unresolvable": 1,
+    "review_total": 6,
+    "review_on_match_with_right_candidate": 4,
+    "review_on_unresolvable": 1,
+    "review_on_none_cells": 1,
+    "missed_matches": 0
+   }
+  },
+  "claude-sonnet-5-5": {
+   "gated": {
+    "correct_links": 15,
+    "wrong_links": 0,
+    "links_on_unresolvable": 0,
+    "review_total": 6,
+    "review_on_match_with_right_candidate": 3,
+    "review_on_unresolvable": 2,
+    "review_on_none_cells": 1,
+    "missed_matches": 0
+   },
+   "raw": {
+    "correct_links": 15,
+    "wrong_links": 0,
+    "links_on_unresolvable": 0,
+    "review_total": 6,
+    "review_on_match_with_right_candidate": 3,
+    "review_on_unresolvable": 2,
+    "review_on_none_cells": 1,
+    "missed_matches": 0
+   }
+  }
+ },
+ "link_threshold_sensitivity_variant_b": {
+  "7.0": {
+   "correct_links": 15,
+   "wrong_links": 0,
+   "links_on_unresolvable": 0,
+   "review_total": 6,
+   "review_on_match_with_right_candidate": 3,
+   "review_on_unresolvable": 2,
+   "review_on_none_cells": 1,
+   "missed_matches": 0
+  },
+  "8.0": {
+   "correct_links": 11,
+   "wrong_links": 0,
+   "links_on_unresolvable": 0,
+   "review_total": 10,
+   "review_on_match_with_right_candidate": 7,
+   "review_on_unresolvable": 2,
+   "review_on_none_cells": 1,
+   "missed_matches": 0
+  },
+  "9.0": {
+   "correct_links": 10,
+   "wrong_links": 0,
+   "links_on_unresolvable": 0,
+   "review_total": 11,
+   "review_on_match_with_right_candidate": 8,
+   "review_on_unresolvable": 2,
+   "review_on_none_cells": 1,
+   "missed_matches": 0
+  },
+  "10.0": {
+   "correct_links": 10,
+   "wrong_links": 0,
+   "links_on_unresolvable": 0,
+   "review_total": 11,
+   "review_on_match_with_right_candidate": 8,
+   "review_on_unresolvable": 2,
+   "review_on_none_cells": 1,
+   "missed_matches": 0
+  },
+  "11.0": {
+   "correct_links": 10,
+   "wrong_links": 0,
+   "links_on_unresolvable": 0,
+   "review_total": 11,
+   "review_on_match_with_right_candidate": 8,
+   "review_on_unresolvable": 2,
+   "review_on_none_cells": 1,
+   "missed_matches": 0
+  },
+  "12.0": {
+   "correct_links": 7,
+   "wrong_links": 0,
+   "links_on_unresolvable": 0,
+   "review_total": 14,
+   "review_on_match_with_right_candidate": 11,
+   "review_on_unresolvable": 2,
+   "review_on_none_cells": 1,
+   "missed_matches": 0
+  }
+ },
+ "unread_as_unresolvable_variant_b": {
+  "correct_links": 9,
+  "wrong_links": 0,
+  "links_on_unresolvable": 1,
+  "review_total": 11,
+  "review_on_match_with_right_candidate": 5,
+  "review_on_unresolvable": 5,
+  "review_on_none_cells": 1,
+  "missed_matches": 0
+ },
+ "spend_total_usd": 0.8592,
+ "spend_calls": 272,
+ "spend_by_step_usd": {
+  "extract_plan_cells:claude-sonnet-5-5": {
+   "calls": 3,
+   "usd": 0.0672
+  },
+  "adjudicate:c:claude-haiku-5-5": {
+   "calls": 33,
+   "usd": 0.0089
+  },
+  "adjudicate:c:claude-sonnet-5-5": {
+   "calls": 32,
+   "usd": 0.1779
+  },
+  "adjudicate:d:claude-haiku-5-5": {
+   "calls": 102,
+   "usd": 0.0289
+  },
+  "adjudicate:d:claude-sonnet-5-5": {
+   "calls": 102,
+   "usd": 0.5763
+  }
+ }
+}

@@ -1,0 +1,850 @@
+{
+ "model": "claude-sonnet-5-5",
+ "cells": [
+  {
+   "row": "16",
+   "level_from_top": 1,
+   "id_visible": "LLU887553?",
+   "weight": "3.7",
+   "colour": "green",
+   "group": "port"
+  },
+  {
+   "row": "16",
+   "level_from_top": 2,
+   "id_visible": "?PZU478919",
+   "weight": "6.2",
+   "colour": "orange",
+   "group": "port"
+  },
+  {
+   "row": "16",
+   "level_from_top": 3,
+   "id_visible": "?MAU450045",
+   "weight": "10.9",
+   "colour": "orange",
+   "group": "port"
+  },
+  {
+   "row": "16",
+   "level_from_top": 4,
+   "id_visible": "?CLU555119",
+   "weight": "15.7",
+   "colour": "orange",
+   "group": "port"
+  },
+  {
+   "row": "16",
+   "level_from_top": 5,
+   "id_visible": "?MAU622473",
+   "weight": "23.9",
+   "colour": "orange",
+   "group": "port"
+  },
+  {
+   "row": "16",
+   "level_from_top": 6,
+   "id_visible": "?PHU650510",
+   "weight": "23.5",
+   "colour": "orange",
+   "group": "port"
+  },
+  {
+   "row": "14",
+   "level_from_top": 1,
+   "id_visible": "CNU793644",
+   "weight": "6.4",
+   "colour": "orange",
+   "group": "port"
+  },
+  {
+   "row": "14",
+   "level_from_top": 2,
+   "id_visible": "MAU470821",
+   "weight": "6.4",
+   "colour": "orange",
+   "group": "port"
+  },
+  {
+   "row": "14",
+   "level_from_top": 3,
+   "id_visible": "CNU793665",
+   "weight": "20.7",
+   "colour": "orange",
+   "group": "port"
+  },
+  {
+   "row": "14",
+   "level_from_top": 4,
+   "id_visible": "LLU777017?",
+   "weight": "23.0",
+   "colour": "orange",
+   "group": "port"
+  },
+  {
+   "row": "14",
+   "level_from_top": 5,
+   "id_visible": "GMU519705",
+   "weight": "19.6",
+   "colour": "orange",
+   "group": "port"
+  },
+  {
+   "row": "14",
+   "level_from_top": 6,
+   "id_visible": "GMU801174",
+   "weight": "28.6",
+   "colour": "orange",
+   "group": "port"
+  },
+  {
+   "row": "12",
+   "level_from_top": 1,
+   "id_visible": "PHU703571",
+   "weight": "6.4",
+   "colour": "orange",
+   "group": "port"
+  },
+  {
+   "row": "12",
+   "level_from_top": 2,
+   "id_visible": "EAU402568",
+   "weight": "6.4",
+   "colour": "orange",
+   "group": "port"
+  },
+  {
+   "row": "12",
+   "level_from_top": 3,
+   "id_visible": "PHU649224",
+   "weight": "19.5",
+   "colour": "orange",
+   "group": "port"
+  },
+  {
+   "row": "12",
+   "level_from_top": 4,
+   "id_visible": "GHU630996",
+   "weight": "23.9",
+   "colour": "orange",
+   "group": "port"
+  },
+  {
+   "row": "12",
+   "level_from_top": 5,
+   "id_visible": "MAU706206",
+   "weight": "23.6",
+   "colour": "orange",
+   "group": "port"
+  },
+  {
+   "row": "12",
+   "level_from_top": 6,
+   "id_visible": "MAU450281",
+   "weight": "23.9",
+   "colour": "orange",
+   "group": "port"
+  },
+  {
+   "row": "10",
+   "level_from_top": 1,
+   "id_visible": "AGU572771",
+   "weight": "6.3",
+   "colour": "orange",
+   "group": "port"
+  },
+  {
+   "row": "10",
+   "level_from_top": 2,
+   "id_visible": "AGU543762",
+   "weight": "6.3",
+   "colour": "orange",
+   "group": "port"
+  },
+  {
+   "row": "10",
+   "level_from_top": 3,
+   "id_visible": "MOU542958",
+   "weight": "21.5",
+   "colour": "orange",
+   "group": "port"
+  },
+  {
+   "row": "10",
+   "level_from_top": 4,
+   "id_visible": "AIU960058?",
+   "weight": "23.7",
+   "colour": "orange",
+   "group": "port"
+  },
+  {
+   "row": "10",
+   "level_from_top": 5,
+   "id_visible": "MAU693117",
+   "weight": "23.4",
+   "colour": "orange",
+   "group": "port"
+  },
+  {
+   "row": "10",
+   "level_from_top": 6,
+   "id_visible": "MAU563318",
+   "weight": "23.2",
+   "colour": "orange",
+   "group": "port"
+  },
+  {
+   "row": "08",
+   "level_from_top": 1,
+   "id_visible": "ESU576642",
+   "weight": "6.4",
+   "colour": "orange",
+   "group": "port"
+  },
+  {
+   "row": "08",
+   "level_from_top": 2,
+   "id_visible": "RUU743400",
+   "weight": "6.4",
+   "colour": "orange",
+   "group": "port"
+  },
+  {
+   "row": "08",
+   "level_from_top": 3,
+   "id_visible": "EKU569505",
+   "weight": "21.4",
+   "colour": "orange",
+   "group": "port"
+  },
+  {
+   "row": "08",
+   "level_from_top": 4,
+   "id_visible": "FAU?21278",
+   "weight": "23.7",
+   "colour": "orange",
+   "group": "port"
+  },
+  {
+   "row": "08",
+   "level_from_top": 5,
+   "id_visible": "EAU404731",
+   "weight": "23.9",
+   "colour": "orange",
+   "group": "port"
+  },
+  {
+   "row": "08",
+   "level_from_top": 6,
+   "id_visible": "MAU578157",
+   "weight": "23.5",
+   "colour": "orange",
+   "group": "port"
+  },
+  {
+   "row": "06",
+   "level_from_top": 1,
+   "id_visible": "PHU640157",
+   "weight": "3.9",
+   "colour": "green",
+   "group": "port"
+  },
+  {
+   "row": "06",
+   "level_from_top": 2,
+   "id_visible": "GHU961642",
+   "weight": "6.3",
+   "colour": "orange",
+   "group": "port"
+  },
+  {
+   "row": "06",
+   "level_from_top": 3,
+   "id_visible": "CNU293667",
+   "weight": "22.2",
+   "colour": "orange",
+   "group": "port"
+  },
+  {
+   "row": "06",
+   "level_from_top": 4,
+   "id_visible": "CNU567533",
+   "weight": "23.7",
+   "colour": "orange",
+   "group": "port"
+  },
+  {
+   "row": "06",
+   "level_from_top": 5,
+   "id_visible": "EAU404067",
+   "weight": "23.8",
+   "colour": "orange",
+   "group": "port"
+  },
+  {
+   "row": "06",
+   "level_from_top": 6,
+   "id_visible": "MAU754445",
+   "weight": "25.0",
+   "colour": "orange",
+   "group": "port"
+  },
+  {
+   "row": "04",
+   "level_from_top": 1,
+   "id_visible": "MAU537921",
+   "weight": "3.7",
+   "colour": "green",
+   "group": "center"
+  },
+  {
+   "row": "02",
+   "level_from_top": 1,
+   "id_visible": "FAU425996",
+   "weight": "3.9",
+   "colour": "green",
+   "group": "center"
+  },
+  {
+   "row": "00",
+   "level_from_top": 1,
+   "id_visible": "C??625670",
+   "weight": "3.7",
+   "colour": "green",
+   "group": "center"
+  },
+  {
+   "row": "01",
+   "level_from_top": 1,
+   "id_visible": "XDU205536",
+   "weight": "3.9",
+   "colour": "green",
+   "group": "center"
+  },
+  {
+   "row": "03",
+   "level_from_top": 1,
+   "id_visible": "CLU161709",
+   "weight": "3.9",
+   "colour": "green",
+   "group": "center"
+  },
+  {
+   "row": "04",
+   "level_from_top": 2,
+   "id_visible": "MAU355822",
+   "weight": "3.7",
+   "colour": "green",
+   "group": "center"
+  },
+  {
+   "row": "02",
+   "level_from_top": 2,
+   "id_visible": "FAU447320",
+   "weight": "3.5",
+   "colour": "green",
+   "group": "center"
+  },
+  {
+   "row": "00",
+   "level_from_top": 2,
+   "id_visible": "MOU657836",
+   "weight": "4.0",
+   "colour": "green",
+   "group": "center"
+  },
+  {
+   "row": "01",
+   "level_from_top": 2,
+   "id_visible": "MAU940196",
+   "weight": "3.7",
+   "colour": "green",
+   "group": "center"
+  },
+  {
+   "row": "03",
+   "level_from_top": 2,
+   "id_visible": "EGU648664",
+   "weight": "3.9",
+   "colour": "green",
+   "group": "center"
+  },
+  {
+   "row": "04",
+   "level_from_top": 3,
+   "id_visible": "EAU411582",
+   "weight": "3.9",
+   "colour": "green",
+   "group": "center"
+  },
+  {
+   "row": "02",
+   "level_from_top": 3,
+   "id_visible": "CLU541549",
+   "weight": "3.5",
+   "colour": "green",
+   "group": "center"
+  },
+  {
+   "row": "00",
+   "level_from_top": 3,
+   "id_visible": "MAU494086",
+   "weight": "3.3",
+   "colour": "green",
+   "group": "center"
+  },
+  {
+   "row": "01",
+   "level_from_top": 3,
+   "id_visible": "EGU513895",
+   "weight": "3.9",
+   "colour": "green",
+   "group": "center"
+  },
+  {
+   "row": "03",
+   "level_from_top": 3,
+   "id_visible": "CLU864823",
+   "weight": "3.9",
+   "colour": "green",
+   "group": "center"
+  },
+  {
+   "row": "04",
+   "level_from_top": 4,
+   "id_visible": "XDU212221",
+   "weight": "3.9",
+   "colour": "green",
+   "group": "center"
+  },
+  {
+   "row": "02",
+   "level_from_top": 4,
+   "id_visible": "MAU764222",
+   "weight": "22.0",
+   "colour": "blue",
+   "group": "center"
+  },
+  {
+   "row": "00",
+   "level_from_top": 4,
+   "id_visible": "CAU219562",
+   "weight": "23.0",
+   "colour": "blue",
+   "group": "center"
+  },
+  {
+   "row": "01",
+   "level_from_top": 4,
+   "id_visible": "AHU678842",
+   "weight": "23.3",
+   "colour": "blue",
+   "group": "center"
+  },
+  {
+   "row": "03",
+   "level_from_top": 4,
+   "id_visible": "EHU564782",
+   "weight": "3.9",
+   "colour": "green",
+   "group": "center"
+  },
+  {
+   "row": "04",
+   "level_from_top": 5,
+   "id_visible": "FAU597051",
+   "weight": "28.0",
+   "colour": "blue",
+   "group": "center"
+  },
+  {
+   "row": "02",
+   "level_from_top": 5,
+   "id_visible": "GMU553264",
+   "weight": "25.4",
+   "colour": "blue",
+   "group": "center"
+  },
+  {
+   "row": "00",
+   "level_from_top": 5,
+   "id_visible": "GMU554525",
+   "weight": "13.4",
+   "colour": "blue",
+   "group": "center"
+  },
+  {
+   "row": "01",
+   "level_from_top": 5,
+   "id_visible": "GMU514755",
+   "weight": "12.7",
+   "colour": "blue",
+   "group": "center"
+  },
+  {
+   "row": "03",
+   "level_from_top": 5,
+   "id_visible": "MOU627306",
+   "weight": "14.9",
+   "colour": "blue",
+   "group": "center"
+  },
+  {
+   "row": "04",
+   "level_from_top": 6,
+   "id_visible": "GMU527748",
+   "weight": "28.2",
+   "colour": "blue",
+   "group": "center"
+  },
+  {
+   "row": "02",
+   "level_from_top": 6,
+   "id_visible": "EKU900972",
+   "weight": "25.4",
+   "colour": "blue",
+   "group": "center"
+  },
+  {
+   "row": "00",
+   "level_from_top": 6,
+   "id_visible": "GMU526947",
+   "weight": "29.1",
+   "colour": "blue",
+   "group": "center"
+  },
+  {
+   "row": "01",
+   "level_from_top": 6,
+   "id_visible": "GMU525275",
+   "weight": "23.2",
+   "colour": "blue",
+   "group": "center"
+  },
+  {
+   "row": "03",
+   "level_from_top": 6,
+   "id_visible": "EMU535055",
+   "weight": "28.2",
+   "colour": "blue",
+   "group": "center"
+  },
+  {
+   "row": "05",
+   "level_from_top": 1,
+   "id_visible": "GHU633555",
+   "weight": "3.9",
+   "colour": "green",
+   "group": "starboard"
+  },
+  {
+   "row": "07",
+   "level_from_top": 1,
+   "id_visible": "AAU634929",
+   "weight": "6.2",
+   "colour": "orange",
+   "group": "starboard"
+  },
+  {
+   "row": "09",
+   "level_from_top": 1,
+   "id_visible": "MAU654863",
+   "weight": "6.2",
+   "colour": "orange",
+   "group": "starboard"
+  },
+  {
+   "row": "11",
+   "level_from_top": 1,
+   "id_visible": "CNU401739",
+   "weight": "6.3",
+   "colour": "orange",
+   "group": "starboard"
+  },
+  {
+   "row": "13",
+   "level_from_top": 1,
+   "id_visible": "MAU549296",
+   "weight": "3.7",
+   "colour": "green",
+   "group": "starboard"
+  },
+  {
+   "row": "15",
+   "level_from_top": 1,
+   "id_visible": "EMU738245",
+   "weight": "3.9",
+   "colour": "green",
+   "group": "starboard"
+  },
+  {
+   "row": "05",
+   "level_from_top": 2,
+   "id_visible": "PHU702920",
+   "weight": "6.4",
+   "colour": "orange",
+   "group": "starboard"
+  },
+  {
+   "row": "07",
+   "level_from_top": 2,
+   "id_visible": "MAU552214",
+   "weight": "6.4",
+   "colour": "orange",
+   "group": "starboard"
+  },
+  {
+   "row": "09",
+   "level_from_top": 2,
+   "id_visible": "EAU467291",
+   "weight": "6.2",
+   "colour": "orange",
+   "group": "starboard"
+  },
+  {
+   "row": "11",
+   "level_from_top": 2,
+   "id_visible": "MAU463261",
+   "weight": "5.8",
+   "colour": "orange",
+   "group": "starboard"
+  },
+  {
+   "row": "13",
+   "level_from_top": 2,
+   "id_visible": "EGU620189",
+   "weight": "6.2",
+   "colour": "orange",
+   "group": "starboard"
+  },
+  {
+   "row": "15",
+   "level_from_top": 2,
+   "id_visible": "RHU689000",
+   "weight": "6.2",
+   "colour": "orange",
+   "group": "starboard"
+  },
+  {
+   "row": "05",
+   "level_from_top": 3,
+   "id_visible": "AIU897824",
+   "weight": "22.8",
+   "colour": "orange",
+   "group": "starboard"
+  },
+  {
+   "row": "07",
+   "level_from_top": 3,
+   "id_visible": "CLU644877",
+   "weight": "22.8",
+   "colour": "orange",
+   "group": "starboard"
+  },
+  {
+   "row": "09",
+   "level_from_top": 3,
+   "id_visible": "CNU520221",
+   "weight": "22.7",
+   "colour": "orange",
+   "group": "starboard"
+  },
+  {
+   "row": "11",
+   "level_from_top": 3,
+   "id_visible": "RHU707924",
+   "weight": "22.5",
+   "colour": "orange",
+   "group": "starboard"
+  },
+  {
+   "row": "13",
+   "level_from_top": 3,
+   "id_visible": "AIU971419",
+   "weight": "22.7",
+   "colour": "orange",
+   "group": "starboard"
+  },
+  {
+   "row": "15",
+   "level_from_top": 3,
+   "id_visible": "CIU90090?",
+   "weight": "6.3",
+   "colour": "orange",
+   "group": "starboard"
+  },
+  {
+   "row": "05",
+   "level_from_top": 4,
+   "id_visible": "PHU661175",
+   "weight": "23.7",
+   "colour": "orange",
+   "group": "starboard"
+  },
+  {
+   "row": "07",
+   "level_from_top": 4,
+   "id_visible": "ESU623769",
+   "weight": "23.9",
+   "colour": "orange",
+   "group": "starboard"
+  },
+  {
+   "row": "09",
+   "level_from_top": 4,
+   "id_visible": "MAU474825",
+   "weight": "23.7",
+   "colour": "orange",
+   "group": "starboard"
+  },
+  {
+   "row": "11",
+   "level_from_top": 4,
+   "id_visible": "CNU340272",
+   "weight": "23.6",
+   "colour": "orange",
+   "group": "starboard"
+  },
+  {
+   "row": "13",
+   "level_from_top": 4,
+   "id_visible": "MAU798407",
+   "weight": "23.8",
+   "colour": "orange",
+   "group": "starboard"
+  },
+  {
+   "row": "15",
+   "level_from_top": 4,
+   "id_visible": "RXU962831",
+   "weight": "22.8",
+   "colour": "orange",
+   "group": "starboard"
+  },
+  {
+   "row": "05",
+   "level_from_top": 5,
+   "id_visible": "MAU701307",
+   "weight": "23.1",
+   "colour": "orange",
+   "group": "starboard"
+  },
+  {
+   "row": "07",
+   "level_from_top": 5,
+   "id_visible": "?DU472466",
+   "weight": "23.8",
+   "colour": "orange",
+   "group": "starboard"
+  },
+  {
+   "row": "09",
+   "level_from_top": 5,
+   "id_visible": "MAU386023",
+   "weight": "23.6",
+   "colour": "orange",
+   "group": "starboard"
+  },
+  {
+   "row": "11",
+   "level_from_top": 5,
+   "id_visible": "PHU738784",
+   "weight": "23.8",
+   "colour": "orange",
+   "group": "starboard"
+  },
+  {
+   "row": "13",
+   "level_from_top": 5,
+   "id_visible": "MAU431822",
+   "weight": "23.8",
+   "colour": "orange",
+   "group": "starboard"
+  },
+  {
+   "row": "15",
+   "level_from_top": 5,
+   "id_visible": "EGU414731",
+   "weight": "23.8",
+   "colour": "orange",
+   "group": "starboard"
+  },
+  {
+   "row": "05",
+   "level_from_top": 6,
+   "id_visible": "MAU797755",
+   "weight": "23.6",
+   "colour": "orange",
+   "group": "starboard"
+  },
+  {
+   "row": "07",
+   "level_from_top": 6,
+   "id_visible": "MAU937855",
+   "weight": "23.6",
+   "colour": "orange",
+   "group": "starboard"
+  },
+  {
+   "row": "09",
+   "level_from_top": 6,
+   "id_visible": "RHU797314",
+   "weight": "23.5",
+   "colour": "orange",
+   "group": "starboard"
+  },
+  {
+   "row": "11",
+   "level_from_top": 6,
+   "id_visible": "CLU656792",
+   "weight": "23.7",
+   "colour": "orange",
+   "group": "starboard"
+  },
+  {
+   "row": "13",
+   "level_from_top": 6,
+   "id_visible": "PHU706609",
+   "weight": "23.7",
+   "colour": "orange",
+   "group": "starboard"
+  },
+  {
+   "row": "15",
+   "level_from_top": 6,
+   "id_visible": "CNU502231",
+   "weight": "23.5",
+   "colour": "orange",
+   "group": "starboard"
+  }
+ ],
+ "ledger": [
+  {
+   "label": "extract_plan_cells:port:claude-sonnet-5-5",
+   "model": "claude-sonnet-5-5",
+   "input_tokens": 3689,
+   "output_tokens": 1600,
+   "seconds": 14.69,
+   "usd": 0.023378,
+   "stop_reason": "end_turn"
+  },
+  {
+   "label": "extract_plan_cells:center:claude-sonnet-5-5",
+   "model": "claude-sonnet-5-5",
+   "input_tokens": 3689,
+   "output_tokens": 1311,
+   "seconds": 9.77,
+   "usd": 0.020488,
+   "stop_reason": "end_turn"
+  },
+  {
+   "label": "extract_plan_cells:starboard:claude-sonnet-5-5",
+   "model": "claude-sonnet-5-5",
+   "input_tokens": 3691,
+   "output_tokens": 1591,
+   "seconds": 11.04,
+   "usd": 0.023292,
+   "stop_reason": "end_turn"
+  }
+ ]
+}

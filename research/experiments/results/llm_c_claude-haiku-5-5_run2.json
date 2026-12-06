@@ -1,0 +1,504 @@
+{
+ "mode": "c",
+ "model": "claude-haiku-5-5",
+ "cases": 11,
+ "wall_seconds": 7.7,
+ "sum_call_seconds": 48.9,
+ "tokens_in": 18302,
+ "tokens_out": 2247,
+ "usd": 0.003,
+ "metrics_raw": {
+  "cells": 102,
+  "label_none": 82,
+  "label_match": 18,
+  "review_total": 6,
+  "review_on_match_with_right_candidate": 4,
+  "label_unresolvable": 2,
+  "links_on_unresolvable": 1,
+  "review_on_unresolvable": 1,
+  "correct_links": 14,
+  "review_on_none_cells": 1,
+  "wrong_link_list": [],
+  "unsafe_link_list": [
+   {
+    "pos": "14/1",
+    "stub": "CNU793644",
+    "linked": "TCNU7936445",
+    "candidate_truth": "TCNU7936445",
+    "why": "Stub unique in B/L, but Figure 6 row 14 tier 92 = 28.1 t vs B/L 26,590 kg. No B/L row weighs 26.5 t at a deck position in Figure 6, and row 14 total (Table 1, 146.2 t) fits Figure 6 values (146.0 t), not the B/L weights (145.5 t). Sources cannot settle."
+   }
+  ],
+  "review_list": [
+   {
+    "pos": "16/2",
+    "stub": "?PZU478919",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "14/2",
+    "stub": "MAU470821",
+    "proposed": null,
+    "label": "unresolvable"
+   },
+   {
+    "pos": "8/1",
+    "stub": "ESU576642",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "9/1",
+    "stub": "MAU654863",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "15/2",
+    "stub": "RHU689000",
+    "proposed": "TRHU8690004",
+    "label": "match"
+   },
+   {
+    "pos": "9/4",
+    "stub": "MAU474825",
+    "proposed": null,
+    "label": "none"
+   }
+  ]
+ },
+ "metrics_gated": {
+  "cells": 102,
+  "label_none": 82,
+  "label_match": 18,
+  "review_total": 7,
+  "review_on_match_with_right_candidate": 4,
+  "label_unresolvable": 2,
+  "review_on_unresolvable": 2,
+  "correct_links": 14,
+  "review_on_none_cells": 1,
+  "wrong_link_list": [],
+  "unsafe_link_list": [],
+  "review_list": [
+   {
+    "pos": "16/2",
+    "stub": "?PZU478919",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "14/1",
+    "stub": "CNU793644",
+    "proposed": "TCNU7936445",
+    "label": "unresolvable"
+   },
+   {
+    "pos": "14/2",
+    "stub": "MAU470821",
+    "proposed": null,
+    "label": "unresolvable"
+   },
+   {
+    "pos": "8/1",
+    "stub": "ESU576642",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "9/1",
+    "stub": "MAU654863",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "15/2",
+    "stub": "RHU689000",
+    "proposed": "TRHU8690004",
+    "label": "match"
+   },
+   {
+    "pos": "9/4",
+    "stub": "MAU474825",
+    "proposed": null,
+    "label": "none"
+   }
+  ]
+ },
+ "metrics_gated_unread_as_unresolvable": {
+  "cells": 102,
+  "label_none": 82,
+  "label_match": 14,
+  "review_total": 7,
+  "review_on_match_with_right_candidate": 3,
+  "label_unresolvable": 6,
+  "review_on_unresolvable": 3,
+  "correct_links": 11,
+  "links_on_unresolvable": 3,
+  "review_on_none_cells": 1,
+  "wrong_link_list": [],
+  "unsafe_link_list": [
+   {
+    "pos": "10/1",
+    "stub": "AGU572771",
+    "linked": "MAGU5727701",
+    "candidate_truth": "MAGU5727701",
+    "why": "Last digit unreadable; only MAGU5727701 fits; Figure 6 row 10 tier 92 = 28.1 vs 28,195 kg."
+   },
+   {
+    "pos": "6/2",
+    "stub": "GHU961642",
+    "linked": "TGHU9816420",
+    "candidate_truth": "TGHU9816420",
+    "why": "One digit unclear; only TGHU9816420 fits; Figure 6 row 6 tier 90 = 26.7 vs 26,735 kg."
+   },
+   {
+    "pos": "15/3",
+    "stub": "CIU90090?",
+    "linked": "FCIU9009014",
+    "candidate_truth": "FCIU9009014",
+    "why": "Last digit unreadable; only FCIU9009014 fits; Figure 6 row 15 tier 88 = 28.6 vs 28,649 kg."
+   }
+  ],
+  "review_list": [
+   {
+    "pos": "16/2",
+    "stub": "?PZU478919",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "14/1",
+    "stub": "CNU793644",
+    "proposed": "TCNU7936445",
+    "label": "unresolvable"
+   },
+   {
+    "pos": "14/2",
+    "stub": "MAU470821",
+    "proposed": null,
+    "label": "unresolvable"
+   },
+   {
+    "pos": "8/1",
+    "stub": "ESU576642",
+    "proposed": null,
+    "label": "unresolvable"
+   },
+   {
+    "pos": "9/1",
+    "stub": "MAU654863",
+    "proposed": null,
+    "label": "match"
+   },
+   {
+    "pos": "15/2",
+    "stub": "RHU689000",
+    "proposed": "TRHU8690004",
+    "label": "match"
+   },
+   {
+    "pos": "9/4",
+    "stub": "MAU474825",
+    "proposed": null,
+    "label": "none"
+   }
+  ]
+ },
+ "results": [
+  {
+   "pos": "16/2",
+   "stub": "?PZU478919",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E4"
+    ],
+    "reason": "Stub PZU478919 differs from candidate C1 characters 2-10 (PZU478918) in the final digit (9 vs 8), which could be an OCR confusion on a blurred image; weight check passes (B/L 25.138 t vs Figure 6 25.1 t, difference 0.038 t), but the ID mismatch is unresolved, so no link is made and manual review is needed."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "APZU4789180"
+   ],
+   "tokens_in": 1186,
+   "tokens_out": 187,
+   "seconds": 4.87,
+   "usd": 0.00021210000000000003
+  },
+  {
+   "pos": "14/1",
+   "stub": "CNU793644",
+   "answer": {
+    "decision": "link",
+    "candidate_id": "C1",
+    "relation": "SAME_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E2",
+     "E3",
+     "E7"
+    ],
+    "reason": "Stub CNU793644 matches characters 2-10 of C1 (TCNU7936445) exactly with 0 differing positions and 0 unread characters. C1's B/L weight of 26590 kg differs from the Figure 6 verified weight of 28.1 t by -1.51 t, which exceeds the 0.1 t tolerance, so the weight rule rejects this link and the correct decision is needs_review rather than link."
+   },
+   "verified": false,
+   "verify_note": "B/L weight 26.590 t contradicts Figure 6 28.1 t",
+   "candidates": [
+    "TCNU7936445",
+    "APHU7029208",
+    "MAGU5727701",
+    "DRYU4074909"
+   ],
+   "tokens_in": 1819,
+   "tokens_out": 200,
+   "seconds": 5.16,
+   "usd": 0.00028189999999999997
+  },
+  {
+   "pos": "14/2",
+   "stub": "MAU470821",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2",
+     "E7"
+    ],
+    "reason": "Only C1 matches the stub (0 differing characters), but its B/L weight of 27052 kg differs from the Figure 6 weight of 26.0 t by 1.052 t, exceeding the 0.1 t tolerance, so C1 cannot be linked. C2, C3 and C4 mismatch the stub in several characters and their weights are within tolerance, but the ID evidence does not support them clearly. No candidate is supported clearly enough, so this requires human review."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU4708219",
+    "CMAU4832615",
+    "CMAU8549835",
+    "MAGU5437620"
+   ],
+   "tokens_in": 1784,
+   "tokens_out": 213,
+   "seconds": 5.83,
+   "usd": 0.0002849
+  },
+  {
+   "pos": "10/1",
+   "stub": "AGU572771",
+   "answer": {
+    "decision": "link",
+    "candidate_id": "C1",
+    "relation": "SAME_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E3",
+     "E6"
+    ],
+    "reason": "Stub AGU572771 matches characters 2-10 of C1 (MAGU5727701) except one position (9:1 vs 0), consistent with the known glyph confusion of 1/0; C2 and C3 differ at many positions. C1's B/L weight 28195 kg is 0.095 t from the Figure 6 weight of 28.1 t, within the 0.1 t tolerance, so it is not excluded."
+   },
+   "verified": true,
+   "verify_note": "ok",
+   "candidates": [
+    "MAGU5727701",
+    "APHU7029208",
+    "DRYU4074909"
+   ],
+   "tokens_in": 1610,
+   "tokens_out": 194,
+   "seconds": 4.96,
+   "usd": 0.000258
+  },
+  {
+   "pos": "8/1",
+   "stub": "ESU576642",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2",
+     "E7"
+    ],
+    "reason": "C1 is the closest ID match (2 differing positions, 4:5->6 and 7:6->8, which are plausible OCR glyph confusions) and its B/L weight is within 0.1 t of the Figure 6 weight, but the stub ESU576642 still does not clearly match C1's characters ESU676842 better than alternatives, and the ID mismatches are not certain to be reader errors. C2, C3 and C4 have 7-8 differing positions and are poor matches. Evidence does not support any candidate clearly enough, so manual review is required."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "GESU6768428",
+    "TCLU4446262",
+    "CAAU6172979",
+    "TCNU3619191"
+   ],
+   "tokens_in": 1832,
+   "tokens_out": 239,
+   "seconds": 5.29,
+   "usd": 0.00030270000000000004
+  },
+  {
+   "pos": "8/2",
+   "stub": "RUU743400",
+   "answer": {
+    "decision": "link",
+    "candidate_id": "C1",
+    "relation": "SAME_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E2",
+     "E3",
+     "E6"
+    ],
+    "reason": "C1 differs from the stub at only one position (2:U->L, a plausible U/L glyph confusion from the blurred read), while C2 and C3 differ at eight positions each. C1's B/L weight 25855 kg is 0.055 t from the Figure 6 weight of 25.8 t, within the 0.1 t tolerance, whereas C2 and C3 are not supported by the stub. C1 is clearly better than the alternatives."
+   },
+   "verified": true,
+   "verify_note": "ok",
+   "candidates": [
+    "TRLU7434006",
+    "TCNU4017394",
+    "BEAU4158666"
+   ],
+   "tokens_in": 1617,
+   "tokens_out": 204,
+   "seconds": 4.87,
+   "usd": 0.00026370000000000007
+  },
+  {
+   "pos": "6/2",
+   "stub": "GHU961642",
+   "answer": {
+    "decision": "link",
+    "candidate_id": "C1",
+    "relation": "SAME_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E2",
+     "E3",
+     "E6"
+    ],
+    "reason": "C1 differs from the stub at only one position (5:6 vs 8, a plausible misread of the blurred glyph), while C2 and C3 differ at 7 and 8 positions respectively. C1's B/L weight 26735 kg is within 0.035 t of the Figure 6 weight of 26.7 t, well inside the 0.1 t tolerance, so it is not contradicted."
+   },
+   "verified": true,
+   "verify_note": "ok",
+   "candidates": [
+    "TGHU9816420",
+    "TCNU7915648",
+    "SEGU6367190"
+   ],
+   "tokens_in": 1610,
+   "tokens_out": 187,
+   "seconds": 5.95,
+   "usd": 0.0002545
+  },
+  {
+   "pos": "9/1",
+   "stub": "MAU654863",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2",
+     "E7"
+    ],
+    "reason": "Stub MAU654863 differs from C1 CMAU8549835 in 3 positions (4:6->8, 7:8->9, 8:6->8) and from C2 in 5 positions, while C3 and C4 differ in 8 positions each, so no candidate is clearly better; C1 (weight diff 0.046 t) and C2 (0.055 t) both pass the 0.1 t weight check but neither ID match is convincing given OCR confusion among 6/8/5/9/3, so the case needs human review rather than a link."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU8549835",
+    "CMAU4832615",
+    "TCNU4017394",
+    "TRLU7434006"
+   ],
+   "tokens_in": 1826,
+   "tokens_out": 232,
+   "seconds": 4.94,
+   "usd": 0.00029860000000000005
+  },
+  {
+   "pos": "11/2",
+   "stub": "MAU463261",
+   "answer": {
+    "decision": "link",
+    "candidate_id": "C1",
+    "relation": "SAME_CONTAINER",
+    "evidence_ids": [
+     "E1",
+     "E2",
+     "E3",
+     "E7"
+    ],
+    "reason": "Stub MAU463261 differs from C1 characters 2-10 (MAU483261) at only one position (5:6->8), a plausible 6/8 glyph confusion; C1 B/L weight 25.955 t is within 0.1 t of the Figure 6 weight of 25.9 t, while other candidates differ by more ID positions and C3 falls outside the 0.1 t weight tolerance."
+   },
+   "verified": true,
+   "verify_note": "ok",
+   "candidates": [
+    "CMAU4832615",
+    "CMAU8549835",
+    "TCNU4017394",
+    "TRLU7434006"
+   ],
+   "tokens_in": 1805,
+   "tokens_out": 192,
+   "seconds": 2.3,
+   "usd": 0.0002765
+  },
+  {
+   "pos": "15/2",
+   "stub": "RHU689000",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "C1",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2",
+     "E3",
+     "E8"
+    ],
+    "reason": "C1 TRHU8690004 is the closest ID match to stub RHU689000, differing in only two glyphs (6/8 and 8/6 confusions), and its B/L weight 27.043 t is within 0.1 t of the Figure 6 weight 27.0 t. However, two character mismatches from an OCR-blurred stub and a weight-only agreement are not clear enough to link, and the B/L lists 39 containers so none is possible. Other candidates have far worse ID matches, but a confident link is not justified, so route to review."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "TRHU8690004",
+    "TCNU2198966",
+    "SEGU6201892",
+    "CMAU4708219",
+    "BEAU4025684"
+   ],
+   "tokens_in": 2042,
+   "tokens_out": 235,
+   "seconds": 2.73,
+   "usd": 0.00032170000000000007
+  },
+  {
+   "pos": "9/4",
+   "stub": "MAU474825",
+   "answer": {
+    "decision": "needs_review",
+    "candidate_id": "NONE",
+    "relation": "UNDETERMINED",
+    "evidence_ids": [
+     "E1",
+     "E2",
+     "E3",
+     "E4"
+    ],
+    "reason": "The stub MAU474825 differs from candidate C1 (MAU470821) at two character positions (4 vs 0 and 5 vs 1), which could reflect OCR confusion but is not a clear match, and Figure 6 provides no verified weight at this position to confirm or rule out C1, so no link can be made."
+   },
+   "verified": false,
+   "verify_note": "not a link",
+   "candidates": [
+    "CMAU4708219"
+   ],
+   "tokens_in": 1171,
+   "tokens_out": 164,
+   "seconds": 2.04,
+   "usd": 0.00019910000000000001
+  }
+ ]
+}

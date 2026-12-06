@@ -1,0 +1,31 @@
+{
+ "bl_rows": 39,
+ "bl_valid_check_digit": 39,
+ "single_digit_substitution": {
+  "tested": 2457,
+  "still_valid": 33
+ },
+ "adjacent_transposition": {
+  "tested": 216,
+  "still_valid": 1
+ },
+ "valid_numbers_per_stub": {
+  "9_chars_first_letter_and_check_digit_missing": 26,
+  "10_chars_check_digit_missing": 1,
+  "note": "A 9-char stub fits one valid number for every possible first owner letter: the check digit can always be recomputed, so it cannot choose between them."
+ },
+ "example_stub_CNU793644_valid_completions": 26,
+ "bl_tail_pairwise_mismatches": {
+  "pairs": 741,
+  "min": 3,
+  "pairs_le_2": 0,
+  "pairs_le_3": 3
+ },
+ "non_cohort_cells_vs_bl_best_id_mismatch": {
+  "none_cells": 82,
+  "le0": 0,
+  "le1": 0,
+  "le2": 2,
+  "le3": 10
+ }
+}
