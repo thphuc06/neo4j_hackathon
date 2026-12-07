@@ -2,6 +2,8 @@
 
 When one shipment detail changes, see which export documents are stale, why, and what each should say.
 
+**Demo video (2 min):** https://www.youtube.com/watch?v=SiCcwnjExL4
+
 ![Shipset previews five stale documents after the SHP-001 seal changes](docs/screenshots/ripple.png)
 
 ## Use case
