@@ -16,7 +16,9 @@ from __future__ import annotations
 import argparse
 import asyncio
 import base64
+import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -29,7 +31,39 @@ from playwright.async_api import Locator, Page, async_playwright
 HERE = Path(__file__).resolve().parent
 OVERLAY = (HERE / "overlay.js").read_text(encoding="utf-8")
 W, H = 1280, 720
-ASK_QUESTION = "Why is the draft B/L seal number wrong in SHP-001?"
+ASK_QUESTION = ("Which documents in SHP-001 still carry the old seal number, and through which "
+                "copy chain did each one get it?")
+
+#: Voice-over lines, one per beat. ``scripts/demo_video/voice.py`` speaks them with Amazon Polly;
+#: each beat holds the shot for as long as its line runs, so the cut follows the narration.
+VOICE = {
+    "h1": "This is one shipment's customs file. A hundred and fifteen scanned pages.",
+    "h2": "Page forty-two declares one seal. Page thirty-nine found a different one. "
+          "Would you have caught it?",
+    "h3": "Shipset traces every shipping value to the page it came from.",
+    "u1": "Drop in the raw packet. No template.",
+    "u2": "Claude Haiku triages every page, four at a time, and keeps only the pages that list "
+          "containers.",
+    "u3": "Sonnet reads only those. Every seal comes back with its page and the quoted text.",
+    "u4": "Reviewed and saved: the PDF is now nodes on a Relate graph.",
+    "u5": "Add the bill of lading from the same shipment.",
+    "u5b": "Same case, linked by its B/L number.",
+    "u6": "Seal mismatch. Declared on one page, found on another.",
+    "s1": "Why a graph? Text search finds one stale copy. Lineage finds all four.",
+    "r1": "Now prevent it. A supplier changes one seal number.",
+    "r2": "A rolled-back Relate transaction previews the impact: five documents would go stale.",
+    "r3": "Apply, and the clerk gets a re-issue list.",
+    "a1": "Ask the agent which documents still carry the old seal.",
+    "a2": "It plans out loud, then calls graph tools in parallel, including Cypher it wrote "
+          "itself: a variable-length lineage path.",
+    "a2b": "It plans out loud, then fans out: lineage traces over the graph, run in parallel.",
+    "a3": "Every sentence cites the graph nodes behind it.",
+    "a4": "The B/L copied a copy of a copy. Three hops away.",
+    "f1": "One click commits the corrections, and keeps the old values for audit.",
+    "o1": "Shipset. Built on Relate. Runs from a clone, no API key needed.",
+}
+WORDS_PER_SECOND = 2.7
+VOICE_GAP_MS = 250
 
 HOOK_PAGES = """
 <div class="dv-stack dv-in">
@@ -57,6 +91,36 @@ HOOK_SEALS = """
 <div class="dv-sub dv-in" style="animation-delay:1.1s">One digit. Eighteen pages apart.
 Would you have caught it?</div>
 """
+
+HOOK_TAWAKKAL_PAGES = """
+<div class="dv-stack dv-in">
+  <div class="dv-page" style="transform:rotate(-7deg)"></div>
+  <div class="dv-page" style="transform:rotate(4deg)"></div>
+  <div class="dv-page" style="transform:rotate(-1deg);background:#f8fafc"></div>
+</div>
+<div class="dv-big dv-in"><span id="n">0</span> pages</div>
+<div class="dv-sub dv-in" style="animation-delay:.3s">
+of scanned customs records for two containers into Nhava Sheva, India</div>
+"""
+
+HOOK_TAWAKKAL_SEALS = """
+<div class="dv-mid dv-in">Somewhere inside, the paperwork disagrees.</div>
+<div class="dv-row">
+  <div class="dv-doc dv-in" style="animation-delay:.2s">
+    <h4>Bill of lading <span class="pg">p. 42</span></h4>Container CCLU7072370
+    <div class="dv-seal"><i>21314</i></div>
+  </div>
+  <div class="dv-doc dv-in" style="animation-delay:.5s">
+    <h4>Customs examination <span class="pg">p. 39</span></h4>Container CCLU7072370
+    <div class="dv-seal"><i>203132</i></div>
+  </div>
+</div>
+<div class="dv-sub dv-in" style="animation-delay:1.1s">Same container, different seal.
+Would you have found it in 115 scanned pages?</div>
+"""
+
+HOOKS = {"nhava": (HOOK_PAGES, 111, HOOK_SEALS),
+         "tawakkal": (HOOK_TAWAKKAL_PAGES, 115, HOOK_TAWAKKAL_SEALS)}
 
 TITLE = """
 <div class="dv-big dv-in">Shipset</div>
@@ -100,10 +164,39 @@ runs without an API key</div>
 class Director:
     """Drive the page and keep the overlay in step with real mouse input."""
 
-    def __init__(self, page: Page, base: str, uploads: list | None = None) -> None:
+    def __init__(self, page: Page, base: str, uploads: list | None = None,
+                 hook: str = "nhava") -> None:
         self.page = page
         self.base = base.rstrip("/")
         self.uploads = [Path(path) for path in uploads or []]
+        self.hook = hook
+        self.assets: dict = {}
+        self.voice_ms: dict = {}
+        self.cues: list = []
+        self.busy_until = 0.0
+        self.speed_note = ""
+
+    async def vo(self, key: str, wait: bool = True) -> None:
+        """Start a voice-over line after the previous one ends; hold the shot for it if wait."""
+        delay = self.busy_until - time.time()
+        if delay > 0:
+            await asyncio.sleep(delay)
+        ms = self.voice_ms.get(key) or int(len(VOICE[key].split()) / WORDS_PER_SECOND * 1000)
+        self.cues.append((time.time(), key))
+        self.busy_until = time.time() + (ms + VOICE_GAP_MS) / 1000
+        if wait:
+            await self.wait(ms + VOICE_GAP_MS)
+
+    def js_wall(self, urls: list) -> str:
+        """Thumbnail wall markup for a title card."""
+        return '<div class="dv-wall">' + "".join(
+            f'<img data-p="{i}" src="{u}">' for i, u in enumerate(urls, start=1)) + "</div>"
+
+    async def hush(self) -> None:
+        """Wait until the current voice-over line has finished."""
+        delay = self.busy_until - time.time()
+        if delay > 0:
+            await asyncio.sleep(delay)
 
     async def js(self, expr: str, arg=None):
         """Evaluate an overlay call."""
@@ -155,7 +248,7 @@ class Director:
     async def type(self, target: Locator, text: str) -> None:
         """Click a field and type at a readable pace."""
         await self.click(target, after=200)
-        await target.press_sequentially(text, delay=38)
+        await target.press_sequentially(text, delay=20)
 
     async def zoom(self, *targets: Locator, ms: int = 1000, pad: int = 24) -> None:
         """Zoom the camera onto the union of targets."""
@@ -191,12 +284,49 @@ class Director:
 # --- scenes ------------------------------------------------------------------------------
 
 
+def _quote(crop: dict, title: str, page: int, width: int) -> str:
+    """A scanned excerpt with the value to circle, sized to width."""
+    height = round(crop["height"] * width / crop["width"])
+    x0, y0, x1, y1 = crop["mark"]
+    pad = 6
+    left, top = x0 * width - pad, y0 * height - pad
+    box_w, box_h = (x1 - x0) * width + 2 * pad, (y1 - y0) * height + 2 * pad
+    mark = (f'<div class="mark" style="left:{left:.0f}px;top:{top:.0f}px;'
+            f'width:{box_w:.0f}px;height:{box_h:.0f}px"></div>')
+    return (f'<div class="dv-quote dv-in"><h4>{title}<span class="pg">p. {page}</span></h4>'
+            f'<div class="img"><img src="{crop["url"]}" width="{width}" height="{height}">'
+            f"{mark}</div></div>")
+
+
 async def scene_hook(d: Director) -> None:
-    """0:00 Cold open: 111 pages, then the one-digit seal difference."""
-    await d.card(HOOK_PAGES)
-    await d.js("() => __demo.count('#n', 111, 1600)")
+    """0:00 Cold open: the page count, then the seal difference."""
+    crops = {c["page"]: c for c in d.assets.get("crops", [])}
+    if d.hook == "tawakkal" and d.assets.get("pages") and {39, 42} <= set(crops):
+        urls = d.assets["pages"]
+        await d.card('<div class="dv-big dv-in"><span id="n">0</span> pages</div>'
+                     + d.js_wall(urls)
+                     + '<div class="dv-sub dv-in" style="animation-delay:.3s">of scanned customs '
+                       "records for two containers into Nhava Sheva, India</div>")
+        await asyncio.gather(d.js("n => __demo.count('#n', n, 1600)", len(urls)),
+                             d.js("() => __demo.wallIn('#dv-card', 1600)"), d.vo("h1"))
+        await d.js("() => __demo.wallFocus('#dv-card', [39, 42])")
+        await d.wait(900)
+        await d.card('<div class="dv-mid dv-in">Somewhere inside, the paperwork disagrees.</div>'
+                     '<div class="dv-quotes">'
+                     + _quote(crops[42], "Bill of lading · agents seal", 42, 760)
+                     + _quote(crops[39], "Customs examination · panchanama", 39, 760)
+                     + '</div><div class="dv-sub dv-in" style="animation-delay:1.2s">'
+                       "Container CCLU7072370. Two different seals.</div>")
+        await d.wait(700)
+        await asyncio.gather(d.js("() => __demo.marks('#dv-card', 900)"), d.vo("h2"))
+        await d.card(TITLE)
+        await d.vo("h3")
+        return
+    pages, count, seals = HOOKS[d.hook]
+    await d.card(pages)
+    await d.js("n => __demo.count('#n', n, 1600)", count)
     await d.wait(1800)
-    await d.card(HOOK_SEALS, hold=2200)
+    await d.card(seals, hold=2200)
     await d.js("() => __demo.hit('.dv-seal')")
     await d.wait(3000)
     await d.card(TITLE, hold=2800)
@@ -262,8 +392,8 @@ async def scene_weight(d: Director) -> None:
     await d.say("")
 
 
-async def _extract(d: Director, path: Path) -> None:
-    """Open Upload, pick a file, extract, and wait for the review form."""
+async def _start_extract(d: Director, path: Path) -> None:
+    """Open Upload, pick a file and press Extract."""
     page = d.page
     await d.click(page.locator("#open-evidence"), after=700)
     x, y = await d.point(page.locator("#evidence-file"), ms=600)
@@ -271,8 +401,22 @@ async def _extract(d: Director, path: Path) -> None:
     await page.set_input_files("#evidence-file", str(path))
     await d.wait(400)
     await d.click(page.locator("#extract-evidence"), after=300)
-    await page.locator("#evidence-review").wait_for(state="visible", timeout=180_000)
+
+
+async def _extract(d: Director, path: Path) -> None:
+    """Open Upload, pick a file, extract, and wait for the review form."""
+    await _start_extract(d, path)
+    await d.page.locator("#evidence-review").wait_for(state="visible", timeout=180_000)
     await d.wait(600)
+
+
+def _kept_pages(banner: str) -> list:
+    """Page numbers from the triage banner: "containers on pages 26, 38–39, 96"."""
+    tail = banner.split("pages", 2)[-1]
+    pages = []
+    for first, last in re.findall(r"(\d+)(?:\s*[–-]\s*(\d+))?", tail):
+        pages.extend(range(int(first), int(last or first) + 1))
+    return pages
 
 
 def _pdf_pages(path: Path) -> int:
@@ -285,47 +429,79 @@ def _pdf_pages(path: Path) -> int:
 
 
 async def scene_upload(d: Director) -> None:
-    """0:11 From raw PDF to graph: triage, extraction with page refs, review, save, finding."""
+    """0:13 From raw PDF to graph: triage, extraction with page refs, review, save, finding."""
     page = d.page
     files = d.uploads
-    await d.goto("/")
+    await d.goto("/", settle=800)
     await d.card("")
     await d.js("() => __demo.cursor(true)")
     total = _pdf_pages(files[0])
-    await d.say(f"Drop in the raw file{f': {total} pages' if total else ''}.",
-                "Scanned, mixed documents, no template")
-    await _extract(d, files[0])
+    await d.say(f"Drop in the raw packet{f': {total} scanned pages' if total else ''}.",
+                "Mixed documents, no template")
+    await d.vo("u1", wait=False)
+    await _start_extract(d, files[0])
+    urls = d.assets.get("pages") or []
+    scanning = None
+    if urls and len(urls) == total:
+        await d.say("")
+        scanning = asyncio.ensure_future(d.js(
+            "([u, t, f]) => __demo.scan(u, t, f)",
+            [urls, "Claude Haiku triages every page",
+             "4 pages per call, 4 calls at a time" + d.speed_note]))
+        await d.vo("u2", wait=False)
+    await page.locator("#evidence-review").wait_for(state="visible", timeout=180_000)
     banner = page.locator("#evidence-triage")
-    if await banner.is_visible():
-        text = (await banner.text_content() or "").strip()
+    text = (await banner.text_content() or "").strip() if await banner.is_visible() else ""
+    if scanning is not None:
+        kept = _kept_pages(text)
+        await d.js("([k, f]) => __demo.scanDone(k, f)", [
+            kept, f"<b>{len(kept)} of {total}</b> pages list containers. "
+                  "Only those go to the detailed reading."])
+        await d.hush()
+        await d.wait(900)
+        await d.js("() => __demo.scanOff()")
+        await scanning
+    if text and scanning is None:
         await d.zoom(banner, page.locator("#evidence-preview"), ms=800, pad=16)
-        await d.say(f"Claude triages every page first. <b>{text}</b>",
-                    "Only those pages go to the detailed reading.")
-        await d.wait(2600)
+        await d.say(f"<b>{text}</b>", "The preview opens on the first kept page.")
+        await d.wait(1600)
     rows = page.locator("#evidence-review-rows")
     await d.zoom(rows.locator("> *").nth(1), page.locator("#evidence-preview"), ms=800, pad=12)
-    await d.say("Every seal comes back with its page and the quoted text,",
-                "and a person reviews it before anything is saved.")
-    await d.wait(2600)
+    await d.say("Every seal comes back with its <b>page</b> and the <b>quoted text</b>,",
+                "and who applied it. A person reviews before anything is saved.")
+    await d.vo("u3")
     await d.unzoom(ms=500)
-    await d.click(page.locator("#save-evidence"), after=1600)
-    await d.say("Saved. The PDF is now nodes on a Relate graph.")
-    await d.wait(1800)
+    await d.click(page.locator("#save-evidence"), after=1400)
+    await d.say("Saved. The PDF is now nodes on a <b>Relate graph</b>.")
+    await d.vo("u4")
     for path in files[1:]:
-        await d.say("Add the terminal's report of the same container.")
+        await d.say("Add the bill of lading from the same shipment.")
+        await d.vo("u5", wait=False)
         await _extract(d, path)
-        await d.click(page.locator("#save-evidence"), after=1600)
-        await d.say("Linked automatically by the bill of lading number.")
-        await d.wait(1600)
+        await d.click(page.locator("#save-evidence"), after=1400)
+        note = (await page.locator("#reissue").text_content() or "").strip()
+        by_bill = "bill of lading" in note.lower()
+        linked = "by the bill of lading number" if by_bill else "on its own"
+        await d.say(f"Linked to the same case {linked}.")
+        if by_bill:
+            await d.vo("u5b")
+        else:
+            await d.wait(900)
     findings = page.locator("#tab-findings")
-    await d.click(findings, after=700)
+    await d.click(findings, after=400)
     finding = page.locator(".workspace-finding").first
     if await finding.count():
-        await d.click(finding, after=1400)
-        await d.zoom(page.locator("#graph-canvas .is-lit"), ms=900, pad=60)
-        await d.say("<b>Seal mismatch.</b> Declared on one page, observed on another,",
+        container = await finding.get_attribute("data-finding") or ""
+        # The Findings list already reads "Seal mismatch"; the stamp lands mid-line.
+        await d.vo("u6", wait=False)
+        await d.click(finding, after=500)
+        await d.zoom(page.locator("#graph-canvas .is-lit"), ms=600, pad=60)
+        await d.js("h => __demo.stamp(h)", f"SEAL MISMATCH<small>{container}</small>")
+        await d.say("Declared on one page, found on another,",
                     "both cited back to the source files.")
-        await d.wait(2800)
+        await d.wait(1700)
+        await d.js("() => __demo.stamp(null)")
+        await d.hush()
         await d.unzoom()
     await d.say("")
 
@@ -333,32 +509,35 @@ async def scene_upload(d: Director) -> None:
 async def scene_search(d: Director) -> None:
     """1:00 Stat card: graph lineage vs. full-text search."""
     await d.js("() => __demo.cursor(false)")
-    await d.card(SEARCH_STAT, hold=5200)
+    await d.card(SEARCH_STAT)
+    await asyncio.gather(d.vo("s1"), d.wait(4800))
 
 
 async def scene_ripple(d: Director) -> None:
     """0:54 Change flow: preview a seal change, apply it, see the re-issue list."""
     page = d.page
-    await d.goto("/?demo=1")
-    await d.card("")
+    await d.goto("/?demo=1", settle=800)
     reset = page.locator("#reset-demo")
     if await reset.is_enabled():
         await reset.click()
-        await d.wait(1500)
+        await d.wait(600)
+    await d.card("")
     await d.js("() => __demo.cursor(true)")
     await d.say("Now prevent it. A supplier changes one seal number on SHP-001.")
-    await d.wait(1400)
-    await d.click(page.locator("#preview-demo-seal"), after=2600)
-    await d.zoom(page.locator("#graph-canvas .is-stale"), ms=900, pad=70)
+    await d.vo("r1")
+    await d.click(page.locator("#preview-demo-seal"), after=300)
     await d.say("A <b>rolled-back Relate transaction</b> previews the impact.",
                 "Five documents would still show the old seal. Nothing is saved yet.")
-    await d.wait(2600)
+    await d.vo("r2", wait=False)
+    await d.wait(1600)
+    await d.zoom(page.locator("#graph-canvas .is-stale"), ms=900, pad=70)
+    await d.hush()
     await d.unzoom()
-    await d.click(page.locator("#preview-apply"), after=1800)
-    await d.click(page.locator("#tab-reissue"), after=900)
+    await d.click(page.locator("#preview-apply"), after=1000)
+    await d.click(page.locator("#tab-reissue"), after=500)
     await d.spot(page.locator("#pane-reissue"))
     await d.say("The clerk gets a re-issue list: which document, old seal, new seal.")
-    await d.wait(2000)
+    await d.vo("r3")
     await d.spot(None)
     await d.say("")
 
@@ -392,41 +571,69 @@ async def scene_agent(d: Director) -> None:
         await d.click(chip, after=4000)
         await d.say("")
         return
-    await d.say("So why is the draft B/L wrong? Ask the agent.",
+    await d.say("Which documents now carry a stale seal, and why? Ask the agent.",
                 "Claude Sonnet 5.5 with tools over the Relate graph")
+    await d.vo("a1", wait=False)
     await d.type(page.locator("#ask-input"), ASK_QUESTION)
     await d.click(page.locator("#ask-submit"), after=200)
-    await d.say("It thinks out loud first, then picks a graph tool.")
+    await d.say("It says what it will look up, then calls graph tools.")
     chips = page.locator("#ask-out .trace-chip")
+    trace = page.locator("#ask-out .ask-trace")
     await chips.first.wait_for(timeout=60_000)
-    await d.zoom(page.locator("#ask-out .ask-trace"), ms=700, pad=12)
+    await d.zoom(trace, ms=700, pad=12)
     await _settled(chips.first)
-    await d.point(chips.first, ms=450)
-    await d.say("Step 1: <b>5 documents</b> still carry the old seal.",
-                "Hovering a step lights its rows on the graph.")
-    await _settled(chips.nth(2))
-    await d.zoom(page.locator("#ask-out .ask-trace"), ms=500, pad=12)
-    await d.say("Step 2: two tools <b>in parallel</b>, and one is Cypher it wrote itself.")
-    await d.wait(1800)
-    await d.click(chips.nth(2), after=500)
-    pre = page.locator("#ask-out .trace-detail pre").first
-    await d.zoom(pre, ms=700, pad=14)
-    await d.say("A variable-length <b>DERIVED_FROM*1..4</b> path, run read-only on Relate.")
-    await d.wait(2800)
-    await d.unzoom(ms=600)
+    cypher = page.locator("#ask-out .trace-chip[title^='run_cypher']")
+    if await cypher.count():
+        await _settled(cypher.first)
+        await d.zoom(trace, ms=500, pad=12)
+        await d.say("Tools run <b>in parallel</b>, and one is Cypher it wrote itself.",
+                    "Hovering a step lights its rows on the graph.")
+        await d.vo("a2", wait=False)
+        await d.wait(1800)
+        await d.click(cypher.first, after=500)
+        pre = page.locator("#ask-out .trace-detail pre").first
+        await d.zoom(pre, ms=700, pad=14)
+        await d.say("A variable-length <b>DERIVED_FROM</b> path, run read-only on Relate.")
+        await d.hush()
+        await d.wait(600)
+        await d.click(cypher.first, after=300)
+    else:
+        await d.point(chips.first, ms=450)
+        await d.say("It plans, then runs graph tools <b>in parallel</b>.",
+                    "Hovering a step lights its rows on the graph.")
+        await d.vo("a2b", wait=False)
+        try:
+            await chips.nth(2).wait_for(timeout=30_000)
+            await _settled(chips.last)
+        except Exception:
+            pass
+        await d.zoom(trace, ms=600, pad=12)
+        traces = await page.locator("#ask-out .trace-chip[title^='trace_value']").count()
+        if traces > 1:
+            await d.say(f"<b>{traces} lineage traces at once</b>, each a variable-length "
+                        "DERIVED_FROM path on Relate.")
+        await d.hush()
+        await d.wait(500)
     cites = page.locator("#ask-out .cite")
-    await cites.first.wait_for(timeout=60_000)
+    if not await cites.count():
+        await d.zoom(trace, ms=600, pad=12)
+        await d.say("Then it traces each document's copy chain, several at once.")
+    await cites.first.wait_for(timeout=120_000)
+    await d.unzoom(ms=600)
     await d.zoom(page.locator("#graph-canvas .is-cited, #graph-canvas .is-lit"), ms=800, pad=50)
     await d.say("Every sentence cites the graph nodes behind it.")
-    tour = asyncio.ensure_future(d.js("([h, t]) => __demo.chain(h, t, 650)",
+    await d.vo("a3", wait=False)
+    tour = asyncio.ensure_future(d.js("([h, t]) => __demo.chain(h, t, 480)",
                                       [HOPS, "copy chain"]))
     for index in range(min(await cites.count(), 5)):
-        await d.point(cites.nth(index), ms=450)
-        await d.wait(350)
+        await d.point(cites.nth(index), ms=320)
+        await d.wait(200)
     await tour
     await d.say("The B/L copied a copy of a copy. <b>Three hops</b> from the change.",
                 "Text search can't see that. A graph walk can.")
-    await d.wait(3200)
+    await d.vo("a4", wait=False)
+    await d.hush()
+    await d.wait(500)
     await d.js("() => __demo.chain(null)")
     await d.unzoom()
     await d.say("")
@@ -435,17 +642,18 @@ async def scene_agent(d: Director) -> None:
 async def scene_fix(d: Director) -> None:
     """1:50 Apply the corrections: SHP-001 back to Ready."""
     page = d.page
-    await d.click(page.locator("#apply-corrections"), after=2000)
+    await d.click(page.locator("#apply-corrections"), after=800)
     await d.say("One click: corrections commit together, SHP-001 is <b>Ready</b>,",
                 "and the old values stay in the graph for audit.")
-    await d.wait(2600)
+    await d.vo("f1")
     await d.say("")
 
 
 async def scene_outro(d: Director) -> None:
     """1:50 Outro card."""
     await d.js("() => __demo.cursor(false)")
-    await d.card(OUTRO, hold=5800)
+    await d.card(OUTRO)
+    await asyncio.gather(d.vo("o1"), d.wait(4600))
 
 
 SCENES = ["hook", "upload", "seal", "weight", "search", "ripple", "agent", "fix", "outro"]
@@ -474,7 +682,11 @@ async def record(args: argparse.Namespace) -> Path:
                                            {"sessionId": ev["sessionId"]}))
 
         cdp.on("Page.screencastFrame", on_frame)
-        d = Director(page, args.url, args.upload)
+        d = Director(page, args.url, args.upload, args.hook)
+        d.assets = load_assets(args.assets)
+        d.speed_note = f" · {args.speed_note}" if args.speed_note else ""
+        voice = load_voice(args.voice)
+        d.voice_ms = {key: item["ms"] for key, item in voice.items()}
         # Open on the Nhava Sheva case behind a dark card, so the first frame is not the app.
         await d.goto("/?case=public%3AOOLU2761862930", settle=1500)
         await d.js("() => { __demo.cursor(false); __demo.card(' '); }")
@@ -496,7 +708,56 @@ async def record(args: argparse.Namespace) -> Path:
                 await reset.click()
                 await d.wait(1500)
         await browser.close()
-    return encode(frames, Path(args.out), args.fps, end)
+    out = encode(frames, Path(args.out), args.fps, end)
+    if voice:
+        mux(out, frames[0][0], d.cues, voice, args.voice)
+    return out
+
+
+def load_assets(folder: str) -> dict:
+    """Page thumbnails and quote crops from build_page_assets.py, as data URLs."""
+    root = Path(folder) if folder else None
+    if root is None or not (root / "assets.json").is_file():
+        return {}
+    manifest = json.loads((root / "assets.json").read_text(encoding="utf-8"))
+
+    def url(path: Path) -> str:
+        return "data:image/jpeg;base64," + base64.b64encode(path.read_bytes()).decode("ascii")
+
+    pages = [url(root / "pages" / f"p{n:03d}.jpg") for n in range(1, manifest["pages"] + 1)]
+    crops = [{**crop, "url": url(root / crop["file"])} for crop in manifest["crops"]]
+    return {"pages": pages, "crops": crops}
+
+
+def load_voice(folder: str) -> dict:
+    """Voice-over clips from voice.py: key -> {file, ms}."""
+    if not folder:
+        return {}
+    path = Path(folder) / "voice.json"
+    if not path.is_file():
+        sys.exit(f"{path} not found; run scripts/demo_video/voice.py first")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def mux(video: Path, start: float, cues: list, voice: dict, folder: str) -> None:
+    """Lay each voice clip at the moment its beat started and add the track to the MP4."""
+    inputs, filters, labels = [], [], []
+    for index, (moment, key) in enumerate(cues, start=1):
+        inputs += ["-i", str(Path(folder) / voice[key]["file"])]
+        delay = max(0, round((moment - start) * 1000))
+        print(f"  {delay / 1000:6.1f} s  {key}  ({voice[key]['ms'] / 1000:.1f} s)")
+        filters.append(f"[{index}:a]adelay={delay}|{delay}[v{index}]")
+        labels.append(f"[v{index}]")
+    if not labels:
+        return
+    mix = f"amix=inputs={len(labels)}:normalize=0[a]"
+    graph = ";".join(filters) + ";" + "".join(labels) + mix
+    voiced = video.with_name(video.stem + "-voiced" + video.suffix)
+    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", str(video), *inputs,
+           "-filter_complex", graph, "-map", "0:v", "-map", "[a]", "-c:v", "copy",
+           "-c:a", "aac", "-b:a", "192k", "-shortest", str(voiced)]
+    subprocess.run(cmd, check=True)
+    print(f"wrote {voiced} with {len(labels)} voice lines")
 
 
 def encode(frames: list, out: Path, fps: int, end: float) -> Path:
@@ -534,6 +795,14 @@ def main(argv: list | None = None) -> None:
                     "when --upload is given)")
     ap.add_argument("--upload", action="append", default=[],
                     help="file for the upload scene; repeat for a second document")
+    ap.add_argument("--hook", choices=sorted(HOOKS), default="nhava",
+                    help="cold open: the Nhava Sheva dossier or the Tawakkal packet")
+    ap.add_argument("--assets", default="output/video/assets",
+                    help="folder from build_page_assets.py (page wall and quote crops)")
+    ap.add_argument("--speed-note", default="",
+                    help='shown on model waits when replaying faster, e.g. "sped up 3x"')
+    ap.add_argument("--voice", default="",
+                    help="folder from voice.py; adds the voice-over and paces beats to it")
     ap.add_argument("--scale", type=float, default=1.5, help="1.5 gives 1920x1080")
     ap.add_argument("--fps", type=int, default=30)
     ap.add_argument("--chromium", default=os.environ.get("SHIPSET_CHROMIUM", ""),

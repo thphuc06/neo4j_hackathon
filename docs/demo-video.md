@@ -119,12 +119,38 @@ Rehearsal without a key: `python scripts/demo_video/build_upload_rehearsal.py` w
 cassette in `output/video/rehearsal/`. A stand-in that reads the PDF text answers the calls.
 Never publish a cut made from it.
 
+## Tawakkal cold open and voice-over
+
+The submitted cut opens on the real Tawakkal packet (`--hook tawakkal`): a wall of its 115 page
+thumbnails, then the two scanned lines that disagree (seal 21314 on the B/L page 42, 203132 on the
+panchanama page 39). Build the images once, from the downloaded PDF, with pypdf and Pillow:
+
+```sh
+python -I scripts/demo_video/build_page_assets.py output/pdf/generalization/round2/tawakkal-scn.pdf \
+    output/video/assets --crop 42:50,300,1120,455:380,378,470,418 \
+    --crop 39:145,1212,945,1290:601,1216,682,1248
+```
+
+Narration lines live in `VOICE` in `record.py`. `voice.py` speaks them with Amazon Polly (AWS
+CLI signed in; generative voice Matthew by default) and measures each clip:
+
+```sh
+python scripts/demo_video/voice.py --out output/video/voice
+python scripts/demo_video/record.py --hook tawakkal --voice output/video/voice \
+    --speed-note "model waits sped up 10x" --upload .../tawakkal-scn.pdf \
+    --upload .../tawakkal-bl-p41-42.pdf
+```
+
+With `--voice` each scene holds its shot until its line ends, lines never overlap, and the
+recorder writes `*-voiced.mp4` beside the silent cut. The final cut replays the cassettes at
+`--pace 0.1`, so the triage overlay says so on screen. The rules cap the video at 2 minutes.
+
 ## Editing notes
 
-- Add a quiet licensed or self-made music bed under the narration (the rules require owned or
-  licensed audio). No music is bundled.
-- Narration: record a voice-over over the finished MP4 (any editor, or
-  `ffmpeg -i shipset-demo.mp4 -i voice.m4a -c:v copy -c:a aac -shortest final.mp4`).
+- Music bed: `python scripts/demo_video/music.py output/video/shipset-demo-voiced.mp4 --cuts
+  T,U,S,R,A,F,O` (the scene starts the recorder prints, from the title on) synthesizes a bed from
+  sine tones, so it is the team's own work as the rules require. It ducks under the narration and
+  normalizes to -16 LUFS in `*-voiced-music.mp4`. `--level` sets the music gain.
 - If a beat runs long, retake just that scene with `--scenes` and splice; each scene starts
   from a clean URL.
 

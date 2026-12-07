@@ -12,7 +12,7 @@
   .dv-ripple{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;
     border:3px solid #2563eb;animation:dv-ripple .6s ease-out forwards}
   @keyframes dv-ripple{from{transform:scale(.4);opacity:1}to{transform:scale(4);opacity:0}}
-  #dv-cap{position:absolute;left:50%;bottom:34px;transform:translate(-50%,20px);max-width:980px;opacity:0;
+  #dv-cap{position:absolute;left:50%;bottom:34px;transform:translate(-50%,20px);max-width:1180px;width:max-content;text-wrap:balance;opacity:0;
     background:rgba(15,23,42,.92);color:#fff;border-radius:14px;padding:14px 26px;text-align:center;
     font-size:25px;line-height:1.35;font-weight:600;letter-spacing:-.01em;
     transition:opacity .35s,transform .35s;box-shadow:0 12px 40px rgba(15,23,42,.35)}
@@ -61,6 +61,38 @@
   #dv-chain .arr{color:#64748b;font-size:16px;opacity:0;transition:opacity .3s}
   #dv-chain .arr.on{opacity:1}
   #dv-chain .tag{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#fbbf24;margin-right:4px}
+
+  .dv-wall{display:grid;grid-template-columns:repeat(23,44px);gap:5px;margin:8px 0 6px}
+  .dv-wall img{width:44px;height:62px;object-fit:cover;border-radius:3px;background:#e2e8f0;opacity:0;
+    transform:translateY(10px) scale(.9);transition:opacity .35s,transform .35s,filter .4s,box-shadow .4s}
+  .dv-wall img.on{opacity:1;transform:none}
+  .dv-wall img.dim{opacity:.16;filter:grayscale(1)}
+  .dv-wall img.scan{box-shadow:0 0 0 3px #60a5fa;opacity:1}
+  .dv-wall img.keep{box-shadow:0 0 0 3px #4ade80,0 0 18px rgba(74,222,128,.7);opacity:1;filter:none}
+  .dv-wall img.hot{box-shadow:0 0 0 3px #f87171,0 0 22px rgba(248,113,113,.8);opacity:1;filter:none;
+    transform:scale(1.35);z-index:2;position:relative}
+  #dv-scan{position:absolute;inset:0;background:rgba(7,11,20,.86);display:flex;flex-direction:column;
+    align-items:center;justify-content:center;color:#e2e8f0;opacity:0;transition:opacity .4s;text-align:center}
+  #dv-scan.on{opacity:1}
+  #dv-scan .hd{font-size:30px;font-weight:700;color:#fff;letter-spacing:-.01em}
+  #dv-scan .ft{font-size:20px;color:#94a3b8;margin-top:8px;min-height:28px}
+  #dv-scan .ft b{color:#4ade80}
+  .dv-quotes{display:flex;flex-direction:column;gap:26px;margin-top:26px;align-items:center}
+  .dv-quote{background:#fff;border-radius:10px;padding:14px 16px 12px;box-shadow:0 24px 60px rgba(0,0,0,.55);
+    text-align:left;color:#0f172a}
+  .dv-quote h4{margin:0 0 8px;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:#64748b}
+  .dv-quote h4 .pg{float:right;margin-left:30px;color:#94a3b8}
+  .dv-quote .img{position:relative;display:inline-block}
+  .dv-quote img{display:block;border-radius:4px}
+  .dv-quote .mark{position:absolute;border:4px solid #dc2626;border-radius:10px;opacity:0;
+    transform:scale(1.6);transition:all .45s cubic-bezier(.2,.8,.2,1)}
+  .dv-quote .mark.on{opacity:1;transform:none;box-shadow:0 0 0 9999px rgba(15,23,42,.08)}
+  #dv-stamp{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-8deg) scale(2.4);
+    border:7px solid #dc2626;color:#dc2626;border-radius:14px;padding:10px 30px;font:900 64px Inter,system-ui,sans-serif;
+    letter-spacing:.08em;background:rgba(255,255,255,.88);opacity:0;transition:opacity .2s}
+  #dv-stamp.on{opacity:1;animation:dv-stamp .35s cubic-bezier(.3,1.6,.5,1) forwards}
+  #dv-stamp small{display:block;font-size:20px;letter-spacing:.02em;font-weight:700;text-align:center;color:#7f1d1d}
+  @keyframes dv-stamp{to{transform:translate(-50%,-50%) rotate(-8deg) scale(1)}}
   `;
   const arrow = '<svg viewBox="0 0 24 24"><path d="M4 2l16 9.5-7 1.6 4.3 7.6-3 1.7-4.3-7.6L4.6 19z" ' +
     'fill="#0f172a" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
@@ -76,7 +108,7 @@
     root.id = 'dv-root';
     // A manual popover sits in the top layer, so captions stay above a modal dialog.
     root.setAttribute('popover', 'manual');
-    root.innerHTML = `<div id="dv-spot"></div><div id="dv-card"></div><div id="dv-cap"></div><div id="dv-chain"></div>` +
+    root.innerHTML = `<div id="dv-spot"></div><div id="dv-card"></div><div id="dv-cap"></div><div id="dv-chain"></div><div id="dv-scan"></div><div id="dv-stamp"></div>` +
       `<div id="dv-cursor">${arrow}</div>`;
     document.documentElement.appendChild(root);
     raise();
@@ -190,6 +222,67 @@
         pill.classList.add('on');
         await sleep(ms);
       }
+    },
+    wallHtml(urls) {
+      return '<div class="dv-wall">' + urls.map((u, i) =>
+        `<img data-p="${i + 1}" src="${u}">`).join('') + '</div>';
+    },
+    async wallIn(scope, ms = 1500) {
+      // Reveal the thumbnails of a wall one after another within ms.
+      const imgs = [...$(scope).querySelectorAll('.dv-wall img')];
+      const step = ms / Math.max(1, imgs.length);
+      for (const img of imgs) { img.classList.add('on'); await sleep(step); }
+    },
+    wallFocus(scope, pages, cls = 'hot') {
+      $(scope).querySelectorAll('.dv-wall img').forEach(img => {
+        const hit = pages.includes(+img.dataset.p);
+        img.classList.toggle(cls, hit);
+        img.classList.toggle('dim', !hit);
+      });
+    },
+    async scan(urls, title, foot) {
+      // Full-screen triage view: the packet's pages, read four at a time, four chunks at once.
+      const s = $('#dv-scan');
+      s.innerHTML = `<div class="hd">${title}</div>` + this.wallHtml(urls) + `<div class="ft">${foot}</div>`;
+      s.classList.add('on');
+      await this.wallIn('#dv-scan', 900);
+      const imgs = [...s.querySelectorAll('.dv-wall img')];
+      this._scanning = true;
+      let chunk = 0;
+      const chunks = Math.ceil(imgs.length / 4);
+      while (this._scanning) {
+        imgs.forEach(img => img.classList.remove('scan'));
+        for (let lane = 0; lane < 4; lane++) {
+          const c = (chunk + lane * Math.ceil(chunks / 4)) % chunks;
+          imgs.slice(c * 4, c * 4 + 4).forEach(img => img.classList.add('scan'));
+        }
+        chunk = (chunk + 1) % Math.ceil(chunks / 4);
+        await sleep(260);
+      }
+      imgs.forEach(img => img.classList.remove('scan'));
+    },
+    scanDone(pages, foot) {
+      this._scanning = false;
+      const s = $('#dv-scan');
+      s.querySelectorAll('.dv-wall img').forEach(img => {
+        const keep = pages.includes(+img.dataset.p);
+        img.classList.remove('scan');
+        img.classList.toggle('keep', keep);
+        img.classList.toggle('dim', !keep);
+      });
+      if (foot) s.querySelector('.ft').innerHTML = foot;
+    },
+    scanOff() { this._scanning = false; $('#dv-scan').classList.remove('on'); },
+    async marks(scope, delay = 500) {
+      for (const m of $(scope).querySelectorAll('.mark')) { m.classList.add('on'); await sleep(delay); }
+    },
+    stamp(html) {
+      const s = $('#dv-stamp');
+      if (!html) { s.classList.remove('on'); return; }
+      s.innerHTML = html;
+      s.classList.remove('on');
+      void s.offsetWidth;
+      s.classList.add('on');
     },
     hit(sel) { $('#dv-card').querySelectorAll(sel).forEach(e => e.classList.add('dv-hit')); },
     cursor(show) { $('#dv-cursor').style.opacity = show ? '1' : '0'; },
