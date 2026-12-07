@@ -1,0 +1,53 @@
+{
+  "name": "packing-list-eu",
+  "template": "templates/packing-list-eu.html",
+  "document_type": "packing_list",
+  "features": [
+    "european_decimals",
+    "spaced_container_id",
+    "shipper_seal"
+  ],
+  "references": [
+    {
+      "kind": "other",
+      "value": "PL-DH-2025-0415"
+    },
+    {
+      "kind": "invoice",
+      "value": "INV-DH-2025-0388"
+    }
+  ],
+  "seals": [
+    {
+      "container": "HVLU3344555",
+      "seal": "DH330118",
+      "party": "shipper"
+    },
+    {
+      "container": "HVLU7708125",
+      "seal": "DH330119",
+      "party": "shipper"
+    }
+  ],
+  "weights": [
+    {
+      "container": "HVLU3344555",
+      "basis": "gross_cargo_weight",
+      "kg": 18420.5,
+      "scope": "container",
+      "raw_amount": "18.420,500",
+      "unit": "KG"
+    },
+    {
+      "container": "HVLU7708125",
+      "basis": "gross_cargo_weight",
+      "kg": 19086.0,
+      "scope": "container",
+      "raw_amount": "19.086,000",
+      "unit": "KG"
+    }
+  ],
+  "rejected_identifiers": [],
+  "warnings": [],
+  "notes": "European number format: a point separates thousands and a comma marks decimals. Container numbers are printed as 'HVLU 334455-5'. Net weights (17.800,000 and 18.440,000) must not be read as gross cargo weight. The seal is labelled shipper-applied."
+}

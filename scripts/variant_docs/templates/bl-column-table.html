@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Bill of lading, column table</title>
+<link rel="stylesheet" href="../base.css">
+<style>
+  .sheet { font-family: Arial, Helvetica, sans-serif; font-size: 8.5pt; }
+  .top { display: flex; justify-content: space-between; align-items: flex-end;
+         border-bottom: 3px solid #12355b; padding-bottom: 3mm; }
+  .brand { font-size: 17pt; font-weight: 700; color: #12355b; letter-spacing: 0.04em; }
+  .brand small { display: block; font-size: 7pt; font-weight: 400; color: #444; letter-spacing: 0; }
+  .title { font-size: 15pt; font-weight: 700; text-align: right; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; margin-top: 4mm; border: 1px solid #12355b; }
+  .box { padding: 2mm 2.5mm; border-right: 1px solid #12355b; border-bottom: 1px solid #12355b;
+         min-height: 20mm; }
+  .box:nth-child(2n) { border-right: 0; }
+  .box b { display: block; font-size: 6.5pt; color: #12355b; text-transform: uppercase;
+           margin-bottom: 1mm; letter-spacing: 0.05em; }
+  table.cargo { width: 100%; margin-top: 4mm; border: 1px solid #12355b; }
+  table.cargo th { background: #12355b; color: #fff; font-size: 7pt; text-align: left;
+                   padding: 1.6mm 2mm; text-transform: uppercase; }
+  table.cargo td { padding: 2.2mm 2mm; border-bottom: 1px solid #b9c4d2; vertical-align: top; }
+  td.num, th.num { text-align: right; }
+  .tot td { font-weight: 700; background: #eef2f7; }
+  .terms { margin-top: 5mm; font-size: 6.5pt; color: #444; line-height: 1.45; }
+  .sign { display: flex; justify-content: space-between; margin-top: 12mm; }
+  .sign div { width: 70mm; border-top: 1px solid #111; padding-top: 1.5mm; font-size: 7pt; }
+</style></head>
+<body><div class="sheet">
+  <div class="top">
+    <div class="brand">NORTHWIND MERIDIAN LINES<small>Specimen carrier, 1 Sample Wharf, Imaginary Harbour</small></div>
+    <div class="title">BILL OF LADING<br><span style="font-size:9pt;font-weight:400">B/L No. NMLHCM250417</span></div>
+  </div>
+  <div class="grid">
+    <div class="box"><b>Shipper</b>Lotus Harbour Foods Co., Ltd.<br>12 Sample Street, Imaginary Industrial Zone<br>Ho Chi Minh City, Viet Nam</div>
+    <div class="box"><b>Booking No.</b>BK-88213<br><br><b>Date of issue</b>17 April 2025</div>
+    <div class="box"><b>Consignee</b>Fjordline Trading AS<br>4 Example Quay<br>Oslo, Norway</div>
+    <div class="box"><b>Notify party</b>Same as consignee</div>
+    <div class="box"><b>Vessel / Voyage</b>MV NORTHWIND ARROW V.014E<br><b style="margin-top:2mm">Port of loading</b>Cat Lai, Viet Nam</div>
+    <div class="box"><b>Port of discharge</b>Rotterdam, Netherlands<br><b style="margin-top:2mm">Place of delivery</b>Rotterdam CY</div>
+  </div>
+  <table class="cargo">
+    <tr><th>Container No.</th><th>Seal No.</th><th class="num">Packages</th><th>Description of goods</th>
+        <th class="num">Gross weight</th><th class="num">Measurement</th></tr>
+    <tr><td>XSHU2345671</td><td>NM 774201</td><td class="num">1,100 CTNS</td>
+        <td>FROZEN PANGASIUS FILLETS, 40' REEFER, -18 C</td><td class="num">18,420.000 KGS</td><td class="num">27.800 CBM</td></tr>
+    <tr><td>VNTU2345678</td><td>NM 774202</td><td class="num">1,240 CTNS</td>
+        <td>FROZEN PANGASIUS FILLETS, 40' REEFER, -18 C</td><td class="num">19,036.500 KGS</td><td class="num">29.150 CBM</td></tr>
+    <tr class="tot"><td colspan="2">Total: 2 containers</td><td class="num">2,340 CTNS</td><td></td>
+        <td class="num">37,456.500 KGS</td><td class="num">56.950 CBM</td></tr>
+  </table>
+  <p style="margin-top:4mm">FREIGHT PREPAID. SHIPPER'S LOAD, STOW AND COUNT. SAID TO CONTAIN.</p>
+  <div class="terms">Received by the carrier the containers and goods described above in apparent good order and
+    condition unless otherwise noted. One original bill of lading must be surrendered duly endorsed in exchange for
+    the goods. This is an invented specimen used for software testing. Carrier's terms are on the reverse side.</div>
+  <div class="sign"><div>Signed for the carrier, Northwind Meridian Lines</div><div>Place and date of issue: Cat Lai, 17 Apr 2025</div></div>
+  <div class="specimen">SPECIMEN – FICTITIOUS · invented companies, addresses and numbers · not a transport document</div>
+</div></body></html>

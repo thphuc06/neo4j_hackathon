@@ -7,6 +7,8 @@ const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 const MIN_SCALE = .14;
 const MAX_SCALE = 5;
 const WEIGHT_LABELS = { gross_cargo_weight: 'Cargo', planned_vgm: 'Planned VGM', verified_vgm: 'Verified VGM' };
+const REFERENCE_LABELS = { bill_of_lading: 'B/L', booking: 'Booking', shipping_bill: 'SB', bill_of_entry: 'BoE',
+  manifest: 'IGM', invoice: 'Invoice', other: 'Ref' };
 const squareDistance = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
 const motionOK = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -25,7 +27,8 @@ function label(node) {
   if (node.label === 'EvidenceCase') return props.vessel ? `Case · ${props.vessel}` : props.bill_of_lading || props.title;
   if (node.label === 'EvidenceBay') return `Bay ${props.number}`;
   if (node.label === 'WeightObservation') return props.container_id || 'Weight record';
-  if (node.label === 'SealObservation') return props.seal_no;
+  if (node.label === 'SealObservation') return props.party && props.party !== 'unknown' ? `${props.seal_no} · ${props.party}` : props.seal_no;
+  if (node.label === 'EvidenceReference') return `${REFERENCE_LABELS[props.kind] || 'Ref'} · ${props.value}`;
   if (node.label === 'AggregateObservation') return props.label || 'Published figure';
   if (node.label === 'SlotObservation') return `Slot ${props.slot}`;
   if (node.label === 'Decision') return `→ ${props.container_no || 'no link'}`;
@@ -58,6 +61,7 @@ function dimensions(node) {
   if (DETAIL.has(node.label)) return { width: 122, height: 41 };
   if (node.label === 'EvidenceCase') return { width: 184, height: 38 };
   if (node.label === 'EvidenceDocument') return { width: 152, height: 30 };
+  if (node.label === 'EvidenceReference') return { width: Math.max(96, Math.min(214, label(node).length * 6.1 + 20)), height: 28 };
   if (['WeightObservation', 'AggregateObservation', 'SlotObservation', 'Decision'].includes(node.label)) return { width: 146, height: 37 };
   return { width: Math.max(68, Math.min(144, label(node).length * 6.1 + 20)), height: 28 };
 }
@@ -283,10 +287,13 @@ export function createGraphCanvas({ root, info, zoomIn, zoomOut, fitButton, onNa
     for (const [key, point] of positions) {
       const node = data.nodes.get(key);
       const secondary = subtitle(node);
-      const description = [label(node), secondary, draggable ? '' : key].filter(Boolean).join(' · ');
+      const printed = node.label === 'SealObservation' ? node.props.label : '';
+      const extra = node.props.additional ? 'additional seal' : '';
+      const description = [label(node), secondary, printed, extra, draggable ? '' : key].filter(Boolean).join(' · ');
       const item = svg('g', {
         class: 'graph-node', 'data-key': key, 'data-label': node.label,
-        'data-role': node.props.role ?? '', 'data-basis': node.props.basis ?? '', 'data-status': node.props.status ?? '', role: 'button', tabindex: 0,
+        'data-role': node.props.role ?? '', 'data-basis': node.props.basis ?? '', 'data-status': node.props.status ?? '',
+        'data-additional': node.props.additional ? 'true' : '', role: 'button', tabindex: 0,
         'aria-label': description, transform: `translate(${point.x} ${point.y})`,
       });
       const title = svg('title');

@@ -502,6 +502,11 @@ The [current demo walkthrough](../README.md#try-the-demo-without-an-api-key) sta
 
 ---
 
+## Phase 8: documents from any issuer (added 2026-12-07)
+
+Input contract, normalisation layer, contracts and packages 8A–8E: [document-generalization.md](document-generalization.md).
+Order: 8A ∥ 8C, then 8B, then 8D, then 8E.
+
 ## Phase 6: video and submission
 
 Owner: you. Script and checklist are in `research/recommendation.md`.

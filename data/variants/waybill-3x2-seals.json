@@ -1,0 +1,80 @@
+{
+  "name": "waybill-3x2-seals",
+  "template": "templates/waybill-3x2-seals.html",
+  "document_type": "bill_of_lading",
+  "features": [
+    "multi_seal_parties",
+    "wide_table"
+  ],
+  "references": [
+    {
+      "kind": "bill_of_lading",
+      "value": "CSWB-0090417"
+    },
+    {
+      "kind": "booking",
+      "value": "CS-40291"
+    }
+  ],
+  "seals": [
+    {
+      "container": "ZPRU5001233",
+      "seal": "CS118820",
+      "party": "carrier"
+    },
+    {
+      "container": "ZPRU5001233",
+      "seal": "SH55021",
+      "party": "shipper"
+    },
+    {
+      "container": "ZPRU6119046",
+      "seal": "CS118821",
+      "party": "carrier"
+    },
+    {
+      "container": "ZPRU6119046",
+      "seal": "SH55022",
+      "party": "shipper"
+    },
+    {
+      "container": "WBKU7002456",
+      "seal": "CS118822",
+      "party": "carrier"
+    },
+    {
+      "container": "WBKU7002456",
+      "seal": "SH55023",
+      "party": "shipper"
+    }
+  ],
+  "weights": [
+    {
+      "container": "ZPRU5001233",
+      "basis": "gross_cargo_weight",
+      "kg": 24310.0,
+      "scope": "container",
+      "raw_amount": "24,310.000",
+      "unit": "KGS"
+    },
+    {
+      "container": "ZPRU6119046",
+      "basis": "gross_cargo_weight",
+      "kg": 23980.5,
+      "scope": "container",
+      "raw_amount": "23,980.500",
+      "unit": "KGS"
+    },
+    {
+      "container": "WBKU7002456",
+      "basis": "gross_cargo_weight",
+      "kg": 25100.0,
+      "scope": "container",
+      "raw_amount": "25,100.000",
+      "unit": "KGS"
+    }
+  ],
+  "rejected_identifiers": [],
+  "warnings": [],
+  "notes": "A sea waybill. Each of three containers has a carrier seal and a shipper seal in separate columns: six seal rows, none of which is a conflict. The document type is bill_of_lading because a waybill is listed under that type in SPEC section 2."
+}

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Shipping instruction with a non-ISO identifier</title>
+<link rel="stylesheet" href="../base.css">
+<style>
+  .sheet { font-family: "Arial Narrow", Arial, sans-serif; font-size: 10pt; padding: 12mm 14mm; background: #f9fbff; }
+  .banner { background: #1a4f8b; color: #fff; padding: 4mm 5mm; display: flex; justify-content: space-between; align-items: center; }
+  .banner h1 { margin: 0; font-size: 16pt; font-weight: 700; }
+  .fld { display: grid; grid-template-columns: 34mm 1fr; border: 1px solid #b7c5da; border-top: 0; background: #fff; }
+  .fld > div { padding: 2mm 3mm; border-bottom: 1px solid #e3e9f2; }
+  .fld > div:nth-child(odd) { background: #eef3fa; color: #1a4f8b; font-weight: 700; font-size: 9pt; }
+  h2 { font-size: 10pt; margin: 6mm 0 2mm; color: #1a4f8b; text-transform: uppercase; letter-spacing: 0.05em; }
+  table { width: 100%; background: #fff; border: 1px solid #b7c5da; }
+  th { background: #1a4f8b; color: #fff; font-size: 8.5pt; padding: 1.8mm 2mm; text-align: left; }
+  td { padding: 2.4mm 2mm; border-bottom: 1px solid #e3e9f2; }
+  .r { text-align: right; }
+  .remark { margin-top: 6mm; font-size: 9pt; line-height: 1.5; color: #333; }
+</style></head>
+<body><div class="sheet">
+  <div class="banner"><h1>SHIPPING INSTRUCTION</h1><span>Tamarind Logistics (specimen) · SI-60518-A</span></div>
+  <div class="fld">
+    <div>Booking no.</div><div>BK-60518</div>
+    <div>Shipper</div><div>Bluewater Fruit Packers Ltd., 5 Fictional Orchard Road, Can Tho</div>
+    <div>Consignee</div><div>Nordhaven Fresh Imports BV, 21 Voorbeeld Street, Rotterdam</div>
+    <div>Vessel / voyage</div><div>MV TAMARIND SPECIMEN / 0702S</div>
+    <div>POL / POD</div><div>Cat Lai / Rotterdam</div>
+    <div>Commodity</div><div>Fresh dragon fruit, packed in cartons, reefer +5 C</div>
+  </div>
+  <h2>Container details</h2>
+  <table>
+    <tr><th>Container</th><th>S/N (shipper seal)</th><th>Cartons</th><th class="r">Cargo weight</th></tr>
+    <tr><td>NQTU1182969</td><td>TL 40118</td><td>1,180</td><td class="r">20,115.000 KGS</td></tr>
+    <tr><td>WBKU1150836</td><td>TL 40119</td><td>1,175</td><td class="r">19,990.000 KGS</td></tr>
+    <tr><td>QKLC123456</td><td>TL 40120</td><td>1,210</td><td class="r">21,004.000 KGS</td></tr>
+  </table>
+  <div class="remark">Please issue the bill of lading as per the details above. B/L freight prepaid.
+    The shipper has typed the third container number by hand and it has not been verified against the yard list.
+    This instruction is an invented specimen used for software testing.</div>
+  <div class="specimen">SPECIMEN – FICTITIOUS · invented companies, addresses and numbers · not a shipping instruction</div>
+</div></body></html>

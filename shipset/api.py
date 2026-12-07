@@ -74,12 +74,21 @@ class _AskRequest(BaseModel):
 class _SealReview(BaseModel):
     container_no: str = Field(strict=True, min_length=1, max_length=40)
     seal_no: str = Field(strict=True, min_length=1, max_length=100)
+    seal_party: str = Field(default="unknown", strict=True, max_length=20)
+    seal_label: Optional[str] = Field(default=None, strict=True, max_length=100)
     page: int = Field(strict=True, ge=1, le=500)
     evidence: str = Field(strict=True, min_length=1, max_length=500)
 
 
+class _ReferenceReview(BaseModel):
+    kind: str = Field(strict=True, max_length=30)
+    value: str = Field(strict=True, min_length=1, max_length=80)
+
+
 class _DocumentReview(BaseModel):
-    bill_of_lading: str = Field(strict=True, min_length=3, max_length=60)
+    bill_of_lading: Optional[str] = Field(default=None, strict=True, max_length=60)
+    references: list[_ReferenceReview] = Field(default_factory=list, max_length=20)
+    case_key: Optional[str] = Field(default=None, strict=True, max_length=180)
     document_type: str = Field(strict=True, max_length=40)
     name: str = Field(strict=True, min_length=1, max_length=255)
     source_sha256: str = Field(strict=True, pattern=r"^[0-9a-f]{64}$")
@@ -98,11 +107,15 @@ class _WeightObservationReview(BaseModel):
     unit: str = Field(strict=True, min_length=1, max_length=20)
     page: int = Field(strict=True, ge=1, le=500)
     evidence: str = Field(strict=True, min_length=1, max_length=500)
+    scope: str = Field(default="container", strict=True, max_length=30)
 
 
 class _WeightDocumentReview(BaseModel):
     case_id: Optional[str] = Field(default=None, strict=True, max_length=60)
-    vessel: str = Field(strict=True, min_length=1, max_length=100)
+    case_key: Optional[str] = Field(default=None, strict=True, max_length=180)
+    document_type: Optional[str] = Field(default=None, strict=True, max_length=40)
+    references: list[_ReferenceReview] = Field(default_factory=list, max_length=20)
+    vessel: Optional[str] = Field(default=None, strict=True, max_length=100)
     bay: Optional[str] = Field(default=None, strict=True, max_length=20)
     name: str = Field(strict=True, min_length=1, max_length=255)
     source_sha256: str = Field(strict=True, pattern=r"^[0-9a-f]{64}$")
@@ -338,6 +351,12 @@ def _reset_store(app: FastAPI, store_path: Path) -> None:
         except Exception:
             app.state.store = GraphStore(str(target))
             raise
+
+
+_PACKET_PAGES_TOO_LARGE = (
+    "The pages that list containers exceed the upload size limit. Upload those pages as "
+    "separate, smaller files."
+)
 
 
 def create_app(
@@ -713,21 +732,24 @@ def create_app(
     def evidence_review(review: _DocumentReview, request: Request) -> dict:
         store = evidence_store_of(request)
         try:
-            key = evidence.save_reviewed_document(store, review.model_dump())
+            saved = evidence.save_document(store, review.model_dump())
         except ValueError as exc:
             raise HTTPException(400, str(exc)) from exc
-        return evidence.case_detail(store, key)
+        return {**evidence.case_detail(store, saved["case_key"]), "linked_by": saved["linked_by"]}
 
     @app.post("/api/evidence/weights")
     def weight_review(review: _WeightDocumentReview, request: Request) -> dict:
-        from shipset.weight_evidence import save_reviewed_weights
+        from shipset.weight_evidence import save_weight_document
 
         store = evidence_store_of(request)
         try:
-            key = save_reviewed_weights(store, review.model_dump())
+            saved = save_weight_document(store, review.model_dump())
         except ValueError as exc:
             raise HTTPException(400, str(exc)) from exc
-        return evidence.case_detail(store, key)
+        detail = evidence.case_detail(store, saved["case_key"])
+        if saved["linked_by"] is None:
+            return detail
+        return {**detail, "linked_by": saved["linked_by"]}
 
     @app.post("/api/evidence/links/review")
     def link_review(body: _LinkReview, request: Request) -> dict:
@@ -763,13 +785,19 @@ def create_app(
 
     @app.post("/api/evidence/extract")
     async def evidence_extract(request: Request, basis: Optional[str] = None) -> dict:
-        from shipset import document_extract
+        from shipset import document_extract, page_triage
 
         require_available(_default_extract_status)
         media_type = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
         if media_type not in document_extract.SUPPORTED_MEDIA_TYPES:
             raise HTTPException(415, "Upload a JPEG, PNG or PDF document.")
-        limit = document_extract.MAX_UPLOAD_BYTES
+        if basis is not None:
+            from shipset.weight_extract import WEIGHT_BASES, extract_weight_document
+
+            if basis not in WEIGHT_BASES:
+                raise HTTPException(400, "Select a supported weight basis.")
+        # A PDF over the direct limit is accepted only if page triage takes it (over 8 pages).
+        limit = document_extract.MAX_PACKET_BYTES
         if media_type != "application/pdf":
             limit = document_extract.MAX_IMAGE_UPLOAD_BYTES
         data = bytearray()
@@ -777,15 +805,31 @@ def create_app(
             if len(data) + len(chunk) > limit:
                 raise HTTPException(413, "The document exceeds the upload size limit.")
             data.extend(chunk)
-        try:
-            if basis is None:
-                result = await run_in_threadpool(document_extract.extract_document, bytes(data),
-                                                 media_type)
-            else:
-                from shipset.weight_extract import extract_weight_document
 
-                result = await run_in_threadpool(extract_weight_document, bytes(data), media_type,
-                                                 document_basis=basis)
+        def read(content: bytes) -> dict:
+            if basis is None:
+                return document_extract.extract_document(content, media_type)
+            return extract_weight_document(content, media_type, document_basis=basis)
+
+        try:
+            triage = None
+            if media_type == "application/pdf":
+                triage = await run_in_threadpool(page_triage.triage_pdf, bytes(data))
+            if triage is None:
+                if len(data) > document_extract.MAX_UPLOAD_BYTES:
+                    raise HTTPException(413, "The document exceeds the upload size limit.")
+                result = await run_in_threadpool(read, bytes(data))
+            elif not triage["pages"]:
+                result = page_triage.empty_result(
+                    triage["triage"]["pages_total"],
+                    **({} if basis is None else {
+                        "model": None, "detected_basis": None, "basis_evidence": None,
+                        "basis_warning": None}))
+            elif len(triage["data"]) > document_extract.MAX_UPLOAD_BYTES:
+                raise HTTPException(413, _PACKET_PAGES_TOO_LARGE)
+            else:
+                result = page_triage.restore_pages(
+                    await run_in_threadpool(read, triage["data"]), triage["pages"])
         except ValueError as exc:
             raise HTTPException(400, str(exc)) from exc
         except Exception as exc:
@@ -793,7 +837,8 @@ def create_app(
             if failure is None:
                 raise
             raise failure from None
-        return {**result, "source_sha256": hashlib.sha256(data).hexdigest()}
+        return {**result, "source_sha256": hashlib.sha256(data).hexdigest(),
+                "triage": None if triage is None else triage["triage"]}
 
     @app.get("/api/queries")
     def queries() -> dict[str, str]:

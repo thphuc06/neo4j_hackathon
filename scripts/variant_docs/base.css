@@ -1,0 +1,26 @@
+/* Shared page rules for the synthetic Shipset variant documents. Every document is one A4 sheet.
+   All parties, numbers and addresses are made up. Each template adds its own look. */
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { background: #fff; color: #111; }
+.sheet {
+  position: relative;
+  width: 210mm;
+  height: 297mm;
+  overflow: hidden;
+  background: #fff;
+  padding: 13mm 14mm;
+}
+.specimen {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4mm;
+  text-align: center;
+  font: 6pt Arial, sans-serif;
+  letter-spacing: 0.08em;
+  color: #8a8a8a;
+}
+table { border-collapse: collapse; }
+@media screen { body { background: #ececec; } }

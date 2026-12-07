@@ -1,0 +1,63 @@
+{
+  "name": "bien-ban-kiem-hoa-vi",
+  "template": "templates/bien-ban-kiem-hoa-vi.html",
+  "document_type": "customs_examination_report",
+  "features": [
+    "vietnamese",
+    "customs_and_carrier_seals",
+    "tonnes_decimal_comma"
+  ],
+  "references": [
+    {
+      "kind": "bill_of_entry",
+      "value": "305521877340"
+    },
+    {
+      "kind": "bill_of_lading",
+      "value": "AUMLHPH250611"
+    }
+  ],
+  "seals": [
+    {
+      "container": "WBKU8123663",
+      "seal": "HQ0041877",
+      "party": "customs"
+    },
+    {
+      "container": "WBKU8123663",
+      "seal": "AM330711",
+      "party": "carrier"
+    },
+    {
+      "container": "ZPRU2508712",
+      "seal": "HQ0041878",
+      "party": "customs"
+    },
+    {
+      "container": "ZPRU2508712",
+      "seal": "AM330712",
+      "party": "carrier"
+    }
+  ],
+  "weights": [
+    {
+      "container": "WBKU8123663",
+      "basis": "verified_vgm",
+      "kg": 21350.0,
+      "scope": "container",
+      "raw_amount": "21,35",
+      "unit": "tấn"
+    },
+    {
+      "container": "ZPRU2508712",
+      "basis": "verified_vgm",
+      "kg": 19820.0,
+      "scope": "container",
+      "raw_amount": "19,82",
+      "unit": "tấn"
+    }
+  ],
+  "rejected_identifiers": [],
+  "warnings": [],
+  "notes": "Vietnamese customs examination report with 'Số container', 'Số chì hải quan' (customs seal), 'Số chì hãng tàu' (carrier seal) and 'Trọng lượng cả bì (tấn)'. Weights are in tonnes with a decimal comma. 'Cả bì' is the weight including the container tare, so the expected basis is verified_vgm; this is the corpus's judgement call and is recorded in the report."
+}

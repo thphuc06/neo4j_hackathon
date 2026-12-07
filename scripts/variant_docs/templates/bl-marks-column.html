@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Bill of lading, marks column</title>
+<link rel="stylesheet" href="../base.css">
+<style>
+  .sheet { font-family: "Times New Roman", Times, serif; font-size: 10pt; padding: 16mm 17mm; }
+  h1 { font-size: 21pt; margin: 0; text-align: center; letter-spacing: 0.12em; font-weight: 400; }
+  .sub { text-align: center; font-style: italic; margin: 1mm 0 5mm; font-size: 9pt; }
+  .meta { width: 100%; border-top: 2px double #000; border-bottom: 2px double #000; padding: 2mm 0;
+          display: flex; justify-content: space-between; margin-bottom: 4mm; }
+  .parties { width: 100%; font-size: 9.5pt; margin-bottom: 4mm; }
+  .parties td { vertical-align: top; padding: 1mm 3mm 3mm 0; width: 50%; }
+  .parties i { display: block; font-size: 7.5pt; text-transform: uppercase; letter-spacing: 0.06em; }
+  table.goods { width: 100%; border-top: 1px solid #000; border-bottom: 1px solid #000; }
+  table.goods th { font-weight: 400; font-style: italic; font-size: 8.5pt; text-align: left;
+                   border-bottom: 1px solid #000; padding: 1.5mm 1mm; }
+  table.goods td { vertical-align: top; padding: 3mm 1mm; }
+  .marks { font-family: "Courier New", monospace; font-size: 9.5pt; width: 58mm; white-space: nowrap; }
+  .wt { width: 34mm; text-align: right; }
+  .note { margin-top: 5mm; font-size: 8.5pt; line-height: 1.5; text-align: justify; }
+  .sig { margin-top: 14mm; display: flex; justify-content: space-between; font-size: 9pt; }
+</style></head>
+<body><div class="sheet">
+  <h1>BILL OF LADING</h1>
+  <div class="sub">Sunda Pacific Container Line, Sample Tower, Imaginary Port</div>
+  <div class="meta"><span>B/L No. SPCL-7731829</span><span>Date: 02 May 2025</span><span>Original 1/3</span></div>
+  <table class="parties"><tr>
+    <td><i>Shipper</i>Highland Bean Traders Ltd.<br>88 Fictional Plantation Road, Buon Ma Thuot</td>
+    <td><i>Consignee</i>To order of Banco Specimen S.A.</td></tr>
+   <tr><td><i>Vessel and voyage</i>SUNDA PRIVILEGE / 0521W</td>
+    <td><i>Port of loading → Port of discharge</i>Hai Phong → Hamburg</td></tr></table>
+  <table class="goods">
+    <tr><th>Marks and numbers</th><th>Number and kind of packages; description of goods</th><th class="wt">Gross weight</th></tr>
+    <tr><td class="marks">XSHU1234565 / SL 004512<br>40'HC<br>CONTAINER 1 OF 2</td>
+        <td>960 jute bags said to contain Robusta green coffee beans, crop 2024/25, shipped in bulk-liner
+            containers. Freight prepaid. Shipper's load and count.</td>
+        <td class="wt">21,930.000 KGS</td></tr>
+    <tr><td class="marks">VNTU3456784 / SL 004519<br>40'HC<br>CONTAINER 2 OF 2</td>
+        <td>960 jute bags said to contain Robusta green coffee beans, crop 2024/25, shipped in bulk-liner
+            containers. Freight prepaid. Shipper's load and count.</td>
+        <td class="wt">22,115.000 KGS</td></tr>
+  </table>
+  <p class="note">The above particulars are as declared by the shipper. The carrier has not verified weight, quantity
+    or condition. In witness whereof the master or agent has signed the number of original bills of lading stated
+    above, one of which being accomplished the others stand void. This sheet is an invented specimen for software
+    testing; the companies and numbers do not exist.</p>
+  <div class="sig"><span>Signed for the carrier: ______________________</span><span>Hai Phong, 02 May 2025</span></div>
+  <div class="specimen">SPECIMEN – FICTITIOUS · invented companies, addresses and numbers · not a transport document</div>
+</div></body></html>

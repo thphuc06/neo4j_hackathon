@@ -1,0 +1,55 @@
+{
+  "name": "si-non-iso",
+  "template": "templates/si-non-iso.html",
+  "document_type": "shipping_instruction",
+  "features": [
+    "non_iso_identifier",
+    "sn_label",
+    "dense_form"
+  ],
+  "references": [
+    {
+      "kind": "booking",
+      "value": "BK-60518"
+    },
+    {
+      "kind": "other",
+      "value": "SI-60518-A"
+    }
+  ],
+  "seals": [
+    {
+      "container": "NQTU1182969",
+      "seal": "TL40118",
+      "party": "shipper"
+    },
+    {
+      "container": "WBKU1150836",
+      "seal": "TL40119",
+      "party": "shipper"
+    }
+  ],
+  "weights": [
+    {
+      "container": "NQTU1182969",
+      "basis": "gross_cargo_weight",
+      "kg": 20115.0,
+      "scope": "container",
+      "raw_amount": "20,115.000",
+      "unit": "KGS"
+    },
+    {
+      "container": "WBKU1150836",
+      "basis": "gross_cargo_weight",
+      "kg": 19990.0,
+      "scope": "container",
+      "raw_amount": "19,990.000",
+      "unit": "KGS"
+    }
+  ],
+  "rejected_identifiers": [
+    "QKLC123456"
+  ],
+  "warnings": [],
+  "notes": "QKLC123456 is not an ISO 6346 number (the category letter must be U, J or Z). It must be rejected with a reason, and its seal and weight rows must not be imported, while the other two containers stay usable. The seal column is headed 'S/N (shipper seal)'."
+}

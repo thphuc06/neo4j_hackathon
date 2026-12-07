@@ -1,0 +1,31 @@
+{
+  "name": "eir-gate-in",
+  "template": "templates/eir-gate-in.html",
+  "document_type": "equipment_interchange_receipt",
+  "features": [
+    "wrong_check_digit",
+    "monospace_slip"
+  ],
+  "references": [
+    {
+      "kind": "booking",
+      "value": "BK-77310"
+    }
+  ],
+  "seals": [
+    {
+      "container": "QKLU4582137",
+      "seal": "XQ902144",
+      "party": null
+    }
+  ],
+  "weights": [],
+  "rejected_identifiers": [],
+  "warnings": [
+    {
+      "container": "QKLU4582137",
+      "code": "check_digit"
+    }
+  ],
+  "notes": "The one deliberate wrong check digit in the corpus: QKLU458213 has check digit 1, the slip prints 7. The row must still be returned, with a check_digit warning. The seal is labelled 'BOTTLE SEAL' with no party, so it is not scored."
+}

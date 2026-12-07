@@ -1,0 +1,282 @@
+{
+  "note": "Public pages used in the 2026-12-06 tests. Only the URL and 1-based page numbers are recorded; no document bytes are committed. Downloads are cached under output/public/ (gitignored) and are read with pypdf only.",
+  "files": {
+    "jnch-neena-ruds": {
+      "url": "https://www.jawaharcustoms.gov.in/pdf/SCN-2025/ADC/SCN%20Neena%20enterprises%20RUDs.pdf",
+      "cache": "jnch-neena-ruds.pdf",
+      "local_fallbacks": []
+    },
+    "jnch-easysmart-ruds": {
+      "url": "https://jawaharcustoms.gov.in/pdf/SCN-2025/ADC/Final%20SCN%20EASYSMART_RUDs.pdf",
+      "cache": "jnch-easysmart-ruds.pdf",
+      "local_fallbacks": [
+        "output/pdf/generalization/jnch-easysmart-ruds.pdf"
+      ]
+    },
+    "lta-sample-bl": {
+      "url": "https://onemotoring.lta.gov.sg/content/dam/onemotoring/Selling%20%26%20Deregistering/pdf/SampleBL(label).pdf",
+      "cache": "lta-sample-bl.pdf",
+      "local_fallbacks": [
+        "output/pdf/generalization/more/lta-sample-bl.pdf"
+      ]
+    },
+    "ntsb-dca24fm023-bill-of-lading": {
+      "url": "https://data.ntsb.gov/Docket/Document/docBLOB?FileExtension=pdf&FileName=Cargo-Bill+of+Lading-Rel.pdf&ID=17721823",
+      "cache": "ntsb-dca24fm023-bill-of-lading.pdf",
+      "local_fallbacks": [
+        "output/pdf/ntsb-dca24fm023-bill-of-lading.pdf"
+      ]
+    }
+  },
+  "documents": [
+    {
+      "name": "jnch-neena-bl",
+      "template": "public",
+      "source": {
+        "file": "jnch-neena-ruds",
+        "pages": [
+          106
+        ]
+      },
+      "document_type": "bill_of_lading",
+      "features": [
+        "public_page"
+      ],
+      "references": [
+        {
+          "kind": "bill_of_lading",
+          "value": "OOLU2761862930"
+        }
+      ],
+      "seals": [
+        {
+          "container": "DFSU7485925",
+          "seal": "OOLJVC6382",
+          "party": null
+        },
+        {
+          "container": "OOCU8650488",
+          "seal": "OOLJVC6383",
+          "party": null
+        }
+      ],
+      "weights": [],
+      "rejected_identifiers": [],
+      "warnings": [],
+      "notes": "JNCH show cause notice (Neena Enterprises RUDs), PDF page 106: the B/L. Truth from data/jnch-3383103.json. The gross weight is a shipment total over two containers, so no weight rows are expected.",
+      "run": [
+        "seals"
+      ]
+    },
+    {
+      "name": "jnch-neena-incident",
+      "template": "public",
+      "source": {
+        "file": "jnch-neena-ruds",
+        "pages": [
+          88
+        ]
+      },
+      "document_type": "terminal_incident_report",
+      "features": [
+        "public_page"
+      ],
+      "references": [],
+      "seals": [
+        {
+          "container": "DFSU7485925",
+          "seal": "OOLJVC6182",
+          "party": null
+        },
+        {
+          "container": "OOCU8650488",
+          "seal": "OOLJVC6183",
+          "party": null
+        }
+      ],
+      "weights": [],
+      "rejected_identifiers": [],
+      "warnings": [],
+      "notes": "PDF page 88: terminal incident report. Truth from data/jnch-3383103.json (terminal-incident-report).",
+      "run": [
+        "seals"
+      ]
+    },
+    {
+      "name": "jnch-neena-followup",
+      "template": "public",
+      "source": {
+        "file": "jnch-neena-ruds",
+        "pages": [
+          90
+        ]
+      },
+      "document_type": "terminal_operations_email",
+      "features": [
+        "public_page"
+      ],
+      "references": [],
+      "seals": [
+        {
+          "container": "DFSU7485925",
+          "seal": "OOLJVC6182",
+          "party": null
+        },
+        {
+          "container": "OOCU8650488",
+          "seal": "OOLJVC6383",
+          "party": null
+        }
+      ],
+      "weights": [],
+      "rejected_identifiers": [],
+      "warnings": [],
+      "notes": "PDF page 90: terminal follow-up email. Truth from data/jnch-3383103.json (terminal-follow-up).",
+      "run": [
+        "seals"
+      ]
+    },
+    {
+      "name": "jnch-easysmart-panchanama",
+      "template": "public",
+      "source": {
+        "file": "jnch-easysmart-ruds",
+        "pages": [
+          49,
+          50
+        ]
+      },
+      "document_type": "customs_examination_report",
+      "features": [
+        "public_page"
+      ],
+      "references": [],
+      "seals": [
+        {
+          "container": "CMAU9491234",
+          "seal": "4563361",
+          "party": "customs"
+        },
+        {
+          "container": "CMAU9491234",
+          "seal": "R6339271",
+          "party": "carrier"
+        }
+      ],
+      "weights": [],
+      "rejected_identifiers": [],
+      "warnings": [],
+      "notes": "JNCH EasySmart RUDs, pages 49-50: a customs panchanama. One container carries a customs seal (4563361) and a carrier seal (R6339271). On 2026-12-06 this page set was classified as unsupported.",
+      "run": [
+        "seals"
+      ]
+    },
+    {
+      "name": "lta-sample-bl",
+      "template": "public",
+      "source": {
+        "file": "lta-sample-bl",
+        "pages": [
+          1
+        ]
+      },
+      "document_type": "bill_of_lading",
+      "features": [
+        "public_page"
+      ],
+      "references": [
+        {
+          "kind": "bill_of_lading",
+          "value": "ABC/123-000"
+        }
+      ],
+      "seals": [],
+      "weights": [],
+      "rejected_identifiers": [
+        "YMHC111111"
+      ],
+      "warnings": [],
+      "notes": "Singapore LTA sample B/L, page 1. The only container number, YMHC111111, is not ISO 6346 (category letter C), so it must be rejected and no seal or weight row imported. The B/L reference is printed 'ABC/123 - 000'. The shipment total of 1,258 kg belongs to that one container, so it is expected as a rejected row, not as an observation.",
+      "run": [
+        "seals",
+        "weights"
+      ],
+      "weight_basis": "gross_cargo_weight",
+      "shipment_total_kg": 1258
+    },
+    {
+      "name": "ntsb-draft-bl",
+      "template": "public",
+      "source": {
+        "file": "ntsb-dca24fm023-bill-of-lading",
+        "pages": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "document_type": "bill_of_lading",
+      "features": [
+        "public_page"
+      ],
+      "references": [
+        {
+          "kind": "bill_of_lading",
+          "value": "NAM6559478A"
+        }
+      ],
+      "seals": [],
+      "weights": [
+        {
+          "container": "GESU6768428",
+          "basis": "gross_cargo_weight",
+          "kg": 27615.0,
+          "scope": "container",
+          "raw_amount": "27615.000",
+          "unit": "KGS"
+        },
+        {
+          "container": "TRHU8690004",
+          "basis": "gross_cargo_weight",
+          "kg": 27043.0,
+          "scope": "container",
+          "raw_amount": "27043.000",
+          "unit": "KGS"
+        },
+        {
+          "container": "TRHU7689605",
+          "basis": "gross_cargo_weight",
+          "kg": 27878.0,
+          "scope": "container",
+          "raw_amount": "27878.000",
+          "unit": "KGS"
+        },
+        {
+          "container": "CAAU6172979",
+          "basis": "gross_cargo_weight",
+          "kg": 27624.0,
+          "scope": "container",
+          "raw_amount": "27624.000",
+          "unit": "KGS"
+        },
+        {
+          "container": "TCNU7936445",
+          "basis": "gross_cargo_weight",
+          "kg": 26590.0,
+          "scope": "container",
+          "raw_amount": "26590.000",
+          "unit": "KGS"
+        }
+      ],
+      "rejected_identifiers": [],
+      "warnings": [],
+      "notes": "NTSB docket draft B/L NAM6559478A, pages 1-5 of the cargo tables. The document lists 39 containers; the truth is a sample of the first five rows from data/ntsb-dca24fm023.json, so only recall is scored. Seals are not part of this test.",
+      "run": [
+        "weights"
+      ],
+      "weights_partial": true
+    }
+  ]
+}

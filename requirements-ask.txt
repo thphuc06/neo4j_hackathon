@@ -1,3 +1,4 @@
 neo4j==6.4.1
 neo4j-graphrag==1.24.0
 anthropic==2.17.0
+pypdf==6.21.4

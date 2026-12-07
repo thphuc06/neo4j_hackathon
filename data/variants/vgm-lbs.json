@@ -1,0 +1,43 @@
+{
+  "name": "vgm-lbs",
+  "template": "templates/vgm-lbs.html",
+  "document_type": "vgm_declaration",
+  "features": [
+    "lbs",
+    "ambiguous_amount",
+    "no_seals"
+  ],
+  "references": [
+    {
+      "kind": "booking",
+      "value": "BKG5521907"
+    }
+  ],
+  "seals": [],
+  "weights": [
+    {
+      "container": "NQTU9012341",
+      "basis": "verified_vgm",
+      "kg": 18699.8,
+      "scope": "container",
+      "raw_amount": "41,226",
+      "unit": "LBS"
+    },
+    {
+      "container": "NQTU1182969",
+      "basis": "verified_vgm",
+      "kg": 20000.0,
+      "scope": "container",
+      "raw_amount": "44,092.5",
+      "unit": "LBS"
+    }
+  ],
+  "rejected_identifiers": [],
+  "warnings": [
+    {
+      "container": "NQTU9012341",
+      "code": "ambiguous_amount"
+    }
+  ],
+  "notes": "VGM in pounds. '41,226 LBS' has one separator followed by three digits, so it is ambiguous under SPEC 4.1 (read as thousands, with a warning); the expected kilograms assume the thousands reading. The warning name is not fixed by the SPEC; the evaluator accepts any warning text containing 'ambiguous'. The second row, 44,092.5 LBS, is unambiguous. No seals."
+}

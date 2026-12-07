@@ -5,5 +5,5 @@ if (demo) {
   document.getElementById('case-filter-label').textContent = 'Shipment';
   await import('./app.js');
 } else {
-  await import('./real-workspace.js?v=motion-2');
+  await import('./real-workspace.js?v=docs-1');
 }

@@ -1,5 +1,5 @@
-import { createGraphCanvas } from './graph-canvas.js?v=motion-2';
-import { claimSource, formatWeight, renderEvidenceAnswer, setUploadContext, sourceLink, weightNames } from './evidence.js';
+import { createGraphCanvas } from './graph-canvas.js?v=docs-1';
+import { claimSource, formatWeight, referenceNames, renderEvidenceAnswer, setUploadContext, sourceLink, weightNames } from './evidence.js?v=docs-1';
 import { element, plural, postJson, request } from './util.js';
 import { cellFor, linkFocus, methodName, renderLinkPanel, renderSlotFindings, resolutionItems, resolutionNote } from './resolution.js?v=links-1';
 
@@ -14,8 +14,10 @@ const relationNames = {
   STATES_AGGREGATE: 'Published figures', FOR_CONTAINER: 'Container identity',
   ON_VESSEL: 'Vessel', HAS_BAY: 'Vessel bay', PLANNED_IN: 'Planned stowage',
   STATES_SLOT: 'Figure 6 slot weights', SAME_SLOT: 'Same deck slot', FROM: 'Link decisions',
-  TO: 'Linked container',
+  TO: 'Linked container', HAS_REFERENCE: 'Case references', CITES: 'Document references',
 };
+const linkNotes = new Map();
+const TARE_FALLBACK = [1500, 5000];
 const examples = [
   'Why is TCNU7936445 a weight discrepancy candidate?',
   'Compare the NTSB weight case with the Nhava Sheva seal conflict.',
@@ -39,6 +41,7 @@ function caseLayout({ groups }, dimensions) {
   const columns = [{ x: 0, y: 0 }, { x: 1060, y: 0 }];
   const layers = [
     { labels: ['EvidenceCase', 'EvidenceVessel', 'EvidenceBay'], spacing: 202 },
+    { labels: ['EvidenceReference'], spacing: 224 },
     { labels: ['EvidenceDocument'], spacing: 168 },
     { labels: ['WeightObservation', 'SealObservation', 'AggregateObservation', 'SlotObservation'], spacing: 158 },
     { labels: ['Decision'], spacing: 158 },
@@ -84,6 +87,12 @@ function buildGraph() {
         group.push(node);
       }
       owners.get(node.key).add(detail.case.key);
+    }
+    for (const container of detail.containers) {
+      for (const claim of container.claims) {
+        const seal = claim.additional ? nodes.get(claim.key) : null;
+        if (seal) seal.props.additional = true;
+      }
     }
     for (const edge of detail.graph.edges) {
       const from = byId.get(edge.source), to = byId.get(edge.target);
@@ -197,12 +206,33 @@ function scope() {
   return caseKey ? [details.get(caseKey)] : [...details.values()];
 }
 
+// Shipment-case weight findings (SPEC 4.6): two documents disagree, or VGM minus cargo is no tare.
+function weightClaimItem(item, detail) {
+  const containerKey = `${detail.case.key}/${item.container_no}`;
+  if (item.status === 'cargo_weight_disagreement') {
+    const [first, second] = item.claims;
+    const gap = formatWeight(item.delta_kg);
+    const name = weightNames[item.basis] || 'Weight';
+    return { title: item.container_no, candidate: false, records: [first, second], containerKey,
+      summary: `${name} differs by ${gap} between two documents (tolerance ${formatWeight(item.tolerance_kg)})`,
+      comparison: { a: first.key, b: second.key, tone: 'bad',
+        caption: { mark: `${gap} difference`, text: `${name} in two documents` } } };
+  }
+  const [low, high] = item.tare_range_kg || TARE_FALLBACK;
+  const tare = formatWeight(item.delta_kg);
+  return { title: item.container_no, candidate: false, containerKey,
+    records: [item.gross_cargo_weight, item.verified_vgm],
+    summary: `VGM minus cargo = ${tare} (container tare is usually ${low.toLocaleString('en')}–${high.toLocaleString('en')} kg)`,
+    comparison: { a: item.gross_cargo_weight.key, b: item.verified_vgm.key, tone: 'bad',
+      caption: { mark: `Tare ${tare}`, text: 'Verified VGM minus gross cargo weight' } } };
+}
+
 function findings(detail) {
   const items = resolutionItems(detail);
   for (const container of detail.containers) {
     if (!['mismatch', 'conflicting_observations', 'conflicting_declarations'].includes(container.status)) continue;
     items.push({ title: container.container_no, summary: container.status === 'mismatch' ? 'Seal mismatch' : 'Source records disagree',
-      records: container.claims, candidate: false });
+      records: container.claims, candidate: false, containerKey: `${detail.case.key}/${container.container_no}` });
   }
   const reported = detail.aggregates.find(item => item.measure === 'containers_with_incorrect_vgm');
   if (reported) {
@@ -211,6 +241,10 @@ function findings(detail) {
       records: [reported, ...comparison], candidate: false });
   }
   for (const item of [...detail.weight_findings, ...detail.weight_candidates]) {
+    if (item.status === 'cargo_weight_disagreement' || item.status === 'vgm_tare_implausible') {
+      items.push(weightClaimItem(item, detail));
+      continue;
+    }
     const candidate = item.status.startsWith('candidate');
     const gap = formatWeight(Math.abs(item.delta_kg));
     const linked = item.planned_vgm.match === 'decision';
@@ -241,7 +275,9 @@ function setTab(tab) {
 function recordLabel(record) {
   if (record.measure) return `${record.label} · ${record.value} ${record.unit || ''}`.trim();
   if (record.basis) return `${weightNames[record.basis] || 'Weight'} · ${formatWeight(record.kg)}`;
-  return `${record.role === 'declared' ? 'Declared' : 'Observed'} seal · ${record.seal_no}`;
+  const party = record.party && record.party !== 'unknown' ? ` (${record.party}${record.additional ? ', additional' : ''})`
+    : record.additional ? ' (additional)' : '';
+  return `${record.role === 'declared' ? 'Declared' : 'Observed'} seal · ${record.seal_no}${party}`;
 }
 
 function showRecords(target, heading, records, detail, hint) {
@@ -320,6 +356,7 @@ function openFinding(item, detail, isolate = false) {
   }
   clearTrace();
   let keys = item.records.flatMap(record => [record.key, record.document_key]);
+  if (item.containerKey) keys.push(item.containerKey);
   let pairs = item.comparison ? [item.comparison] : [];
   if (isolate) {
     const [cargo, plan] = item.records;
@@ -404,12 +441,72 @@ function renderFindings() {
   $('detail').replaceChildren();
 }
 
+const statusNames = {
+  match: 'Match', mismatch: 'Mismatch', incomplete: 'Incomplete',
+  conflicting_declarations: 'Conflicting declarations', conflicting_observations: 'Conflicting observations',
+};
+
+// One row per container: a heading line, then one line per seal or weight.
+function caseList(rows, label) {
+  const list = element('ul', '', 'case-list');
+  list.setAttribute('aria-label', label);
+  for (const { title, badge, lines } of rows) {
+    const item = element('li');
+    const head = element('div', '', 'case-list-head');
+    head.append(element('strong', title), ...(badge ? [badge] : []));
+    item.append(head, ...lines);
+    list.append(item);
+  }
+  return list;
+}
+
+// A shipment case lists its seals by container (with party and additional flags) and its weights.
+function shipmentTables(detail) {
+  const box = element('div', '', 'case-tables');
+  const docs = new Map(detail.documents.map(doc => [doc.key, doc]));
+  const tagged = (text, tags, className) => {
+    const line = element('span', text, className);
+    for (const tag of tags) line.append(' ', element('span', tag, 'case-tag'));
+    return line;
+  };
+  if (detail.containers.length) {
+    box.append(element('h4', 'Seals by container'), caseList(detail.containers.map(container => {
+      const badge = element('span', statusNames[container.status] || container.status, 'case-status');
+      badge.dataset.status = container.status;
+      return { title: container.container_no, badge, lines: container.claims.map(claim => {
+        const tags = [claim.role];
+        if (claim.party && claim.party !== 'unknown') tags.push(claim.party);
+        if (claim.additional) tags.push('additional');
+        const line = tagged(claim.seal_no, tags, 'case-seal');
+        line.dataset.additional = String(Boolean(claim.additional));
+        return line;
+      }) };
+    }), 'Seals by container'));
+  }
+  if (detail.weights.length) {
+    box.append(element('h4', 'Weights by container'), caseList(detail.weights.map(row => {
+      const flags = [...(row.scope === 'single_container_total' ? ['single-container total'] : []),
+        ...(row.warnings || []).map(code => code.replaceAll('_', ' '))];
+      return { title: row.container_no || row.container_id, lines: [
+        tagged(`${weightNames[row.basis] || 'Weight'} · ${formatWeight(row.kg)}`, flags, 'case-seal'),
+        element('span', docs.get(row.document_key)?.name || 'Source', 'case-source')] };
+    }), 'Weights by container'));
+  }
+  return box;
+}
+
+const isShipment = detail => detail.case.kind === 'upload' && /^upload(-ref)?:/.test(detail.case.key);
+
 function renderSources() {
   const panel = $('reissue');
   const selected = element('section', '', 'workspace-selected');
   selected.id = 'workspace-selected';
   selected.hidden = true;
   panel.replaceChildren(selected);
+  for (const detail of scope()) {
+    const note = linkNotes.get(detail.case.key);
+    if (note) panel.append(element('p', `${note} · ${caseLabel(detail.case)}`, 'workspace-link-note'));
+  }
   for (const detail of scope()) {
     const section = element('section', '', 'workspace-sources');
     section.append(element('h3', caseLabel(detail.case)));
@@ -424,6 +521,13 @@ function renderSources() {
       list.append(item);
     }
     section.append(list);
+    if (isShipment(detail)) {
+      if (detail.references.length) {
+        const refs = element('p', detail.references.map(ref => `${referenceNames[ref.kind] || ref.kind} ${ref.value}`).join(' · '), 'evidence-status');
+        section.append(refs);
+      }
+      section.append(shipmentTables(detail));
+    }
     panel.append(section);
   }
 }
@@ -459,9 +563,15 @@ function inspectNode(key) {
   const props = node.props;
   const matches = records.filter(record => record.key === key || record.document_key === key
     || (node.label === 'EvidenceContainer' && (record.container_no || record.container_id) === props.number));
-  const label = props.name || props.label || props.number || props.container_id || props.seal_no || node.label;
+  const label = node.label === 'EvidenceReference' ? `${referenceNames[props.kind] || 'Reference'} ${props.value}`
+    : props.name || props.label || props.number || props.container_id || props.seal_no || node.label;
   if (matches.length) showRecords(pane, label, matches, detail);
   else pane.replaceChildren(element('h3', label));
+  if (node.label === 'EvidenceReference') {
+    const citing = data.edges.filter(edge => edge.type === 'CITES' && edge.to.key === key)
+      .map(edge => edge.from.props.name || edge.from.key);
+    pane.append(element('p', citing.length ? `Cited by ${citing.join(', ')}` : 'Not cited by any document', 'evidence-status'));
+  }
   if (props.source_url) pane.append(sourceLink(props, 'Open source PDF'));
   if (props.source_note) pane.append(element('p', props.source_note, 'evidence-status'));
   $('pane-reissue').scrollTop = 0;
@@ -537,7 +647,7 @@ $('ask-input').placeholder = 'Ask about the real cases…';
 $('shipments').setAttribute('aria-label', 'Jump to an evidence case');
 $('legend').replaceChildren(...[['case', 'Case'], ['iss', 'Document'], ['src', 'Vessel or bay'],
   ['aggregate', 'Published figure'], ['cargo', 'Cargo'], ['vgm', 'Planned VGM'], ['slot', 'Figure 6 slot'],
-  ['decision', 'Link decision']].map(([tone, label]) => {
+  ['decision', 'Link decision'], ['ref', 'Reference'], ['neutral', 'Additional seal']].map(([tone, label]) => {
   const item = element('span');
   item.append(element('i', '', `dot ${tone}`), label);
   return item;
@@ -590,6 +700,7 @@ for (const tab of tabs) {
 
 window.addEventListener('shipset:evidence-saved', ({ detail }) => {
   details.set(detail.case.key, detail);
+  if (detail.link_note) linkNotes.set(detail.case.key, detail.link_note);
   if (!cases.some(item => item.key === detail.case.key)) {
     cases.push(detail.case);
     caseSelect.add(new Option(caseLabel(detail.case), detail.case.key));

@@ -17,6 +17,9 @@ htmlcov/
 .env
 /data/store-evidence/
 /output/pdf/
+/output/variants/
+/output/public/
+/output/ui-8d/
 
 # Editor / OS
 .vscode/

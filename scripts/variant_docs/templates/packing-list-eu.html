@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Packing list, European decimals</title>
+<link rel="stylesheet" href="../base.css">
+<style>
+  .sheet { font-family: "Trebuchet MS", Calibri, sans-serif; font-size: 9pt; padding: 15mm 15mm; }
+  .head { display: flex; justify-content: space-between; border-bottom: 1px solid #333; padding-bottom: 3mm; }
+  h1 { font-size: 18pt; margin: 0; font-weight: 400; color: #7a2f1d; }
+  h1 small { font-size: 10pt; color: #777; margin-left: 2mm; }
+  .addr { font-size: 8pt; line-height: 1.5; text-align: right; }
+  .kv { display: grid; grid-template-columns: 38mm 1fr 38mm 1fr; gap: 1.2mm 3mm; margin: 5mm 0; }
+  .kv span { color: #777; }
+  h2 { font-size: 10pt; margin: 6mm 0 2mm; color: #7a2f1d; font-weight: 700; }
+  table { width: 100%; }
+  th { text-align: left; font-weight: 400; font-size: 7.5pt; color: #777; border-bottom: 1px solid #333; padding: 1.5mm 1mm; }
+  td { padding: 2mm 1mm; border-bottom: 1px dotted #aaa; }
+  .r { text-align: right; }
+  .foot { margin-top: 6mm; font-size: 8pt; color: #555; line-height: 1.5; }
+</style></head>
+<body><div class="sheet">
+  <div class="head">
+    <h1>Packing list<small>Packliste</small></h1>
+    <div class="addr"><strong>Dornhof Verpackung GmbH</strong><br>Musterweg 5, 20000 Beispielstadt<br>Germany · SPECIMEN</div>
+  </div>
+  <div class="kv">
+    <span>Packing list no.</span><div>PL-DH-2025-0415</div><span>Date</span><div>15.04.2025</div>
+    <span>Invoice no.</span><div>INV-DH-2025-0388</div><span>Incoterm</span><div>FCA Hamburg</div>
+    <span>Consignee</span><div>Tamarind Retail Pte Ltd,<br>9 Pretend Avenue, Singapore</div><span>Mode</span><div>Sea, FCL</div>
+  </div>
+  <h2>Container load plan</h2>
+  <table>
+    <tr><th>Container</th><th>Seal# (shipper-applied)</th><th class="r">Pallets</th><th class="r">Net weight kg</th><th class="r">Gross weight kg</th></tr>
+    <tr><td>HVLU 334455-5</td><td>DH 330118</td><td class="r">22</td><td class="r">17.800,000</td><td class="r">18.420,500</td></tr>
+    <tr><td>HVLU 770812-5</td><td>DH 330119</td><td class="r">24</td><td class="r">18.440,000</td><td class="r">19.086,000</td></tr>
+  </table>
+  <h2>Contents</h2>
+  <table>
+    <tr><th>Article</th><th>Description</th><th class="r">Cartons</th><th class="r">Unit weight kg</th></tr>
+    <tr><td>DV-1021</td><td>Stainless cookware set, 7 pieces</td><td class="r">1.480</td><td class="r">6,35</td></tr>
+    <tr><td>DV-1044</td><td>Cast aluminium roasting pan</td><td class="r">1.215</td><td class="r">4,10</td></tr>
+    <tr><td>DV-2090</td><td>Kitchen knife block, 8 pieces</td><td class="r">860</td><td class="r">3,75</td></tr>
+  </table>
+  <div class="foot">Weights are in kilograms; a comma is the decimal mark, a point separates thousands.
+    Both containers were stuffed at our Hamburg warehouse and closed with the exporter's seal named above.<br>
+    This packing list is an invented specimen used only for software testing.</div>
+  <div class="specimen">SPECIMEN – FICTITIOUS · invented companies, addresses and numbers · not a commercial document</div>
+</div></body></html>

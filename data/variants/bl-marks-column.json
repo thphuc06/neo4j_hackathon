@@ -1,0 +1,48 @@
+{
+  "name": "bl-marks-column",
+  "template": "templates/bl-marks-column.html",
+  "document_type": "bill_of_lading",
+  "features": [
+    "marks_column_seal",
+    "serif_scan_like"
+  ],
+  "references": [
+    {
+      "kind": "bill_of_lading",
+      "value": "SPCL-7731829"
+    }
+  ],
+  "seals": [
+    {
+      "container": "XSHU1234565",
+      "seal": "SL004512",
+      "party": null
+    },
+    {
+      "container": "VNTU3456784",
+      "seal": "SL004519",
+      "party": null
+    }
+  ],
+  "weights": [
+    {
+      "container": "XSHU1234565",
+      "basis": "gross_cargo_weight",
+      "kg": 21930.0,
+      "scope": "container",
+      "raw_amount": "21,930.000",
+      "unit": "KGS"
+    },
+    {
+      "container": "VNTU3456784",
+      "basis": "gross_cargo_weight",
+      "kg": 22115.0,
+      "scope": "container",
+      "raw_amount": "22,115.000",
+      "unit": "KGS"
+    }
+  ],
+  "rejected_identifiers": [],
+  "warnings": [],
+  "notes": "The seal is written in the marks column as 'XSHU1234565 / SL 004512'. No 'seal' label is printed; the 'SL' is part of the seal. Seal party is not printed, so it is not scored."
+}

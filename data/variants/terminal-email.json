@@ -1,0 +1,42 @@
+{
+  "name": "terminal-email",
+  "template": "templates/terminal-email.html",
+  "document_type": "terminal_operations_email",
+  "features": [
+    "narrative_prose",
+    "terminal_and_customs_seals",
+    "multi_seal_one_container"
+  ],
+  "references": [
+    {
+      "kind": "booking",
+      "value": "BK-90417"
+    }
+  ],
+  "seals": [
+    {
+      "container": "VNTU6809150",
+      "seal": "NR556102",
+      "party": "carrier"
+    },
+    {
+      "container": "XSHU3098766",
+      "seal": "NR556231",
+      "party": "carrier"
+    },
+    {
+      "container": "XSHU3098766",
+      "seal": "CS330918",
+      "party": "customs"
+    },
+    {
+      "container": "QKLU2026149",
+      "seal": "TM702244",
+      "party": "terminal"
+    }
+  ],
+  "weights": [],
+  "rejected_identifiers": [],
+  "warnings": [],
+  "notes": "An email printed to PDF. All facts are in prose: two line seals, one customs seal fitted at a previous depot, and a terminal bolt seal applied to a container that arrived with none. The quoted request at the bottom contains no container facts."
+}

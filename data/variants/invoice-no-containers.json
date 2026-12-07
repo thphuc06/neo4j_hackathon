@@ -1,0 +1,23 @@
+{
+  "name": "invoice-no-containers",
+  "template": "templates/invoice-no-containers.html",
+  "document_type": "commercial_invoice",
+  "features": [
+    "no_container_facts"
+  ],
+  "references": [
+    {
+      "kind": "invoice",
+      "value": "INV-2025-0731"
+    },
+    {
+      "kind": "other",
+      "value": "PO-44871"
+    }
+  ],
+  "seals": [],
+  "weights": [],
+  "rejected_identifiers": [],
+  "warnings": [],
+  "notes": "A commercial invoice. It has quantities and totals in kg but no container number, seal or container weight. The expected result is an empty list with a clear message, not an error."
+}

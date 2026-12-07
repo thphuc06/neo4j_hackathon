@@ -6,8 +6,8 @@
   <title>Shipset</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="graph-fx.css?v=motion-2">
-  <link rel="stylesheet" href="evidence.css?v=motion-2">
+  <link rel="stylesheet" href="graph-fx.css?v=docs-1">
+  <link rel="stylesheet" href="evidence.css?v=docs-1">
   <link rel="stylesheet" href="resolution.css?v=links-1">
 </head>
 <body data-workspace="real">
@@ -197,11 +197,26 @@
         <div class="evidence-review-grid">
           <div id="evidence-preview" class="evidence-preview"></div>
           <form id="evidence-review-form" class="evidence-review-form">
+            <p id="evidence-triage" class="evidence-banner" data-tone="info" role="status" hidden></p>
+            <div id="evidence-basis-banner" class="evidence-banner" data-tone="warn" role="alert" hidden>
+              <p id="evidence-basis-text"></p>
+              <label class="evidence-tick"><input id="evidence-basis-ack" type="checkbox"> I confirm the weight basis</label>
+            </div>
             <div id="evidence-seal-controls" class="evidence-review-controls">
               <label>Document type <select id="evidence-document-type" required></select></label>
-              <label>Bill of lading number <input id="evidence-bill" type="text" list="evidence-known-bills" required></label>
-              <datalist id="evidence-known-bills"></datalist>
+              <label>Attach to case <select id="evidence-case-pick"><option value="">Link automatically</option></select></label>
             </div>
+            <fieldset id="evidence-weight-target" class="evidence-target" hidden>
+              <legend>Where the weights go</legend>
+              <label class="evidence-tick"><input type="radio" name="weight-target" value="shipment"> Shipment case</label>
+              <label class="evidence-tick"><input type="radio" name="weight-target" value="vessel"> Vessel weight case</label>
+            </fieldset>
+            <fieldset id="evidence-references" class="evidence-references">
+              <legend>References</legend>
+              <ul id="evidence-reference-list" class="evidence-reference-list"></ul>
+              <button id="add-reference" class="linkish" type="button">Add reference</button>
+              <datalist id="evidence-known-bills"></datalist>
+            </fieldset>
             <div id="evidence-weight-controls" class="evidence-review-controls" hidden>
               <label>Weight case ID <input id="evidence-weight-case" type="text" maxlength="60" disabled required></label>
               <label>Vessel <input id="evidence-vessel" type="text" maxlength="100" disabled required></label>
@@ -210,6 +225,10 @@
             <fieldset id="evidence-review-rows" class="evidence-review-rows">
               <legend id="evidence-review-legend">Container evidence</legend>
             </fieldset>
+            <details id="evidence-rejected" class="evidence-rejected" hidden>
+              <summary id="evidence-rejected-title">Not imported</summary>
+              <ul id="evidence-rejected-list"></ul>
+            </details>
             <button id="save-evidence" class="btn primary" type="submit">Save reviewed evidence</button>
             <p id="evidence-review-status" class="evidence-status" role="status"></p>
           </form>
@@ -218,6 +237,6 @@
     </div>
   </dialog>
 
-  <script type="module" src="boot.js?v=motion-2"></script>
+  <script type="module" src="boot.js?v=docs-1"></script>
 </body>
 </html>

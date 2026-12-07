@@ -14,6 +14,62 @@ demo, upload the original B/L and terminal pages so the values come from the fil
 [Terminal incident report](https://www.jawaharcustoms.gov.in/pdf/SCN-2025/ADC/SCN%20Neena%20enterprises%20RUDs.pdf#page=88) ·
 [Terminal follow-up](https://www.jawaharcustoms.gov.in/pdf/SCN-2025/ADC/SCN%20Neena%20enterprises%20RUDs.pdf#page=90)
 
+## Input contract
+
+The full contract is section 2 of [document-generalization.md](document-generalization.md); this is
+the short form.
+
+- **User.** A documentation clerk, freight forwarder or customs broker with a shipment's paperwork.
+- **Files.** PDF (digital or scanned), PNG or JPEG, and email printed to PDF; English and
+  Vietnamese. Packets of up to 100 pages are fine: an optional triage step reads them in 4-page
+  chunks and sends only the container pages to the extractor. A PDF of more than 8 pages may be up
+  to 32 MiB, because only its container pages (at most 20, and at most 10 MiB) reach the extractor;
+  a shorter PDF is limited to 10 MiB and an image to 7 MiB. Excel and EDI (BAPLIE, VERMAS) are out
+  of scope.
+- **Document types.** Twelve, each with an authority: `bill_of_lading`, `shipping_instruction`,
+  `packing_list` and `vgm_declaration` declare; `equipment_interchange_receipt`,
+  `terminal_incident_report`, `terminal_operations_email` and `customs_examination_report` observe;
+  `weighbridge_ticket` measures; `stowage_plan` plans; `commercial_invoice` and `unsupported` make
+  no container-level claim. An invoice yields an empty list and a message, never an error.
+- **Rows.** One observation per seal (a container with a customs seal and a line seal has two rows)
+  and one per weight. A row that fails a check goes to **Not imported** with a reason; the rest of
+  the file stays usable.
+
+## Normalisation
+
+The reader copies each value as printed; `shipset/evidence_normalize.py` makes it comparable and
+keeps the raw text next to it (no LLM, no network). Details: section 4.1 of
+[document-generalization.md](document-generalization.md).
+
+- **Containers.** `container_identity` gives `full`, `stem`, `clipped` or `invalid` with a reason,
+  and flags a wrong ISO 6346 check digit.
+- **Seals.** The `SEAL`, `NO`, `#` and `:` prefixes, spaces and dashes are dropped. Each seal has a
+  party (carrier, shipper, customs, terminal, unknown) and keeps its printed label.
+- **References.** B/L, booking, shipping bill, bill of entry, manifest (IGM), invoice, other. A
+  leading label ("IGM no.") and a trailing date ("dated 05.08.2024") are stripped, so
+  `IGM no. 2384497 dated 05.08.2024` is compared as `2384497`.
+- **Weights.** `1,258.00`, `1.258,00` and `1 258,5` all parse. `12.345` is ambiguous (read as
+  thousands) and `tons` is ambiguous (read as 1,000 kg); both carry a warning that the reviewer
+  ticks before saving. Units: kg, metric tons, pounds; anything else is rejected.
+
+## Review screen
+
+- **Seal rows** show the seal's party (a select), its label as printed (read-only) and any warning
+  with the `WARNING_TEXT` wording. A warned row needs a tick before the form saves.
+- **Weight rows** show the scope (per container, or single-container total), the kg value next to the
+  printed amount, and the warnings. A banner appears when the document's detected basis differs
+  from the selected one, and needs a tick.
+- **References** are an editable list. A case picker offers every shipment case or "Link
+  automatically". After saving, the Sources tab says how the file was linked: by bill of lading
+  reference, by shared reference, by shared containers, by your choice, or as a new case.
+- **Weights go** to a shipment case (the default when the file has references) or to a vessel weight
+  case, as before.
+- **Triage** shows "Read 115 pages; containers on pages 38–40." and **Show source page** uses the
+  original page numbers.
+- **Graph.** `EvidenceReference` nodes sit between the case and its documents ("B/L · APSL/…"). A
+  seal reads "203132 · customs"; an additional seal (customs or terminal, not declared) is grey and
+  dashed. A finding lights the container node and its `FOR_CONTAINER` edges.
+
 ## Extraction approach
 
 - **Use Claude for the first release.** The optional provider already used for email
@@ -138,3 +194,31 @@ channels (design and evaluation in `research/document-graph-resolution.md`).
 Live check (2026-12-06, Haiku 5.5): on `CNU793644` the model answered `link` to `TCNU7936445`
 while its own reason said the weight contradicts; the verifier kept the cell in review. One call
 took 2.3 s, 1,800 input and 151 output tokens, about US$0.0003.
+
+## Tawakkal Exports live check (2026-12-07)
+
+Real JNCH 2025 customs case "Tawakkal Exports", uploaded through the review UI (copies in
+`output/pdf/generalization/round2/`: the APSL Lines B/L pages 41–42, the customs examination
+report pages 38–40 and the 115-page packet).
+
+- **B/L:** `APSL/BNDNSA/008/24-25`. `CCLU7072370` has seal `21314` and `IMTU3024492` has `21315`,
+  party carrier, label "Agents Seal No". Gross weights are 25,800 and 22,100 kg.
+- **Panchanama:** classified `customs_examination_report`; `CCLU7072370` observed with seal `203132`.
+- **Case status:** `CCLU7072370` is mismatch (the declared line seal was not seen) and
+  `IMTU3024492` is incomplete. The Findings tab shows "Seal mismatch" with the declared and observed
+  excerpts. Correct.
+- **Problems seen, and where they went.**
+  - The graph header counted 3 `EvidenceReference` nodes that were not drawn: they now have a layer
+    and a label (8D).
+  - The seal-mismatch finding lit the documents and seals but not the container or its
+    `FOR_CONTAINER` edges: it now lights both (8D).
+  - The review form had no party, reference, rejected-row or warning controls (8D).
+  - The model returned the reference "IGM no. 2384497 dated 05.08.2024" as kind `other`, and it
+    normalised to `IGMNO.2384497DATED05.08.2024`. There is now a `manifest` kind, the prompt asks for
+    the identifier only, and `normalize_reference` strips the label and the date.
+- **UI check.** The same flow was replayed in Playwright (Edge, 1280×720 and 1440×900) against a
+  store copy with recorded extraction answers; screenshots are in `output/ui-8d/` (not committed).
+  The whole 115-page packet is 22 MB, above the 10 MiB upload limit at the time, so the replay used
+  a small stand-in file with the triage answer recorded. Long packets are now accepted up to
+  32 MiB and go through triage.
+

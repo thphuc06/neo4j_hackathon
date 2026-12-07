@@ -1,0 +1,35 @@
+{
+  "name": "bl-single-total",
+  "template": "templates/bl-single-total.html",
+  "document_type": "bill_of_lading",
+  "features": [
+    "single_container_total",
+    "serif_form"
+  ],
+  "references": [
+    {
+      "kind": "bill_of_lading",
+      "value": "RFS-HBL-26110"
+    }
+  ],
+  "seals": [
+    {
+      "container": "WBKU4417021",
+      "seal": "331905",
+      "party": null
+    }
+  ],
+  "weights": [
+    {
+      "container": "WBKU4417021",
+      "basis": "gross_cargo_weight",
+      "kg": 4380.5,
+      "scope": "single_container_total",
+      "raw_amount": "4,380.500",
+      "unit": "KGS"
+    }
+  ],
+  "rejected_identifiers": [],
+  "warnings": [],
+  "notes": "House B/L with one container. The weight appears only as the shipment total ('TOTAL GROSS WEIGHT: 4,380.500 KGS'), so the expected scope is single_container_total."
+}

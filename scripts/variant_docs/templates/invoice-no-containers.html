@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Commercial invoice without container facts</title>
+<link rel="stylesheet" href="../base.css">
+<style>
+  .sheet { font-family: Calibri, "Segoe UI", Arial, sans-serif; font-size: 10pt; padding: 15mm 17mm; }
+  h1 { font-size: 24pt; margin: 0; color: #2e7d32; font-weight: 300; letter-spacing: 0.1em; }
+  .top { display: flex; justify-content: space-between; border-bottom: 3px solid #2e7d32; padding-bottom: 3mm; }
+  .co { text-align: right; font-size: 9pt; line-height: 1.5; }
+  .cols { display: flex; gap: 10mm; margin: 6mm 0; }
+  .cols div { flex: 1; line-height: 1.5; }
+  .cols b { color: #2e7d32; display: block; font-size: 8pt; text-transform: uppercase; }
+  table { width: 100%; }
+  th { background: #e8f5e9; text-align: left; padding: 2mm; font-size: 8.5pt; color: #1b5e20; }
+  td { padding: 2.4mm 2mm; border-bottom: 1px solid #ddd; }
+  .r { text-align: right; }
+  .sum { margin: 5mm 0 0 auto; width: 70mm; }
+  .sum td { border: 0; padding: 1mm 2mm; }
+  .sum tr:last-child td { font-weight: 700; border-top: 2px solid #2e7d32; font-size: 11pt; }
+  .ship { margin-top: 8mm; background: #f7f7f7; padding: 3.5mm 4mm; font-size: 9pt; line-height: 1.55; }
+</style></head>
+<body><div class="sheet">
+  <div class="top"><h1>INVOICE</h1>
+    <div class="co"><b>Lotus Harbour Foods Co., Ltd.</b><br>12 Sample Street, Imaginary Industrial Zone<br>Ho Chi Minh City, Viet Nam</div></div>
+  <div class="cols">
+    <div><b>Bill to</b>Fjordline Trading AS<br>4 Example Quay, Oslo, Norway</div>
+    <div><b>Invoice no.</b>INV-2025-0731<br><b style="margin-top:2mm">Date</b>16 April 2025</div>
+    <div><b>Terms</b>CIF Rotterdam<br>Payment: 30 days from B/L date<br>Your PO: PO-44871</div>
+  </div>
+  <table>
+    <tr><th>Item</th><th>Description</th><th class="r">Quantity (kg)</th><th class="r">Unit price (USD/kg)</th><th class="r">Amount (USD)</th></tr>
+    <tr><td>1</td><td>Frozen pangasius fillets, 3-5 oz, IQF</td><td class="r">18,000.00</td><td class="r">2.45</td><td class="r">44,100.00</td></tr>
+    <tr><td>2</td><td>Frozen pangasius fillets, 5-7 oz, IQF</td><td class="r">18,000.00</td><td class="r">2.60</td><td class="r">46,800.00</td></tr>
+  </table>
+  <table class="sum">
+    <tr><td>Subtotal</td><td class="r">90,900.00</td></tr>
+    <tr><td>Freight and insurance</td><td class="r">5,850.00</td></tr>
+    <tr><td>Total USD</td><td class="r">96,750.00</td></tr>
+  </table>
+  <div class="ship"><b>Shipment note.</b> Goods are shipped from Cat Lai to Rotterdam in refrigerated sea containers.
+    Total net weight 36,000.00 kg. Total gross weight to be confirmed on the bill of lading.
+    Container and seal details appear on the packing list and the transport documents.</div>
+  <div class="specimen">SPECIMEN – FICTITIOUS · invented companies, addresses and numbers · not an invoice</div>
+</div></body></html>

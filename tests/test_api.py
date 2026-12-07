@@ -14,7 +14,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 import shipset
-from shipset import api, ask_tools, change, extract
+from shipset import api, ask_tools, change, document_extract, extract
 from shipset.api import create_app
 from shipset.checks import QUERIES, persist_findings, run_checks
 from shipset.extract import ExtractError, ExtractUnavailable, extract_change
@@ -1491,3 +1491,264 @@ def test_the_unavailable_responses_do_not_carry_the_key(demo_path, monkeypatch, 
     assert [r.status_code for r in responses] == [200, 503, 503]
     assert SECRET not in "".join(r.text for r in responses)
     assert SECRET not in caplog.text
+
+
+# -- phase 8: evidence extraction with page triage, and weight review (WP 8B) -------------------
+
+_SHA = "1" * 64
+_JNCH_BILL = "JNCH2025/77"
+_CCLU, _IMTU = "CCLU7072370", "IMTU3024492"
+
+
+def blank_pdf(pages):
+    """A blank PDF whose page ``n`` is ``100 + n`` points wide, so a fake client can tell them."""
+    import io
+
+    from pypdf import PdfWriter
+
+    writer = PdfWriter()
+    for number in range(1, pages + 1):
+        writer.add_blank_page(width=100 + number, height=200)
+    out = io.BytesIO()
+    writer.write(out)
+    return out.getvalue()
+
+
+def attached_widths(request):
+    import io
+    from base64 import b64decode
+
+    from pypdf import PdfReader
+
+    data = b64decode(request["messages"][0]["content"][0]["source"]["data"])
+    return [round(float(p.mediabox.width)) - 100 for p in PdfReader(io.BytesIO(data)).pages]
+
+
+class FakeEvidenceModel:
+    """Triage (Haiku) and extraction (Sonnet) answers; extraction rows sit on subset pages."""
+
+    def __init__(self, relevant, rows, answer):
+        self.relevant, self.rows, self.answer = relevant, rows, answer
+        self.triage_calls, self.extract_calls = [], []
+        self.messages = SimpleNamespace(create=self.create)
+
+    def reply(self, payload, usage=(100, 10)):
+        return SimpleNamespace(
+            stop_reason="end_turn",
+            content=[SimpleNamespace(type="text", text=json.dumps(payload))],
+            usage=SimpleNamespace(input_tokens=usage[0], output_tokens=usage[1]))
+
+    def create(self, **request):
+        if request["model"].startswith("claude-haiku"):
+            self.triage_calls.append(request)
+            pages = [{"page": index, "document_type": "customs_examination_report",
+                      "container_count": 2 if original in self.relevant else 0,
+                      "seals_visible": original in self.relevant,
+                      "container_weights_visible": False}
+                     for index, original in enumerate(attached_widths(request), start=1)]
+            return self.reply({"pages": pages})
+        self.extract_calls.append(request)
+        return self.reply({**self.answer, "observations": self.rows}, usage=(900, 90))
+
+
+@pytest.fixture
+def evidence_client(tmp_path, monkeypatch):
+    """A test client whose extraction runs through the fake model set with ``model``."""
+    holder = SimpleNamespace(model=None)
+    monkeypatch.setattr(extract, "_build_client", lambda: holder.model)
+    monkeypatch.setattr(extract, "status", lambda: {
+        "available": True, "reason": None, "model": "claude-sonnet-5-5", "provider": "anthropic"})
+    with TestClient(create_app(tmp_path / "store")) as client:
+        client.holder = holder
+        yield client
+
+
+def post_pdf(client, data, url="/api/evidence/extract"):
+    return client.post(url, content=data, headers={"content-type": "application/pdf"})
+
+
+def seal_answer(page_rows):
+    return {"document_type": "customs_examination_report", "bill_of_lading": None,
+            "references": [{"kind": "bill_of_lading", "value": _JNCH_BILL}],
+            "observations": page_rows}
+
+
+def seal_row(container, seal, page):
+    return {"container_no": container, "seal_no": seal, "seal_party": "customs",
+            "seal_label": "Customs seal", "page": page, "evidence": f"{container} / {seal}"}
+
+
+def weight_row(container, amount, page):
+    return {"container_id": container, "raw_amount": amount, "unit": "Kgs", "page": page,
+            "evidence": f"{container} | {amount}", "scope": "container"}
+
+
+def weight_answer():
+    return {"document_type": "customs_examination_report", "detected_basis": "verified_vgm",
+            "basis_evidence": "Weighment", "references": [{"kind": "bill_of_lading",
+                                                           "value": _JNCH_BILL}]}
+
+
+def test_a_long_pdf_is_triaged_and_seal_pages_map_back_to_the_original(evidence_client):
+    rows = [seal_row(_CCLU, "21314", 1), seal_row(_IMTU, "21315", 2)]
+    model = FakeEvidenceModel({49, 50}, rows, seal_answer(rows))
+    evidence_client.holder.model = model
+    data = blank_pdf(90)
+
+    response = post_pdf(evidence_client, data)
+
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert [(o["container_no"], o["page"]) for o in body["observations"]] == [
+        (_CCLU, 49), (_IMTU, 50)]
+    assert body["source_sha256"] == hashlib.sha256(data).hexdigest()
+    assert body["triage"] == {
+        "pages_total": 90, "pages_sent": 2, "pages_kept": [49, 50],
+        "model": "claude-haiku-5-5", "input_tokens": 2300, "output_tokens": 230}
+    assert len(model.triage_calls) == 23 and len(model.extract_calls) == 1
+    assert attached_widths(model.extract_calls[0]) == [49, 50]
+
+
+def test_weight_extraction_uses_the_same_triage_and_maps_pages(evidence_client):
+    rows = [weight_row(_CCLU, "29590", 1), weight_row(_IMTU, "24290", 2),
+            weight_row("MSKU1234565", "20,000", 3)]
+    model = FakeEvidenceModel({49, 50}, rows, weight_answer())
+    evidence_client.holder.model = model
+
+    response = post_pdf(evidence_client, blank_pdf(10), "/api/evidence/extract?basis=verified_vgm")
+
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["observations"] == [] and body["rejected"] == []
+    assert body["triage"]["pages_total"] == 10 and body["triage"]["pages_sent"] == 0
+    assert "none lists a container" in body["message"] and model.extract_calls == []
+
+    model.relevant = {5, 6}
+    body = post_pdf(evidence_client, blank_pdf(10),
+                    "/api/evidence/extract?basis=verified_vgm").json()
+    assert [(o["container_id"], o["page"], o["kg"]) for o in body["observations"]] == [
+        (_CCLU, 5, 29590), (_IMTU, 6, 24290)]
+    rejected, = body["rejected"]
+    assert rejected["container_id"] == "MSKU1234565" and rejected["page"] is None
+    assert "not one of the pages that were read" in rejected["reason"]
+    assert body["triage"]["pages_kept"] == [5, 6] and body["detected_basis"] == "verified_vgm"
+    assert attached_widths(model.extract_calls[0]) == [5, 6]
+
+
+def test_a_short_pdf_and_an_image_go_to_the_extractor_whole(evidence_client):
+    rows = [seal_row(_CCLU, "21314", 1)]
+    model = FakeEvidenceModel(set(), rows, seal_answer(rows))
+    evidence_client.holder.model = model
+
+    short = post_pdf(evidence_client, blank_pdf(8))
+    image = evidence_client.post("/api/evidence/extract", content=b"\x89PNG\r\n\x1a\nimage",
+                                 headers={"content-type": "image/png"})
+
+    assert short.status_code == image.status_code == 200
+    assert short.json()["triage"] is None and image.json()["triage"] is None
+    assert model.triage_calls == [] and len(model.extract_calls) == 2
+    assert attached_widths(model.extract_calls[0]) == list(range(1, 9))
+
+
+def test_extract_checks_the_basis_and_the_pdf_before_any_model_call(evidence_client):
+    model = FakeEvidenceModel(set(), [], seal_answer([]))
+    evidence_client.holder.model = model
+
+    bad_basis = post_pdf(evidence_client, blank_pdf(12), "/api/evidence/extract?basis=net")
+    broken = post_pdf(evidence_client, b"%PDF-1.7 broken " + b"x" * 40)
+    wrong_type = evidence_client.post("/api/evidence/extract", content=b"text",
+                                      headers={"content-type": "text/plain"})
+
+    assert bad_basis.status_code == 400 and "weight basis" in bad_basis.json()["detail"]
+    assert broken.status_code == 400 and "could not be read" in broken.json()["detail"]
+    assert wrong_type.status_code == 415
+    assert model.triage_calls == [] and model.extract_calls == []
+
+
+def test_a_large_packet_is_accepted_only_through_triage(evidence_client, monkeypatch):
+    rows = [seal_row(_CCLU, "21314", 1)]
+    model = FakeEvidenceModel({40}, rows, seal_answer(rows))
+    evidence_client.holder.model = model
+    short, packet = blank_pdf(8), blank_pdf(60)
+    monkeypatch.setattr(document_extract, "MAX_UPLOAD_BYTES", len(short) - 1)
+    monkeypatch.setattr(document_extract, "MAX_PACKET_BYTES", len(packet) + 1)
+
+    too_big = post_pdf(evidence_client, short)
+    assert too_big.status_code == 413
+    assert model.triage_calls == [] and model.extract_calls == []
+
+    triaged = post_pdf(evidence_client, packet)
+    over_packet = post_pdf(evidence_client, blank_pdf(90))
+
+    assert triaged.status_code == 200, triaged.text
+    assert triaged.json()["triage"]["pages_kept"] == [40]
+    assert [o["page"] for o in triaged.json()["observations"]] == [40]
+    assert over_packet.status_code == 413
+
+
+def test_relevant_pages_over_the_direct_limit_are_refused_with_a_hint(evidence_client,
+                                                                      monkeypatch):
+    model = FakeEvidenceModel(set(range(1, 13)), [], seal_answer([]))
+    evidence_client.holder.model = model
+    packet = blank_pdf(12)
+    monkeypatch.setattr(document_extract, "MAX_UPLOAD_BYTES", len(blank_pdf(2)))
+
+    response = post_pdf(evidence_client, packet)
+
+    assert response.status_code == 413 and "separate, smaller files" in response.json()["detail"]
+    assert model.triage_calls and model.extract_calls == []
+
+
+def test_a_failed_triage_call_is_a_502_and_a_missing_key_is_a_503(evidence_client, monkeypatch):
+    def failing(**request):
+        raise TimeoutError("slow")
+
+    evidence_client.holder.model = SimpleNamespace(messages=SimpleNamespace(create=failing))
+    failed = post_pdf(evidence_client, blank_pdf(12))
+    assert failed.status_code == 502 and "page triage failed" in failed.json()["detail"]
+
+    monkeypatch.setattr(extract, "status", lambda: {
+        "available": False, "reason": "no_key", "model": None, "provider": "anthropic"})
+    assert post_pdf(evidence_client, blank_pdf(12)).status_code == 503
+
+
+def weights_payload(rows, **extra):
+    return {"name": "weights.pdf", "source_sha256": _SHA, "observations": [
+        {"container_id": container, "basis": basis, "raw_amount": amount, "unit": unit,
+         "page": 1, "evidence": f"{container} {amount} {unit}"}
+        for container, basis, amount, unit in rows], **extra}
+
+
+def test_weight_review_joins_a_shipment_case_by_key_reference_or_stays_a_vessel_case(tmp_path):
+    seals = {"document_type": "bill_of_lading", "name": "bl.pdf", "source_sha256": "2" * 64,
+             "bill_of_lading": _JNCH_BILL, "observations": [
+                 {"container_no": _CCLU, "seal_no": "21314", "page": 1,
+                  "evidence": f"{_CCLU} / 21314"}]}
+    cargo = [(_CCLU, "gross_cargo_weight", "25,800.00", "KGS")]
+    with TestClient(create_app(tmp_path / "store")) as client:
+        case = client.post("/api/evidence/cases", json=seals).json()["case"]["key"]
+        by_key = client.post("/api/evidence/weights", json=weights_payload(
+            cargo, case_key=case, document_type="bill_of_lading"))
+        by_reference = client.post("/api/evidence/weights", json=weights_payload(
+            [(_CCLU, "verified_vgm", "29,590", "Kgs")], source_sha256="3" * 64,
+            document_type="customs_examination_report",
+            references=[{"kind": "bill_of_lading", "value": "JNCH 2025/77"}]))
+        vessel = client.post("/api/evidence/weights", json=weights_payload(
+            cargo, source_sha256="4" * 64, vessel="Ever Given", case_id="V1"))
+        no_target = client.post("/api/evidence/weights", json=weights_payload(
+            cargo, source_sha256="5" * 64))
+        unknown = client.post("/api/evidence/weights", json=weights_payload(
+            cargo, source_sha256="6" * 64, case_key="upload:NOPE"))
+
+    assert by_key.status_code == by_reference.status_code == 200, by_reference.text
+    assert by_key.json()["linked_by"] == "reviewer"
+    assert by_key.json()["case"]["key"] == f"upload:{_JNCH_BILL}" == case
+    shipment = by_reference.json()
+    assert shipment["linked_by"] == "reference" and shipment["case"]["key"] == case
+    assert [c["status"] for c in shipment["containers"]] == ["incomplete"]
+    assert {w["basis"] for w in shipment["weights"]} == {"gross_cargo_weight", "verified_vgm"}
+    assert shipment["weight_findings"] == []
+    assert vessel.status_code == 200 and "linked_by" not in vessel.json()
+    assert vessel.json()["case"]["key"] == "upload-weight:V1"
+    assert no_target.status_code == 400 and "vessel" in no_target.json()["detail"]
+    assert unknown.status_code == 400 and "does not exist" in unknown.json()["detail"]

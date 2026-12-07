@@ -1,0 +1,52 @@
+{
+  "name": "bl-column-table",
+  "template": "templates/bl-column-table.html",
+  "document_type": "bill_of_lading",
+  "features": [
+    "column_table",
+    "kgs_us_decimals"
+  ],
+  "references": [
+    {
+      "kind": "bill_of_lading",
+      "value": "NMLHCM250417"
+    },
+    {
+      "kind": "booking",
+      "value": "BK-88213"
+    }
+  ],
+  "seals": [
+    {
+      "container": "XSHU2345671",
+      "seal": "NM774201",
+      "party": null
+    },
+    {
+      "container": "VNTU2345678",
+      "seal": "NM774202",
+      "party": null
+    }
+  ],
+  "weights": [
+    {
+      "container": "XSHU2345671",
+      "basis": "gross_cargo_weight",
+      "kg": 18420.0,
+      "scope": "container",
+      "raw_amount": "18,420.000",
+      "unit": "KGS"
+    },
+    {
+      "container": "VNTU2345678",
+      "basis": "gross_cargo_weight",
+      "kg": 19036.5,
+      "scope": "container",
+      "raw_amount": "19,036.500",
+      "unit": "KGS"
+    }
+  ],
+  "rejected_identifiers": [],
+  "warnings": [],
+  "notes": "Classic boxed B/L with one Seal No. column. A shipment total row (37,456.500 KGS over two containers) is printed and must not become a container weight. Seal party is not printed, so it is not scored."
+}
