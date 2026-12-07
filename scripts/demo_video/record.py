@@ -49,8 +49,9 @@ VOICE = {
     "u5": "Add the bill of lading from the same shipment.",
     "u5b": "Same case, linked by its B/L number.",
     "u6": "Seal mismatch. Declared on one page, found on another.",
-    "s1": "Why a graph? Text search finds one stale copy. Lineage finds all four.",
-    "r1": "Now prevent it. A supplier changes one seal number.",
+    "s1": "Now, synthetic exporter files. Text search finds one stale copy. "
+          "Lineage finds all four.",
+    "r1": "Now prevent it. A supplier changes one seal.",
     "r2": "A rolled-back Relate transaction previews the impact: five documents would go stale.",
     "r3": "Apply, and the clerk gets a re-issue list.",
     "a1": "Ask the agent which documents still carry the old seal.",
@@ -130,6 +131,7 @@ traced to the page it came from.</div>
 """
 
 SEARCH_STAT = """
+<div class="dv-tag dv-in">An exporter's own files, before they ship &middot; synthetic data</div>
 <div class="dv-mid dv-in">A weight changes on SHP-004. Which documents are now wrong?</div>
 <div class="dv-stat">
   <div class="dv-in" style="animation-delay:.4s"><div class="n dv-red">1 / 4</div>
@@ -516,16 +518,19 @@ async def scene_search(d: Director) -> None:
 async def scene_ripple(d: Director) -> None:
     """0:54 Change flow: preview a seal change, apply it, see the re-issue list."""
     page = d.page
-    await d.goto("/?demo=1", settle=800)
+    await d.goto("/?demo=1", settle=500)
     reset = page.locator("#reset-demo")
     if await reset.is_enabled():
         await reset.click()
-        await d.wait(600)
+        await d.wait(400)
     await d.card("")
     await d.js("() => __demo.cursor(true)")
     await d.say("Now prevent it. A supplier changes one seal number on SHP-001.")
-    await d.vo("r1")
+    # The cursor travels to the preview button while the line is still being read.
+    await d.vo("r1", wait=False)
+    await d.wait(1900)
     await d.click(page.locator("#preview-demo-seal"), after=300)
+    await d.hush()
     await d.say("A <b>rolled-back Relate transaction</b> previews the impact.",
                 "Five documents would still show the old seal. Nothing is saved yet.")
     await d.vo("r2", wait=False)
@@ -633,7 +638,7 @@ async def scene_agent(d: Director) -> None:
                 "Text search can't see that. A graph walk can.")
     await d.vo("a4", wait=False)
     await d.hush()
-    await d.wait(500)
+    await d.wait(200)
     await d.js("() => __demo.chain(null)")
     await d.unzoom()
     await d.say("")

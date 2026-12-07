@@ -29,6 +29,9 @@
   .dv-big{font-size:96px;font-weight:800;letter-spacing:-.04em;color:#fff}
   .dv-mid{font-size:40px;font-weight:700;color:#fff;letter-spacing:-.02em}
   .dv-sub{font-size:24px;color:#94a3b8;margin-top:14px}
+  .dv-tag{display:inline-block;font-size:18px;font-weight:600;letter-spacing:.06em;
+    text-transform:uppercase;color:#fbbf24;border:1px solid rgba(251,191,36,.45);
+    border-radius:999px;padding:6px 16px;margin-bottom:22px}
   .dv-in{opacity:0;transform:translateY(18px);animation:dv-in .6s cubic-bezier(.2,.8,.2,1) forwards}
   @keyframes dv-in{to{opacity:1;transform:none}}
   .dv-row{display:flex;gap:28px;margin-top:34px}

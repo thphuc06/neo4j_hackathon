@@ -34,7 +34,7 @@ The ripple scene saves a change and corrections, then clicks **Reset demo** at t
 | 0:27 | upload | Save: the case appears on the graph | Saved. The PDF is now nodes on a Relate graph |
 | 0:31 | upload | Second file (terminal report or email), extract, save | Linked automatically by the bill of lading number |
 | 0:44 | upload | Findings → Seal mismatch; path lights up, camera zooms | Seal mismatch. Declared on one page, observed on another |
-| 0:54 | search | Stat card: text search 1 / 4 vs graph 4 / 4 | Text search misses them; lineage does not |
+| 0:58 | search | Stat card tagged "an exporter's own files, before they ship · synthetic data": text search 1 / 4 vs graph 4 / 4. From here on the cut uses the synthetic SHP fixtures, because public records hold no exporter drafts or revision notices | Text search misses them; lineage does not |
 | 0:59 | ripple | Preview SHP-001 seal change, apply, re-issue list | A rolled-back Relate transaction previews the impact |
 | 1:20 | agent | Live trace: plan, `open_findings`, two tools in parallel, its own Cypher, cited answer with the copy chain | It thinks out loud first … Three hops from the change |
 | 1:46 | fix | Apply corrections → Ready | One click: corrections commit together |
