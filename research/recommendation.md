@@ -74,6 +74,8 @@ The live [README](../README.md) follows the [Devpost template](https://relate.de
 
 ## Demo video script (1:55 target)
 
+Superseded on 2026-12-07 by the [hook-first storyboard and automated recorder](../docs/demo-video.md). The table below is the earlier draft.
+
 Record the browser at 1280×720 using a pristine store. Keep the key off screen. Capture Ask and Email as separate takes with the owner's Anthropic key so the tool output and citations are visible in the recording.
 
 | Time | Screen and action | Narration |

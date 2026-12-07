@@ -30,3 +30,4 @@ Thumbs.db
 # NOTE: nothing under data/store/ may be ignored. The lock and marker files
 # (.relate.lock, .relate.writer, .relate/, wal/) must be committed so a fresh
 # clone opens read-only (SPEC section 3).
+/output/video/

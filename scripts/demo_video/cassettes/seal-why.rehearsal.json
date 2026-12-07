@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "scripted": true,
+  "note": "Rehearsal cassette. The model turns were written by hand to match the tools; tools, Cypher and graph results are real. Record a real cassette with --record for the final video.",
+  "calls": [
+    {
+      "question": "Question: Why is the draft B/L seal number wrong in SHP-001?",
+      "seconds": 2.2,
+      "response": {
+        "id": "msg_scripted_1",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-sonnet-5-5",
+        "content": [
+          {
+            "type": "text",
+            "text": "I'll start with the open stale-value findings for SHP-001."
+          },
+          {
+            "type": "tool_use",
+            "id": "toolu_s1",
+            "name": "open_findings",
+            "input": {
+              "ref": "SHP-001",
+              "check": "C1"
+            }
+          }
+        ],
+        "stop_reason": "tool_use",
+        "usage": {
+          "input_tokens": 0,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "question": "Question: Why is the draft B/L seal number wrong in SHP-001?",
+      "seconds": 3.4,
+      "response": {
+        "id": "msg_scripted_2",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-sonnet-5-5",
+        "content": [
+          {
+            "type": "text",
+            "text": "Five documents still carry the old seal. I'll explain the draft B/L finding and, in parallel, follow its DERIVED_FROM chain back to the source value."
+          },
+          {
+            "type": "tool_use",
+            "id": "toolu_s2",
+            "name": "explain_finding",
+            "input": {
+              "finding_key": "SHP-001/C1/draft_bl/seal_no@1"
+            }
+          },
+          {
+            "type": "tool_use",
+            "id": "toolu_s3",
+            "name": "run_cypher",
+            "input": {
+              "cypher": "MATCH p = (bl:Value {key: 'SHP-001/draft_bl/seal_no@1'})-[:DERIVED_FROM*1..4]->(src:Value)\nWHERE NOT (src)-[:DERIVED_FROM]->()\nOPTIONAL MATCH (cur:Value)-[:SUPERSEDES]->(src)\nRETURN bl.key AS bl_key, bl.raw AS draft_bl_seal, [n IN nodes(p) | n.key] AS hop_keys,\n       length(p) AS hops, src.key AS src_key, src.raw AS old_source_seal,\n       cur.key AS cur_key, cur.raw AS current_source_seal",
+              "purpose": "Follow the draft B/L seal upstream to its source and the value that replaced it"
+            }
+          }
+        ],
+        "stop_reason": "tool_use",
+        "usage": {
+          "input_tokens": 0,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "question": "Question: Why is the draft B/L seal number wrong in SHP-001?",
+      "seconds": 4.6,
+      "response": {
+        "id": "msg_scripted_3",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-sonnet-5-5",
+        "content": [
+          {
+            "type": "text",
+            "text": "The draft B/L still says seal RS19252914, but the Container and Seal Notice was revised to RS47882505.",
+            "citations": [
+              {
+                "type": "search_result_location",
+                "source": "SHP-001/draft_bl/seal_no@1",
+                "title": "SHP-001/draft_bl/seal_no@1",
+                "cited_text": "RS19252914",
+                "search_result_index": 0,
+                "start_block_index": 0,
+                "end_block_index": 0
+              },
+              {
+                "type": "search_result_location",
+                "source": "SHP-001/container_seal_notice/seal_no@2",
+                "title": "SHP-001/container_seal_notice/seal_no@2",
+                "cited_text": "RS47882505",
+                "search_result_index": 0,
+                "start_block_index": 0,
+                "end_block_index": 0
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": " The B/L never read the notice directly: it copied the shipping instruction, which copied the packing list, which copied the original notice, three hops upstream.",
+            "citations": [
+              {
+                "type": "search_result_location",
+                "source": "SHP-001/shipping_instruction/seal_no@1",
+                "title": "SHP-001/shipping_instruction/seal_no@1",
+                "cited_text": "RS19252914",
+                "search_result_index": 0,
+                "start_block_index": 0,
+                "end_block_index": 0
+              },
+              {
+                "type": "search_result_location",
+                "source": "SHP-001/packing_list/seal_no@1",
+                "title": "SHP-001/packing_list/seal_no@1",
+                "cited_text": "RS19252914",
+                "search_result_index": 0,
+                "start_block_index": 0,
+                "end_block_index": 0
+              },
+              {
+                "type": "search_result_location",
+                "source": "SHP-001/container_seal_notice/seal_no@1",
+                "title": "SHP-001/container_seal_notice/seal_no@1",
+                "cited_text": "RS19252914",
+                "search_result_index": 0,
+                "start_block_index": 0,
+                "end_block_index": 0
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": " Because nothing downstream was re-issued after the revision, the same old seal also sits on the commercial invoice and the health certificate, so five documents need a new version.",
+            "citations": [
+              {
+                "type": "search_result_location",
+                "source": "SHP-001/commercial_invoice/seal_no@1",
+                "title": "SHP-001/commercial_invoice/seal_no@1",
+                "cited_text": "RS19252914",
+                "search_result_index": 0,
+                "start_block_index": 0,
+                "end_block_index": 0
+              },
+              {
+                "type": "search_result_location",
+                "source": "SHP-001/health_certificate/seal_no@1",
+                "title": "SHP-001/health_certificate/seal_no@1",
+                "cited_text": "RS19252914",
+                "search_result_index": 0,
+                "start_block_index": 0,
+                "end_block_index": 0
+              }
+            ]
+          }
+        ],
+        "stop_reason": "end_turn",
+        "usage": {
+          "input_tokens": 0,
+          "output_tokens": 0
+        }
+      }
+    }
+  ]
+}
