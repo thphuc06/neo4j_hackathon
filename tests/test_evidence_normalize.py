@@ -231,3 +231,16 @@ def test_merge_references_keeps_the_line_numbered_manifest():
             {"kind": "manifest", "normalized": "23844"}]
     assert [r["normalized"] for r in en.merge_references(refs)] == [
         "B123", "2384497/01/0", "2384497", "23844"]
+
+
+def test_merge_references_keeps_one_bill_in_its_separated_form():
+    from shipset.evidence_normalize import merge_references, reference_match_key
+
+    items = [{"kind": "bill_of_lading", "normalized": "APSLBNDNSA0082425"},
+             {"kind": "manifest", "normalized": "2384497"},
+             {"kind": "bill_of_lading", "normalized": "APSL/BNDNSA/008/24-25"},
+             {"kind": "manifest", "normalized": "2384497/01/0"},
+             {"kind": "invoice", "normalized": "APSLBNDNSA0082425"}]
+
+    assert merge_references(items) == [items[2], items[3], items[4]]
+    assert reference_match_key("apsl/bndnsa/008/24-25") == "APSLBNDNSA0082425"

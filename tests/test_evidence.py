@@ -246,6 +246,31 @@ def test_rule_2_a_bill_of_lading_reference_names_the_case_and_creates_it(client)
     assert {n["label"] for n in detail["graph"]["nodes"]} >= {"EvidenceReference"}
 
 
+def test_a_bill_printed_with_and_without_separators_is_one_case(client):
+    packet = post(client, review(
+        "customs_examination_report", [seal(_FIRST, "203132")],
+        references=[ref("bill_of_lading", "APSLBNDNSA0082425"),
+                    ref("bill_of_lading", "APSL/BNDNSA/008/24-25")]))
+    assert packet["case"]["key"] == "upload:APSL/BNDNSA/008/24-25"
+    assert [r["key"] for r in packet["references"]] == ["bill_of_lading:APSL/BNDNSA/008/24-25"]
+
+    bill = post(client, review("bill_of_lading", [seal(_FIRST, "21314")],
+                               references=[ref("bill_of_lading", "APSL/BNDNSA/008/24-25")]))
+    assert (bill["linked_by"], bill["case"]["key"]) == ("reference", packet["case"]["key"])
+    assert [c["status"] for c in bill["containers"]] == ["mismatch"]
+
+
+def test_a_bill_without_separators_joins_the_case_that_holds_it_with_them(client):
+    first = post(client, review("bill_of_lading", [seal(_FIRST, "21314")],
+                                references=[ref("bill_of_lading", "APSL/BNDNSA/008/24-25")]))
+    later = post(client, review("terminal_incident_report", [seal(_FIRST, "203132")],
+                                references=[ref("bill_of_lading", "APSLBNDNSA0082425")]))
+
+    assert (later["linked_by"], later["case"]["key"]) == ("reference", first["case"]["key"])
+    assert [r["key"] for r in later["references"]] == ["bill_of_lading:APSL/BNDNSA/008/24-25"]
+    assert [c["status"] for c in later["containers"]] == ["mismatch"]
+
+
 def test_rule_3_a_shared_reference_joins_an_existing_case(client):
     first = post(client, review("terminal_operations_email", [seal(_FIRST, "OOLJVC6182")],
                                 references=[ref("booking", "BKG 77")]))

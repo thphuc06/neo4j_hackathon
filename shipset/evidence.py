@@ -18,6 +18,7 @@ from shipset.evidence_normalize import (
     merge_references,
     normalize_reference,
     normalize_seal,
+    reference_match_key,
     reference_problem,
 )
 from shipset.store import GraphStore, Transaction
@@ -132,6 +133,20 @@ WHERE c.key STARTS WITH 'upload:' OR c.key STARTS WITH 'upload-ref:'
 RETURN DISTINCT c.key AS key
 """
 
+_BILL_CASES = """
+MATCH (c:EvidenceCase)
+WHERE c.key STARTS WITH 'upload:' OR c.key STARTS WITH 'upload-ref:'
+OPTIONAL MATCH (c)-[:HAS_REFERENCE]->(r:EvidenceReference)
+WHERE r.kind = 'bill_of_lading'
+RETURN c.key AS key, c.bill_of_lading AS bill, collect(r.value) AS bills
+"""
+
+_CASE_BILLS = """
+MATCH (:EvidenceCase {key: $case_key})-[:HAS_REFERENCE]->(r:EvidenceReference)
+WHERE r.kind = 'bill_of_lading'
+RETURN r.value AS value
+"""
+
 _CONTAINER_CASES = """
 MATCH (c:EvidenceCase)-[:HAS_EVIDENCE]->(:EvidenceDocument)-[:STATES_SEAL]->(s:SealObservation)
 WHERE c.key STARTS WITH 'upload:' OR c.key STARTS WITH 'upload-ref:'
@@ -181,9 +196,18 @@ def write_references(tx: Transaction, case_key: str, document_key: str,
     """Join a document and its case to their references (section 4.4).
 
     A bare manifest number cites the line-numbered form the case already holds, so one IGM
-    stays one node.
+    stays one node. A bill of lading printed without separators cites the form the case holds.
     """
     references = list(references)
+    if any(item["kind"] == "bill_of_lading" for item in references):
+        held = {reference_match_key(row["value"]): row["value"]
+                for row in tx.read(_CASE_BILLS, {"case_key": case_key})}
+        references = [
+            {**item, "normalized": held.get(reference_match_key(item["normalized"]),
+                                            item["normalized"])}
+            if item["kind"] == "bill_of_lading" else item
+            for item in references
+        ]
     if any(item["kind"] == "manifest" for item in references):
         held = [row["value"] for row in tx.read(_CASE_MANIFESTS, {"case_key": case_key})]
         references = [
@@ -347,6 +371,13 @@ def _choose_case(
     bills = [item for item in references if item["kind"] == "bill_of_lading"]
     if bills:
         bill = bills[0]["normalized"]
+        wanted = {reference_match_key(item["normalized"]) for item in bills}
+        found = _unique(
+            row["key"] for row in tx.read(_BILL_CASES, {})
+            if wanted & {reference_match_key(value) for value in [row["bill"], *row["bills"]]
+                         if value})
+        if found:
+            return {"case_key": found}, "reference"
         return {"case_key": f"upload:{bill}", "bill_of_lading": bill,
                 "title": f"Bill of lading {bill}", "kind": "upload"}, "reference"
     keys = [f"{item['kind']}:{item['normalized']}" for item in references]

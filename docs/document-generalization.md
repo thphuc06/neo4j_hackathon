@@ -169,8 +169,11 @@ SEAL_PARTIES = ("carrier", "shipper", "customs", "terminal", "unknown")
 `linked_by: reviewer | reference | container | new`.
 
 1. An explicit `case_key`, which must exist.
-2. A `bill_of_lading` reference gives `upload:{normalised B/L}`. The case is created if missing.
-   An observed document may now arrive before the B/L; its case stays `incomplete`.
+2. A `bill_of_lading` reference joins the existing upload case that holds the same B/L, compared
+   on letters and digits only (`APSLBNDNSA0082425` = `APSL/BNDNSA/008/24-25`). Otherwise it gives
+   `upload:{normalised B/L}`, created if missing. A file that prints the B/L in both forms keeps
+   the separated one. An observed document may now arrive before the B/L; its case stays
+   `incomplete`.
 3. An existing case that already holds any of the document's other references.
 4. The unique existing upload case whose containers include all of the document's containers, or,
    for a declared document, the unique case whose containers are all on this document.

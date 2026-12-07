@@ -144,19 +144,40 @@ def reference_problem(kind: str, normalized: str) -> str | None:
     return None
 
 
+def reference_match_key(normalized: str) -> str:
+    """The letters and digits of a normalised reference, for matching across documents.
+
+    One packet can print a bill of lading as ``APSL/BNDNSA/008/24-25`` on one page and
+    ``APSLBNDNSA0082425`` on another; both give the same key.
+    """
+    return re.sub(r"[^A-Z0-9]", "", normalized.upper())
+
+
 def merge_references(references: list[dict]) -> list[dict]:
-    """Drop a manifest reference whose line-numbered form is also cited.
+    """Drop references that repeat another one in a weaker form.
 
     An IGM is printed both bare ("2384497") and with its line ("2384497/01/0"). The line form
-    names the shipment; the bare one names the whole vessel manifest. Each item has ``kind``
-    and ``normalized``; the order of the rest is kept.
+    names the shipment; the bare one names the whole vessel manifest. A reference printed with
+    and without separators is kept once, in its separated form. Each item has ``kind`` and
+    ``normalized``; the order of the rest is kept.
     """
     manifests = [item["normalized"] for item in references if item["kind"] == "manifest"]
-    return [
-        item for item in references
-        if item["kind"] != "manifest"
-        or not any(other.startswith(item["normalized"] + "/") for other in manifests)
-    ]
+    best: dict[tuple, str] = {}
+    for item in references:
+        slot = (item["kind"], reference_match_key(item["normalized"]))
+        if len(item["normalized"]) > len(best.get(slot, "")):
+            best[slot] = item["normalized"]
+    kept, seen = [], set()
+    for item in references:
+        slot = (item["kind"], reference_match_key(item["normalized"]))
+        if item["normalized"] != best[slot] or slot in seen:
+            continue
+        if item["kind"] == "manifest" and any(
+                other.startswith(item["normalized"] + "/") for other in manifests):
+            continue
+        seen.add(slot)
+        kept.append(item)
+    return kept
 
 
 def normalize_seal(raw: str) -> str:
