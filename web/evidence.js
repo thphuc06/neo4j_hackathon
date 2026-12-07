@@ -47,6 +47,7 @@ export const weightNames = {
   gross_cargo_weight: 'Gross cargo weight',
   planned_vgm: 'Planned VGM',
   verified_vgm: 'Shipper-provided VGM',
+  weighed_gross_mass: 'Weighed gross mass',
 };
 export const partyNames = {
   carrier: 'Carrier', shipper: 'Shipper', customs: 'Customs', terminal: 'Terminal', unknown: 'Unknown',
@@ -323,7 +324,9 @@ function reviewRow(observation, isPdf, basis) {
       inputField('Seal', 'seal_no', observation.seal_no),
       inputField('Page', 'page', observation.page, 'number'),
       selectField('Seal belongs to', 'seal_party', Object.entries(partyNames), observation.seal_party || 'unknown'),
-      readOnlyField('Label as printed', observation.seal_label, 'seal_label'));
+      readOnlyField('Label as printed', observation.seal_label, 'seal_label'),
+      inputField('Document in this file', 'source_document', observation.source_document || ''));
+    row.querySelector('[name=source_document]').required = false;
   }
   row.append(evidence);
   if (observation.warnings?.length) {
@@ -591,7 +594,8 @@ function collectRows(basis) {
         unit: value('unit'), scope: row.dataset.scope || 'container' };
     }
     return { ...common, container_no: value('container_no'), seal_no: value('seal_no'),
-      seal_party: value('seal_party') || 'unknown', seal_label: row.dataset.label || null };
+      seal_party: value('seal_party') || 'unknown', seal_label: row.dataset.label || null,
+      source_document: value('source_document') || null };
   });
 }
 

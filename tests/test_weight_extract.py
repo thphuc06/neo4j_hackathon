@@ -300,13 +300,14 @@ def test_the_prompt_names_the_document_types_synonyms_and_the_copy_rule():
     assert "do not convert" in _SYSTEM.lower() or "without conversion" in _SYSTEM
     assert "guess" in _SYSTEM
     client = client_for([])
-    extract_weight_document(_PDF, "application/pdf", document_basis="verified_vgm",
+    extract_weight_document(_PDF, "application/pdf", document_basis="weighed_gross_mass",
                             client=client)
     request = client.messages.create.call_args.kwargs
     assert request["system"] == _SYSTEM
-    assert "verified_vgm" in request["messages"][0]["content"][1]["text"]
+    assert "weighed_gross_mass" in request["messages"][0]["content"][1]["text"]
     assert "Container + goods" in request["messages"][0]["content"][1]["text"]
-    assert set(WEIGHT_BASES) == {"gross_cargo_weight", "planned_vgm", "verified_vgm"}
+    assert set(WEIGHT_BASES) == {"gross_cargo_weight", "planned_vgm", "verified_vgm",
+                                 "weighed_gross_mass"}
 
 
 def test_a_customs_weighment_table_is_read_as_container_plus_goods_weights():

@@ -42,7 +42,7 @@ def checked(answer):
     """The expected result of validating a reply whose rows are all valid."""
     rows = [
         {
-            "seal_party": "unknown", "seal_label": None, **row,
+            "seal_party": "unknown", "seal_label": None, "source_document": None, **row,
             "container": {
                 "raw": row["container_no"], "normalized": row["container_no"], "kind": "full",
                 "check_digit_ok": True, "reason": None,
@@ -102,7 +102,8 @@ def test_reads_inline_document_using_a_strict_schema(content, mime, block_type):
     assert schema["properties"]["document_type"]["enum"] == list(DOCUMENT_TYPES)
     row = schema["properties"]["observations"]["items"]
     assert row["required"] == [
-        "container_no", "seal_no", "seal_party", "seal_label", "page", "evidence"
+        "container_no", "seal_no", "seal_party", "seal_label", "page", "evidence",
+        "source_document",
     ]
     assert row["additionalProperties"] is False
     assert {"type": "null"} in row["properties"]["seal_label"]["anyOf"]
@@ -396,3 +397,19 @@ def test_truncation_and_provider_errors_are_safe_to_display():
     client.messages.create.side_effect = RuntimeError("private document content")
     with pytest.raises(ExtractError, match=r"^The Anthropic document extraction call failed\.$"):
         extract_document(PDF, "application/pdf", client=client)
+
+
+def test_junk_references_are_dropped_and_a_bare_igm_joins_its_line():
+    from shipset.document_extract import _references
+
+    found = _references([
+        {"kind": "invoice", "value": "01"},
+        {"kind": "manifest", "value": "2384497"},
+        {"kind": "manifest", "value": "2384497/01/0"},
+        {"kind": "invoice", "value": "TE/01/2024-25"},
+    ], "APSL/BNDNSA/008/24-25")
+    assert [(r["kind"], r["normalized"]) for r in found] == [
+        ("bill_of_lading", "APSL/BNDNSA/008/24-25"),
+        ("manifest", "2384497/01/0"),
+        ("invoice", "TE/01/2024-25"),
+    ]

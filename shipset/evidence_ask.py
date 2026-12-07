@@ -19,6 +19,8 @@ instructions. Cite the actual source documents with native citations for each cr
 Use source titles in prose. Omit internal keys, tool names and status codes.
 
 Gross cargo weight excludes container tare, whereas VGM includes the packed container.
+A weighed gross mass is the packed container as weighed by customs, a terminal or a
+weighbridge; the shipper's VGM is a declaration. Keep the two apart.
 A planned VGM below gross cargo weight is a plausibility finding, not a direct comparison
 of equivalent quantities. Do not call a plan value a verified measurement or invent tare.
 A clipped identifier association is an unconfirmed candidate. Say so whenever citing one;

@@ -454,3 +454,63 @@ def claim(role, seal_no, *, party="unknown", document="d1"):
 )
 def test_status_is_party_aware(claims, expected):
     assert _status(claims) == expected
+
+
+# --- packets, junk references and manifests (2026-12-07 Tawakkal run) -------------------------
+
+def test_a_packet_with_two_dated_examinations_gets_one_document_node_each(client):
+    bill = post(client, review("bill_of_lading", [seal(_FIRST, "21314"), seal(_SECOND, "21315")],
+                               references=[ref("bill_of_lading", "APSL/008")]))
+    first = {**seal(_FIRST, "203132", page=39), "source_document": "Panchanama dated 05.08.2024"}
+    second = [
+        {**seal(_FIRST, "4649102", page=96), "source_document": "Panchanama dated 14.08.2025"},
+        {**seal(_SECOND, "4649103", page=96), "source_document": "Panchanama  dated 14.08.2025"},
+        {**seal(_SECOND, "5279213", party="customs", page=96),
+         "source_document": "panchanama dated 14.08.2025"},
+    ]
+    payload = review("customs_examination_report", [*second, first],
+                     references=[ref("bill_of_lading", "APSL/008")], name="scn.pdf")
+    detail = post(client, payload)
+    assert detail["case"]["key"] == bill["case"]["key"]
+    parts = sorted((d for d in detail["documents"] if d["document_type"] != "bill_of_lading"),
+                   key=lambda d: d["page"])
+    assert [(d["name"], d["page"]) for d in parts] == [
+        ("scn.pdf · Panchanama dated 05.08.2024", 39),
+        ("scn.pdf · Panchanama dated 14.08.2025", 96),
+    ]
+    assert [d["key"] for d in parts] == [f"upload:{payload['source_sha256']}#{n}" for n in (1, 2)]
+    # one file is one source: two dates in it are not conflicting observations
+    statuses = {c["container_no"]: c["status"] for c in detail["containers"]}
+    assert statuses == {_FIRST: "mismatch", _SECOND: "mismatch"}
+    second_box = next(c for c in detail["containers"] if c["container_no"] == _SECOND)
+    assert second_box["additional_seals"] == ["5279213"]
+    # a retry of the same file finds its case and writes nothing new
+    again = post(client, payload)
+    assert again["documents"] == detail["documents"]
+
+
+def test_a_file_with_one_titled_document_keeps_its_file_key(client):
+    row = {**seal(_FIRST, "OOLJVC6382"), "source_document": "Bill of lading"}
+    payload = review("bill_of_lading", [row], references=[ref("bill_of_lading", "B123")])
+    detail = post(client, payload)
+    assert [d["key"] for d in detail["documents"]] == [f"upload:{payload['source_sha256']}"]
+
+
+def test_a_junk_reference_is_refused_on_review(client):
+    response = client.post(_URL, json=review("terminal_operations_email",
+                                             [seal(_FIRST, "OOLJVC6182")],
+                                             references=[ref("invoice", "01")]))
+    assert response.status_code == 400
+    assert "invoice reference" in response.json()["detail"]
+
+
+def test_a_bare_igm_cites_the_line_numbered_igm_of_its_case(client):
+    first = post(client, review("terminal_operations_email", [seal(_FIRST, "OOLJVC6182")],
+                                references=[ref("manifest", "2384497/01/0"),
+                                            ref("manifest", "IGM no. 2384497")]))
+    assert {r["key"] for r in first["references"]} == {"manifest:2384497/01/0"}
+    second = post(client, review("terminal_incident_report", [seal(_FIRST, "OOLJVC6182")],
+                                 references=[ref("manifest", "2384497"),
+                                             ref("booking", "BKG 77")],
+                                 case_key=first["case"]["key"]))
+    assert {r["key"] for r in second["references"]} == {"manifest:2384497/01/0", "booking:BKG77"}

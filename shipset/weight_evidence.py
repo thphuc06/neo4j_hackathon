@@ -16,7 +16,10 @@ DATA_DIRECTORY = Path(__file__).resolve().parent.parent / "data"
 CARGO_BASIS = "gross_cargo_weight"
 PLAN_BASIS = "planned_vgm"
 VGM_BASIS = "verified_vgm"
-WEIGHT_BASES = (CARGO_BASIS, PLAN_BASIS, VGM_BASIS)
+WEIGHED_BASIS = "weighed_gross_mass"
+WEIGHT_BASES = (CARGO_BASIS, PLAN_BASIS, VGM_BASIS, WEIGHED_BASIS)
+#: Bases that weigh the container together with its cargo.
+GROSS_MASS_BASES = (VGM_BASIS, WEIGHED_BASIS)
 SCOPES = ("container", "single_container_total")
 SHIPMENT_CASE_PREFIXES = ("upload:", "upload-ref:")
 #: Section 4.6: claims of one basis differ by more than max(50 kg, 0.5 %), and the implied tare.
@@ -352,13 +355,9 @@ def _write_vessel_document(tx: Transaction, reviewed: dict, observations: list[d
 
 def _write_references(tx: Transaction, case_key: str, document_key: str,
                       references: list[dict]) -> None:
-    rows = [{"key": f"{item['kind']}:{item['normalized']}", "kind": item["kind"],
-             "value": item["normalized"]} for item in references]
-    if rows:
-        from shipset import evidence
+    from shipset import evidence
 
-        tx.execute(evidence._SAVE_REFERENCES, {"case_key": case_key, "document_key": document_key,
-                                               "references": rows})
+    evidence.write_references(tx, case_key, document_key, references)
 
 
 def _write_shipment_document(tx: Transaction, reviewed: dict, observations: list[dict],
@@ -465,25 +464,34 @@ def _document_of(claim: dict) -> object:
 
 
 def _disagreement_findings(weights: list[dict]) -> list[dict]:
-    """Two documents give the same container and basis weights that differ too much."""
+    """Two documents give weights for the same container that differ too much.
+
+    Same basis gives ``cargo_weight_disagreement``. A shipper's VGM against a weighing by
+    customs, a terminal or a weighbridge gives ``vgm_weighing_disagreement``.
+    """
     grouped: dict[tuple[str, str], list[dict]] = defaultdict(list)
     for observation in weights:
         number = observation.get("container_no")
-        if number and observation["basis"] in (CARGO_BASIS, VGM_BASIS):
-            grouped[(number, observation["basis"])].append(observation)
+        if number and observation["basis"] in (CARGO_BASIS, *GROSS_MASS_BASES):
+            family = CARGO_BASIS if observation["basis"] == CARGO_BASIS else "gross_mass"
+            grouped[(number, family)].append(observation)
 
     findings = []
-    for (number, basis), claims in sorted(grouped.items()):
+    for (number, _family), claims in sorted(grouped.items()):
         for first, second in combinations(claims, 2):
             if _document_of(first) == _document_of(second):
                 continue
             first_kg, second_kg = (_kg(c["raw_amount"], c["unit"]) for c in (first, second))
             tolerance = max(DISAGREEMENT_FLOOR_KG, max(first_kg, second_kg) * DISAGREEMENT_RATIO)
             if abs(first_kg - second_kg) > tolerance:
+                same = first["basis"] == second["basis"]
+                if not same and first["basis"] != VGM_BASIS:
+                    first, second = second, first
                 findings.append({
                     "container_no": number,
-                    "status": "cargo_weight_disagreement",
-                    "basis": basis,
+                    "status": "cargo_weight_disagreement" if same
+                    else "vgm_weighing_disagreement",
+                    "basis": first["basis"] if same else None,
                     "delta_kg": _number(abs(first_kg - second_kg)),
                     "tolerance_kg": _number(tolerance),
                     "claims": [first, second],
@@ -492,29 +500,33 @@ def _disagreement_findings(weights: list[dict]) -> list[dict]:
 
 
 def _tare_findings(weights: list[dict]) -> list[dict]:
-    """The verified gross mass minus the gross cargo weight is no plausible container tare."""
+    """A container-plus-cargo mass minus the gross cargo weight is no plausible tare."""
     by_container: dict[str, dict[str, list[dict]]] = defaultdict(lambda: defaultdict(list))
     for observation in weights:
         number = observation.get("container_no")
-        if number and observation["basis"] in (CARGO_BASIS, VGM_BASIS):
+        if number and observation["basis"] in (CARGO_BASIS, *GROSS_MASS_BASES):
             by_container[number][observation["basis"]].append(observation)
 
     low, high = TARE_RANGE_KG
     findings = []
     for number, claims in sorted(by_container.items()):
         for gross in claims[CARGO_BASIS]:
-            for verified in claims[VGM_BASIS]:
-                tare = _kg(verified["raw_amount"], verified["unit"]) - _kg(
-                    gross["raw_amount"], gross["unit"])
-                if not low <= tare <= high:
-                    findings.append({
-                        "container_no": number,
-                        "status": "vgm_tare_implausible",
-                        "delta_kg": _number(tare),
-                        "tare_range_kg": [low, high],
-                        "gross_cargo_weight": gross,
-                        "verified_vgm": verified,
-                    })
+            for basis in GROSS_MASS_BASES:
+                for mass in claims[basis]:
+                    tare = _kg(mass["raw_amount"], mass["unit"]) - _kg(
+                        gross["raw_amount"], gross["unit"])
+                    if not low <= tare <= high:
+                        findings.append({
+                            "container_no": number,
+                            "status": "vgm_tare_implausible",
+                            "basis": basis,
+                            "delta_kg": _number(tare),
+                            "tare_range_kg": [low, high],
+                            "gross_cargo_weight": gross,
+                            "gross_mass": mass,
+                            # Kept for readers of the first version of this finding.
+                            basis: mass,
+                        })
     return findings
 
 

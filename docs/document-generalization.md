@@ -37,7 +37,7 @@ containers. Languages are English and Vietnamese. Excel and EDI (BAPLIE, VERMAS)
 | `terminal_incident_report` | terminal letter to customs | observed | yes | no |
 | `terminal_operations_email` | email thread with the terminal | observed | yes | no |
 | `customs_examination_report` | panchanama, examination report, seizure memo, biên bản kiểm tra/kiểm hóa | observed | yes, often several | rarely |
-| `weighbridge_ticket` | weighbridge slip, phiếu cân | measured | no | verified VGM |
+| `weighbridge_ticket` | weighbridge slip, phiếu cân | measured | no | weighed gross mass |
 | `stowage_plan` | bay plan, loading plan | planned | no | planned VGM |
 | `commercial_invoice` | invoice | declared | rarely | rarely per container |
 | `unsupported` | anything else | none | no | no |
@@ -215,9 +215,32 @@ These are added to the existing `planned_below_cargo` and `planned_equals_cargo`
 - **`cargo_weight_disagreement`:** the same container and the same basis
   (`gross_cargo_weight` or `verified_vgm`) in two documents differ by more than
   `max(50 kg, 0.5 %)`.
-- **`vgm_tare_implausible`:** VGM minus gross cargo weight falls outside 1,500–5,000 kg.
+- **`vgm_tare_implausible`:** VGM or weighed gross mass minus gross cargo weight falls outside
+  1,500–5,000 kg. The finding carries `basis` and the mass row as `gross_mass` (and, for
+  compatibility, under its basis name).
+- **`vgm_weighing_disagreement`** (added 2026-12-07): a shipper's `verified_vgm` and a
+  `weighed_gross_mass` for the same container in two documents differ by more than
+  `max(50 kg, 0.5 %)`. `claims` lists the VGM first.
 
 Weights of a shipment case (`upload:` or `upload-ref:`) are compared within that case.
+
+### 4.6a Follow-ups from the Tawakkal live run (2026-12-07, owner's request)
+
+- **Weighed gross mass.** `WEIGHT_BASES` gains `weighed_gross_mass`: container plus cargo as
+  weighed by customs, a terminal or a weighbridge (phiếu cân, the weighment column of a
+  panchanama). `verified_vgm` is now only the shipper's declaration.
+- **Packets with several documents.** Each seal observation gains `source_document`: the title
+  and date of the document inside the upload that reports it, or null. On save, a file whose
+  rows name two or more documents gets one `EvidenceDocument` per document, keyed
+  `upload:{sha256}#{n}` in order of first page, named `{file} · {title}`, with `page` and `part`.
+  A file with one title (or none) keeps the key `upload:{sha256}`. Seal status still treats one
+  file as one source (`SealObservation.file_key`), so two dated examinations in one packet are
+  not conflicting observations.
+- **Reference hygiene** (`evidence_normalize.reference_problem`, `merge_references`). A
+  reference needs a digit; a bare number of fewer than four digits ("Invoice 01") is dropped by
+  the extractor and refused on review. A bare manifest number is dropped when the same file
+  also cites it with a line ("2384497" and "2384497/01/0"), and on save it cites the
+  line-numbered node its case already holds.
 
 ### 4.7 Page triage (`shipset/page_triage.py`, optional keyed path)
 

@@ -6,7 +6,7 @@ const DETAIL = new Set(['Value', 'Line']);
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 const MIN_SCALE = .14;
 const MAX_SCALE = 5;
-const WEIGHT_LABELS = { gross_cargo_weight: 'Cargo', planned_vgm: 'Planned VGM', verified_vgm: 'Verified VGM' };
+const WEIGHT_LABELS = { gross_cargo_weight: 'Cargo', planned_vgm: 'Planned VGM', verified_vgm: 'Verified VGM', weighed_gross_mass: 'Weighed' };
 const REFERENCE_LABELS = { bill_of_lading: 'B/L', booking: 'Booking', shipping_bill: 'SB', bill_of_entry: 'BoE',
   manifest: 'IGM', invoice: 'Invoice', other: 'Ref' };
 const squareDistance = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2;

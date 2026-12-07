@@ -76,6 +76,7 @@ class _SealReview(BaseModel):
     seal_no: str = Field(strict=True, min_length=1, max_length=100)
     seal_party: str = Field(default="unknown", strict=True, max_length=20)
     seal_label: Optional[str] = Field(default=None, strict=True, max_length=100)
+    source_document: Optional[str] = Field(default=None, strict=True, max_length=100)
     page: int = Field(strict=True, ge=1, le=500)
     evidence: str = Field(strict=True, min_length=1, max_length=500)
 

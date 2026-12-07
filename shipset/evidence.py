@@ -15,8 +15,10 @@ from shipset.evidence_normalize import (
     REFERENCE_KINDS,
     SEAL_PARTIES,
     container_identity,
+    merge_references,
     normalize_reference,
     normalize_seal,
+    reference_problem,
 )
 from shipset.store import GraphStore, Transaction
 
@@ -74,7 +76,8 @@ MERGE (c:EvidenceCase {key: $case_key})
 ON CREATE SET c.bill_of_lading = $bill_of_lading, c.kind = $kind, c.title = $title
 MERGE (d:EvidenceDocument {key: $document_key})
 ON CREATE SET d.document_type = $document_type, d.name = $name, d.page = $page,
-              d.source_url = $source_url, d.source_sha256 = $source_sha256
+              d.source_url = $source_url, d.source_sha256 = $source_sha256,
+              d.part = $part
 SET d.linked_by = $linked_by
 MERGE (c)-[:HAS_EVIDENCE]->(d)
 """
@@ -88,7 +91,7 @@ MERGE (s:SealObservation {key: item.key})
 ON CREATE SET s.container_no = item.container_no, s.seal_no = item.seal_no,
               s.page = item.page, s.evidence = item.evidence, s.role = item.role,
               s.document_key = $document_key
-SET s.party = item.party, s.label = item.label
+SET s.party = item.party, s.label = item.label, s.file_key = item.file_key
 MERGE (d)-[:STATES_SEAL]->(s)
 MERGE (s)-[:FOR_CONTAINER]->(b)
 """
@@ -102,9 +105,22 @@ MERGE (c)-[:HAS_REFERENCE]->(r)
 MERGE (d)-[:CITES]->(r)
 """
 
+_CASE_MANIFESTS = """
+MATCH (:EvidenceCase {key: $case_key})-[:HAS_REFERENCE]->(r:EvidenceReference)
+WHERE r.kind = 'manifest'
+RETURN r.value AS value
+"""
+
 _DOCUMENT_CASE = """
 MATCH (c:EvidenceCase)-[:HAS_EVIDENCE]->(d:EvidenceDocument {key: $key})
 RETURN c.key AS key, d.linked_by AS linked_by
+"""
+
+_FILE_CASE = """
+MATCH (c:EvidenceCase)-[:HAS_EVIDENCE]->(d:EvidenceDocument)
+WHERE d.key = $key OR d.key STARTS WITH $part_prefix
+RETURN c.key AS key, d.linked_by AS linked_by
+LIMIT 1
 """
 
 _CASE_EXISTS = "MATCH (c:EvidenceCase {key: $key}) RETURN c.key AS key"
@@ -151,17 +167,40 @@ def _write_document(
             "role": role,
             "party": observation.get("seal_party") or "unknown",
             "label": observation.get("seal_label"),
+            "file_key": source.get("file_key") or document_key,
         })
-    tx.execute(_SAVE_DOCUMENT, {"linked_by": None, **case, **source})
+    document = {key: value for key, value in source.items() if key != "file_key"}
+    tx.execute(_SAVE_DOCUMENT, {"linked_by": None, "part": None, **case, **document})
     if claims:
         tx.execute(_SAVE_CLAIMS, {"document_key": document_key, "claims": claims})
-    rows = [
-        {"key": f"{item['kind']}:{item['normalized']}", "kind": item["kind"],
-         "value": item["normalized"]}
-        for item in references
-    ]
+    write_references(tx, case["case_key"], document_key, references)
+
+
+def write_references(tx: Transaction, case_key: str, document_key: str,
+                     references: Iterable[dict]) -> None:
+    """Join a document and its case to their references (section 4.4).
+
+    A bare manifest number cites the line-numbered form the case already holds, so one IGM
+    stays one node.
+    """
+    references = list(references)
+    if any(item["kind"] == "manifest" for item in references):
+        held = [row["value"] for row in tx.read(_CASE_MANIFESTS, {"case_key": case_key})]
+        references = [
+            {**item, "normalized": next(
+                (value for value in sorted(held) if value.startswith(item["normalized"] + "/")),
+                item["normalized"])}
+            if item["kind"] == "manifest" else item
+            for item in references
+        ]
+    rows, seen = [], set()
+    for item in references:
+        key = f"{item['kind']}:{item['normalized']}"
+        if key not in seen:
+            seen.add(key)
+            rows.append({"key": key, "kind": item["kind"], "value": item["normalized"]})
     if rows:
-        tx.execute(_SAVE_REFERENCES, {"case_key": case["case_key"], "document_key": document_key,
+        tx.execute(_SAVE_REFERENCES, {"case_key": case_key, "document_key": document_key,
                                       "references": rows})
 
 
@@ -219,7 +258,7 @@ def _clean_references(reviewed: dict) -> list[dict]:
             raise ValueError("Use a known reference type: " + ", ".join(REFERENCE_KINDS) + ".")
         value = normalize_reference(kind, str(item.get("value") or ""))
         pattern = r"[A-Z0-9][A-Z0-9./-]{2,59}" if kind == "bill_of_lading" else r"\S{2,60}"
-        if not re.fullmatch(pattern, value):
+        if not re.fullmatch(pattern, value) or reference_problem(kind, value):
             name = "bill of lading number" if kind == "bill_of_lading" else f"{kind} reference"
             raise ValueError(f"Enter a valid {name}.")
         if (kind, value) not in seen:
@@ -227,7 +266,7 @@ def _clean_references(reviewed: dict) -> list[dict]:
             references.append({"kind": kind, "value": item["value"], "normalized": value})
     if len(references) > MAX_REFERENCES:
         raise ValueError(f"A document can cite at most {MAX_REFERENCES} references.")
-    return references
+    return merge_references(references)
 
 
 def _clean_observations(reviewed: dict) -> list[dict]:
@@ -252,9 +291,40 @@ def _clean_observations(reviewed: dict) -> list[dict]:
         if not normalized_seal or number not in quote or normalized_seal not in quote:
             raise ValueError("The source excerpt must include the reviewed container and seal.")
         label = (review.get("seal_label") or "").strip() or None
+        part = " ".join((review.get("source_document") or "").split()) or None
         observations.append({**review, "container_no": number, "seal_no": seal,
-                             "seal_party": party, "seal_label": label})
+                             "seal_party": party, "seal_label": label,
+                             "source_document": part})
     return observations
+
+
+def _document_parts(file_key: str, name: str, observations: list[dict]) -> list[dict]:
+    """Split a packet's rows by the document within the file that reports them.
+
+    A file with one titled document (or none) stays one node keyed by its bytes. A packet with
+    several, such as two panchanamas on different dates, gets one node per document, ordered by
+    first page and keyed ``{file_key}#{n}``. Rows without a title form their own part.
+    """
+    groups: dict[str, list[dict]] = defaultdict(list)
+    titles: dict[str, str | None] = {}
+    for row in observations:
+        title = row.get("source_document")
+        group = title.casefold() if title else ""
+        titles.setdefault(group, title)
+        groups[group].append(row)
+    if len(groups) == 1:
+        return [{"document_key": file_key, "name": name, "part": None, "page": None,
+                 "observations": observations}]
+    ordered = sorted(groups, key=lambda group: (min(row["page"] for row in groups[group]),
+                                                group))
+    return [
+        {"document_key": f"{file_key}#{index}",
+         "name": f"{name} · {titles[group] or 'other pages'}",
+         "part": titles[group],
+         "page": min(row["page"] for row in groups[group]),
+         "observations": groups[group]}
+        for index, group in enumerate(ordered, start=1)
+    ]
 
 
 def _unique(candidates: Iterable[str]) -> str | None:
@@ -313,17 +383,11 @@ def save_document(store: GraphStore, reviewed: dict) -> dict:
     explicit = (reviewed.get("case_key") or "").strip() or None
     numbers = {row["container_no"] for row in observations}
     authority = AUTHORITY.get(document_type)
-    source = {
-        "document_key": f"upload:{reviewed['source_sha256']}",
-        "document_type": document_type,
-        "name": name,
-        "page": None,
-        "source_url": None,
-        "source_sha256": reviewed["source_sha256"],
-    }
+    file_key = f"upload:{reviewed['source_sha256']}"
+    parts = _document_parts(file_key, name, observations)
 
     def write(tx: Transaction) -> dict:
-        existing = tx.read(_DOCUMENT_CASE, {"key": source["document_key"]})
+        existing = tx.read(_FILE_CASE, {"key": file_key, "part_prefix": file_key + "#"})
         if existing:
             _check_retry(existing[0]["key"], explicit, references)
             return {"case_key": existing[0]["key"],
@@ -338,7 +402,14 @@ def save_document(store: GraphStore, reviewed: dict) -> dict:
                                  + ", ".join(sorted(unknown)))
         if "title" not in case:
             case = {**case, "title": case_key, "bill_of_lading": None, "kind": "upload"}
-        _write_document(tx, case, {**source, "linked_by": linked_by}, observations, references)
+        for part in parts:
+            source = {
+                "document_key": part["document_key"], "document_type": document_type,
+                "name": part["name"], "page": part["page"], "part": part["part"],
+                "source_url": None, "source_sha256": reviewed["source_sha256"],
+                "file_key": file_key, "linked_by": linked_by,
+            }
+            _write_document(tx, case, source, part["observations"], references)
         return {"case_key": case_key, "linked_by": linked_by}
 
     return store.transaction(write)
@@ -367,7 +438,10 @@ def _claim_sets(claims: list[dict], role: str) -> dict[str, dict[str, set[str]]]
     for claim in claims:
         if claim["role"] == role:
             party = claim.get("party") or "unknown"
-            buckets[party][claim.get("document_key")].add(normalize_seal(claim["seal_no"]))
+            # The documents of one packet file are read together: the same file at two dates
+            # records a sequence of examinations, not two disagreeing sources.
+            source = claim.get("file_key") or claim.get("document_key")
+            buckets[party][source].add(normalize_seal(claim["seal_no"]))
     return buckets
 
 

@@ -159,7 +159,8 @@ def tawakkal(store, *, vgm=("29590", "24290")):
          (_IMTU, "gross_cargo_weight", "22,100.00", "KGS")], references=_BL_REF))
     weighment = save_weight_document(store, weights_review(
         "customs_examination_report",
-        [(_CCLU, "verified_vgm", vgm[0], "Kgs"), (_IMTU, "verified_vgm", vgm[1], "Kgs")],
+        [(_CCLU, "weighed_gross_mass", vgm[0], "Kgs"),
+         (_IMTU, "weighed_gross_mass", vgm[1], "Kgs")],
         references=_BL_REF))
     return bl, weighment
 
@@ -176,7 +177,8 @@ def test_a_bill_and_a_weighment_share_one_shipment_case_with_plausible_tares(tmp
     assert all(c["claims"] for c in detail["containers"])
     by_basis = {(w["container_no"], w["basis"]): w["kg"] for w in detail["weights"]}
     assert by_basis == {(_CCLU, "gross_cargo_weight"): 25800, (_IMTU, "gross_cargo_weight"): 22100,
-                        (_CCLU, "verified_vgm"): 29590, (_IMTU, "verified_vgm"): 24290}
+                        (_CCLU, "weighed_gross_mass"): 29590,
+                        (_IMTU, "weighed_gross_mass"): 24290}
     assert statuses(detail) == []   # tares are 3790 and 2190 kg
     assert len(detail["documents"]) == 3
     edges = {edge["type"] for edge in detail["graph"]["edges"]}
@@ -195,7 +197,8 @@ def test_a_vgm_that_leaves_no_plausible_tare_is_flagged(tmp_path):
     assert finding["status"] == "vgm_tare_implausible"
     assert (finding["container_no"], finding["delta_kg"]) == (_CCLU, 200)
     assert finding["tare_range_kg"] == [1500, 5000]
-    assert finding["gross_cargo_weight"]["kg"] == 25800 and finding["verified_vgm"]["kg"] == 26000
+    assert finding["basis"] == "weighed_gross_mass"
+    assert finding["gross_cargo_weight"]["kg"] == 25800 and finding["gross_mass"]["kg"] == 26000
 
 
 def test_two_cargo_documents_that_differ_beyond_the_tolerance_disagree(tmp_path):
@@ -243,6 +246,28 @@ def test_disagreement_tolerance_is_the_larger_of_50_kg_and_half_a_percent():
     mixed = [claim(number, "gross_cargo_weight", "1,000", document="a"),
              claim(number, "planned_vgm", "1", "MT", document="b")]
     assert "cargo_weight_disagreement" not in [f["status"] for f in comparison_findings(mixed)]
+
+
+def test_a_shipper_vgm_and_a_weighing_that_differ_are_a_weighing_disagreement():
+    number = "GESU6768428"
+    weighed = claim(number, "weighed_gross_mass", "29,590", document="customs")
+    declared = claim(number, "verified_vgm", "28,000", document="shipper")
+    finding, = comparison_findings([weighed, declared])
+    assert finding["status"] == "vgm_weighing_disagreement"
+    assert finding["basis"] is None and finding["delta_kg"] == 1590
+    assert [c["basis"] for c in finding["claims"]] == ["verified_vgm", "weighed_gross_mass"]
+    close = claim(number, "verified_vgm", "29,600", document="shipper")
+    assert comparison_findings([weighed, close]) == []
+
+
+def test_a_weighed_mass_without_a_plausible_tare_is_flagged_like_a_vgm():
+    number = "GESU6768428"
+    rows = [claim(number, "gross_cargo_weight", "20,000", document="a"),
+            claim(number, "weighed_gross_mass", "20,500", document="b")]
+    finding, = comparison_findings(rows)
+    assert (finding["status"], finding["basis"], finding["delta_kg"]) == (
+        "vgm_tare_implausible", "weighed_gross_mass", 500)
+    assert finding["gross_mass"] is rows[1]
 
 
 def test_the_tare_range_is_inclusive_and_ignores_unmatched_rows():

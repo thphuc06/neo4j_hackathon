@@ -209,9 +209,15 @@ function scope() {
 // Shipment-case weight findings (SPEC 4.6): two documents disagree, or VGM minus cargo is no tare.
 function weightClaimItem(item, detail) {
   const containerKey = `${detail.case.key}/${item.container_no}`;
-  if (item.status === 'cargo_weight_disagreement') {
+  if (item.status === 'cargo_weight_disagreement' || item.status === 'vgm_weighing_disagreement') {
     const [first, second] = item.claims;
     const gap = formatWeight(item.delta_kg);
+    if (item.status === 'vgm_weighing_disagreement') {
+      return { title: item.container_no, candidate: false, records: [first, second], containerKey,
+        summary: `Shipper VGM and the weighed gross mass differ by ${gap} (tolerance ${formatWeight(item.tolerance_kg)})`,
+        comparison: { a: first.key, b: second.key, tone: 'bad',
+          caption: { mark: `${gap} difference`, text: 'Declared VGM compared with a weighing' } } };
+    }
     const name = weightNames[item.basis] || 'Weight';
     return { title: item.container_no, candidate: false, records: [first, second], containerKey,
       summary: `${name} differs by ${gap} between two documents (tolerance ${formatWeight(item.tolerance_kg)})`,
@@ -220,11 +226,13 @@ function weightClaimItem(item, detail) {
   }
   const [low, high] = item.tare_range_kg || TARE_FALLBACK;
   const tare = formatWeight(item.delta_kg);
+  const mass = item.gross_mass || item.verified_vgm;
+  const weighed = item.basis === 'weighed_gross_mass';
   return { title: item.container_no, candidate: false, containerKey,
-    records: [item.gross_cargo_weight, item.verified_vgm],
-    summary: `VGM minus cargo = ${tare} (container tare is usually ${low.toLocaleString('en')}–${high.toLocaleString('en')} kg)`,
-    comparison: { a: item.gross_cargo_weight.key, b: item.verified_vgm.key, tone: 'bad',
-      caption: { mark: `Tare ${tare}`, text: 'Verified VGM minus gross cargo weight' } } };
+    records: [item.gross_cargo_weight, mass],
+    summary: `${weighed ? 'Weighed mass' : 'VGM'} minus cargo = ${tare} (container tare is usually ${low.toLocaleString('en')}–${high.toLocaleString('en')} kg)`,
+    comparison: { a: item.gross_cargo_weight.key, b: mass.key, tone: 'bad',
+      caption: { mark: `Tare ${tare}`, text: `${weighed ? 'Weighed gross mass' : 'Verified VGM'} minus gross cargo weight` } } };
 }
 
 function findings(detail) {
@@ -241,7 +249,7 @@ function findings(detail) {
       records: [reported, ...comparison], candidate: false });
   }
   for (const item of [...detail.weight_findings, ...detail.weight_candidates]) {
-    if (item.status === 'cargo_weight_disagreement' || item.status === 'vgm_tare_implausible') {
+    if (['cargo_weight_disagreement', 'vgm_weighing_disagreement', 'vgm_tare_implausible'].includes(item.status)) {
       items.push(weightClaimItem(item, detail));
       continue;
     }

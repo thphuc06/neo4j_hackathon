@@ -21,12 +21,13 @@ from shipset.evidence_normalize import (
     weight_kg,
 )
 
-WEIGHT_BASES = ("gross_cargo_weight", "planned_vgm", "verified_vgm")
+WEIGHT_BASES = ("gross_cargo_weight", "planned_vgm", "verified_vgm", "weighed_gross_mass")
 SCOPES = ("container", "single_container_total")
 _BASIS_NAMES = {
     "gross_cargo_weight": "gross cargo weight",
     "planned_vgm": "planned VGM",
     "verified_vgm": "verified VGM",
+    "weighed_gross_mass": "weighed gross mass",
 }
 _MAX_ROWS = 160
 _MAX_TEXT = {"container_id": 64, "raw_amount": 40, "unit": 24, "evidence": 350}
@@ -58,12 +59,21 @@ _BASIS_INSTRUCTIONS = {
         "label these values as weight without spelling out VGM. Ignore stack totals and limits."
     ),
     "verified_vgm": (
-        "Read the verified gross mass of each container together with its cargo, tied to a "
-        "container identifier: a VGM certificate (VGM, Verified Gross Mass), a weighbridge "
-        "ticket (phiếu cân), or the weighment column of an examination report, such as Gross "
-        "Weight (Container + goods) on Weighment. Ignore the tare weight, the net weight of "
-        "the goods, the weight declared in the bill of lading and cells labelled only by "
-        "their stow positions. Do not attach identifiers to cells without one."
+        "Read the verified gross mass of each container together with its cargo, as the shipper "
+        "declares it: a VGM certificate or SOLAS VGM form (VGM, Verified Gross Mass), or the "
+        "VGM column of a shipping instruction. Ignore the tare weight, the net weight of the "
+        "goods, the weight declared in the bill of lading, weights that customs, a terminal or "
+        "a weighbridge measured, and cells labelled only by their stow positions. Do not attach "
+        "identifiers to cells without one."
+    ),
+    "weighed_gross_mass": (
+        "Read the gross mass of each container together with its cargo as weighed by customs, "
+        "a terminal or a weighbridge: a weighbridge ticket (phiếu cân), a terminal weighing "
+        "record, or the weighment column of an examination report, such as Gross Weight "
+        "(Container + goods) on Weighment or Trọng lượng cả bì. Ignore the tare weight, the "
+        "net weight of the goods, the weight declared in the bill of lading, the shipper's "
+        "declared VGM and cells labelled only by their stow positions. Do not attach "
+        "identifiers to cells without one."
     ),
 }
 _SYSTEM = """\
@@ -93,7 +103,9 @@ empty list when there are none.
 Weights. Weight labels vary: Gross weight, G.W., Gross Wt, Trọng lượng cả bì, Khối lượng cả bì,
 VGM, Verified Gross Mass, Weighment, Weighbridge, phiếu cân, Tare, Net weight. Read only the
 requested basis and report in detected_basis the basis this document actually states (null when
-it states none of them), which may differ from the requested one. basis_evidence is a short
+it states none of them), which may differ from the requested one. verified_vgm is the
+shipper's declared VGM; weighed_gross_mass is container plus cargo as weighed by customs, a
+terminal or a weighbridge. basis_evidence is a short
 excerpt from the title, labels, or legend identifying the weight basis or unit, or null.
 A table can spread one record over several rows or lines, with the container ID on one line and
 the weight on another, or one weight table per container below its heading. Join the lines that

@@ -11,8 +11,10 @@ from shipset.evidence_normalize import (
     REFERENCE_KINDS,
     SEAL_PARTIES,
     container_identity,
+    merge_references,
     normalize_reference,
     normalize_seal,
+    reference_problem,
 )
 
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
@@ -111,6 +113,10 @@ order. When the seal number appears in a later sentence than its container, the 
 quote the continuous span from the container mention through the seal number: verbatim, at most
 350 characters, with no ellipsis. Keep both values if the same document reports conflicting
 observations for a container.
+A packet can hold several documents, such as two panchanamas on different dates. Give each
+observation source_document: the title and date of the document within the upload that reports
+it, as printed (for example "Panchanama dated 14.08.2025"), or null when the upload is a single
+document. Use the same text for every row of the same document.
 Use 1-based page numbers within this upload, ignoring printed page labels. Leave out rows with
 insufficient evidence. Return at most 100 observations. Omit unrelated personal details.
 """
@@ -140,6 +146,7 @@ def _schema() -> dict:
                         "seal_label": {"anyOf": [text, {"type": "null"}]},
                         "page": {"type": "integer"},
                         "evidence": text,
+                        "source_document": {"anyOf": [text, {"type": "null"}]},
                     }
                 ),
             },
@@ -172,15 +179,17 @@ def _references(raw: Any, raw_bill: Any) -> list[dict]:
         except ValueError:
             continue
         normalized = normalize_reference(item["kind"], value)
-        if normalized and (item["kind"], normalized) not in seen:
+        if reference_problem(item["kind"], normalized):
+            continue
+        if (item["kind"], normalized) not in seen:
             seen.add((item["kind"], normalized))
             found.append({"kind": item["kind"], "value": value, "normalized": normalized})
     if raw_bill is not None and not any(item["kind"] == "bill_of_lading" for item in found):
         value = _bounded_text(raw_bill, _MAX_IDENTIFIER_CHARS)
         normalized = normalize_reference("bill_of_lading", value)
-        if normalized:
+        if not reference_problem("bill_of_lading", normalized):
             found.insert(0, {"kind": "bill_of_lading", "value": value, "normalized": normalized})
-    return found
+    return merge_references(found)
 
 
 def _check_row(row: dict, *, image: bool) -> dict:
@@ -222,11 +231,17 @@ def _check_row(row: dict, *, image: bool) -> dict:
         if not isinstance(label, str) or len(label) > _MAX_IDENTIFIER_CHARS:
             raise ValueError("The seal label is not valid text.")
         label = label.strip() or None
+    part = row.get("source_document")
+    if part is not None:
+        if not isinstance(part, str) or len(part) > _MAX_IDENTIFIER_CHARS:
+            raise ValueError("The source document title is not valid text.")
+        part = " ".join(part.split()) or None
     return {
         "container_no": container,
         "seal_no": seal,
         "seal_party": party,
         "seal_label": label,
+        "source_document": part,
         "page": page,
         "evidence": evidence,
         "container": identity,

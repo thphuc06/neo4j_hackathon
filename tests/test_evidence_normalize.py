@@ -208,3 +208,26 @@ def test_document_types_follow_the_input_contract_table():
     assert en.AUTHORITY["stowage_plan"] == "planned"
     assert en.AUTHORITY["unsupported"] is None
     assert en.SEAL_PARTIES == ("carrier", "shipper", "customs", "terminal", "unknown")
+
+
+@pytest.mark.parametrize("kind, value, ok", [
+    ("invoice", "01", False),
+    ("invoice", "123", False),
+    ("invoice", "TE/01/2024-25", True),
+    ("manifest", "2384497", True),
+    ("other", "X-9", True),
+    ("booking", "ABC", False),
+    ("bill_of_lading", "APSL/BNDNSA/008/24-25", True),
+])
+def test_reference_problem_drops_line_numbers_and_words(kind, value, ok):
+    assert (en.reference_problem(kind, value) is None) is ok
+
+
+def test_merge_references_keeps_the_line_numbered_manifest():
+    refs = [{"kind": "manifest", "normalized": "2384497"},
+            {"kind": "bill_of_lading", "normalized": "B123"},
+            {"kind": "manifest", "normalized": "2384497/01/0"},
+            {"kind": "other", "normalized": "2384497"},
+            {"kind": "manifest", "normalized": "23844"}]
+    assert [r["normalized"] for r in en.merge_references(refs)] == [
+        "B123", "2384497/01/0", "2384497", "23844"]

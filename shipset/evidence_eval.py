@@ -56,7 +56,7 @@ REFERENCE_KINDS = (
     "other",
 )
 SEAL_PARTIES = ("carrier", "shipper", "customs", "terminal", "unknown")
-WEIGHT_BASES = ("gross_cargo_weight", "planned_vgm", "verified_vgm")
+WEIGHT_BASES = ("gross_cargo_weight", "planned_vgm", "verified_vgm", "weighed_gross_mass")
 WEIGHT_SCOPES = ("container", "single_container_total")
 RUN_PARTS = ("seals", "weights")
 FORMATS = ("pdf", "scan")

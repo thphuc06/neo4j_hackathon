@@ -47,6 +47,7 @@ AUTHORITY = {
     "unsupported": None,
 }
 SEAL_PARTIES = ("carrier", "shipper", "customs", "terminal", "unknown")
+MIN_NUMERIC_REFERENCE_DIGITS = 4
 
 #: Reviewer-readable text for the warning codes that normalisation produces.
 WARNING_TEXT = {
@@ -125,6 +126,37 @@ def normalize_reference(kind: str, raw: str) -> str:
     text = " ".join(str(raw).split())
     text = _REFERENCE_DATE.sub("", _REFERENCE_LABEL.sub("", text, count=1))
     return re.sub(r"\s+", "", text).upper().strip(_REFERENCE_EDGES)
+
+
+def reference_problem(kind: str, normalized: str) -> str | None:
+    """Why a normalised reference cannot identify a shipment, or ``None`` when it can.
+
+    An identifier needs a digit. A bare number of fewer than four digits, such as an invoice
+    "01", is a line or page number rather than a shipment reference.
+    """
+    alnum = re.sub(r"[^A-Z0-9]", "", normalized.upper())
+    name = kind.replace("_", " ")
+    if len(alnum) < 2 or not any(ch.isdigit() for ch in alnum):
+        return f"a {name} reference needs at least two characters including a digit"
+    if alnum.isdigit() and len(alnum) < MIN_NUMERIC_REFERENCE_DIGITS:
+        return (f"a {name} reference of digits only needs at least "
+                f"{MIN_NUMERIC_REFERENCE_DIGITS} digits")
+    return None
+
+
+def merge_references(references: list[dict]) -> list[dict]:
+    """Drop a manifest reference whose line-numbered form is also cited.
+
+    An IGM is printed both bare ("2384497") and with its line ("2384497/01/0"). The line form
+    names the shipment; the bare one names the whole vessel manifest. Each item has ``kind``
+    and ``normalized``; the order of the rest is kept.
+    """
+    manifests = [item["normalized"] for item in references if item["kind"] == "manifest"]
+    return [
+        item for item in references
+        if item["kind"] != "manifest"
+        or not any(other.startswith(item["normalized"] + "/") for other in manifests)
+    ]
 
 
 def normalize_seal(raw: str) -> str:
